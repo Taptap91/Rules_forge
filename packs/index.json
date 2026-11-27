@@ -36,7 +36,7 @@
         },
         {
           "kind": "faction",
-          "title": "Chaos Space Marines",
+          "title": "Chaos Space Marines Codex",
           "faction": "Chaos Space Marines",
           "version": "2026-11-25",
           "description": "",
@@ -45,7 +45,7 @@
         },
         {
           "kind": "faction",
-          "title": "Chaos Daemons",
+          "title": "Chaos Daemons Codex",
           "faction": "Chaos Daemons",
           "version": "2026-11-25",
           "description": "",
@@ -53,7 +53,7 @@
           "sizeKB": 110
         },{
           "kind": "faction",
-          "title": "Death Guard",
+          "title": "Death Guard Codex",
           "faction": "Death Guard",
           "version": "2026-11-25",
           "description": "",
@@ -62,7 +62,7 @@
         },
         {
           "kind": "faction",
-          "title": "Necrons",
+          "title": "Necrons Codex",
           "faction": "Necrons",
           "version": "2026-11-25",
           "description": "",
@@ -71,7 +71,7 @@
         },
         {
           "kind": "faction",
-          "title": "Orks",
+          "title": "Orks Codex",
           "faction": "Orks",
           "version": "2026-11-25",
           "description": "",
