@@ -1,0 +1,184 @@
+/* RulesForge · excel.js
+ * Reading a Game Pack .xlsx (one saved by the HTML2Excel converter, Excel or Numbers) and turning it into faction data.
+ */
+import { tidyApostrophes } from "./faction-parser.js?v=8.99";
+import { titleCase } from "./text.js?v=8.99";
+
+/** Unzips an .xlsx: { path: Uint8Array }. Handles stored and deflated entries. */
+async function unzipEntries(buffer) {
+  const bytes = new Uint8Array(buffer), view = new DataView(buffer);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 66000); i--) if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("this isn't a valid Excel file");
+  const count = view.getUint16(eocd + 10, true);
+  let p = view.getUint32(eocd + 16, true);
+  const out = {}, dec = new TextDecoder();
+  for (let n = 0; n < count; n++) {
+    if (view.getUint32(p, true) !== 0x02014b50) break;
+    const method = view.getUint16(p + 10, true), csize = view.getUint32(p + 20, true);
+    const nameLen = view.getUint16(p + 28, true), extraLen = view.getUint16(p + 30, true), commentLen = view.getUint16(p + 32, true);
+    const local = view.getUint32(p + 42, true);
+    const name = dec.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+    p += 46 + nameLen + extraLen + commentLen;
+    const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+    const raw = bytes.subarray(start, start + csize);
+    if (method === 0) out[name] = raw;
+    else if (method === 8) {
+      if (typeof DecompressionStream === "undefined") throw new Error("this browser can't open compressed Excel files; update it and try again");
+      const stream = new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      out[name] = new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+  }
+  return out;
+}
+
+/** Reads every sheet of an .xlsx into rows of strings: { "Sheet name": [[cell, …], …] }. */
+async function readXlsx(buffer) {
+  const files = await unzipEntries(buffer);
+  const text = path => files[path] ? new TextDecoder().decode(files[path]) : "";
+  const parse = xml => new DOMParser().parseFromString(xml, "application/xml");
+  const all = (node, tag) => [...node.getElementsByTagNameNS("*", tag)];
+  const shared = all(parse(text("xl/sharedStrings.xml") || "<sst/>"), "si").map(si => all(si, "t").map(t => t.textContent).join(""));
+  const rels = {};
+  for (const r of all(parse(text("xl/_rels/workbook.xml.rels") || "<Relationships/>"), "Relationship")) rels[r.getAttribute("Id")] = r.getAttribute("Target");
+  const out = {};
+  for (const sh of all(parse(text("xl/workbook.xml")), "sheet")) {
+    const id = sh.getAttribute("r:id") || sh.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+    let target = rels[id] || "";
+    target = target.startsWith("/") ? target.slice(1) : "xl/" + target.replace(/^\.\//, "");
+    const doc = parse(text(target));
+    const rows = [];
+    for (const row of all(doc, "row")) {
+      const r = (+row.getAttribute("r") || rows.length + 1) - 1;
+      const cells = [];
+      let next = 0;
+      for (const c of all(row, "c")) {
+        const ref = c.getAttribute("r");
+        let col = next;
+        if (ref) { col = 0; for (const ch of ref.replace(/\d+$/, "")) col = col * 26 + (ch.charCodeAt(0) - 64); col -= 1; }
+        const t = c.getAttribute("t"), v = all(c, "v")[0]?.textContent ?? "";
+        cells[col] = t === "s" ? shared[+v] ?? "" : t === "inlineStr" ? all(c, "t").map(x => x.textContent).join("") : t === "b" ? (v === "1" ? "TRUE" : "FALSE") : v;
+        next = col + 1;
+      }
+      rows[r] = Array.from(cells, x => x ?? "");
+    }
+    out[sh.getAttribute("name")] = Array.from(rows, x => x || []);
+  }
+  return out;
+}
+
+/** Sheet-table reader: lower-cases headers, trims blank rows, and hands
+ *  back one plain { header: value } object per data row. */
+/** Start case: the first letter of every word capitalised, the rest lower case. */
+function startCase(text) {
+  return String(text).toLowerCase().replace(/\b([a-z])/g, c => c.toUpperCase());
+}
+
+function sheetReader(book) {
+  return name => {
+    const key = Object.keys(book).find(k => k.trim().toLowerCase() === name.toLowerCase());
+    const rows = key ? book[key] : [];
+    const head = (rows[0] || []).map(h => String(h || "").trim().toLowerCase());
+    return rows.slice(1).filter(r => r && r.some(c => String(c ?? "").trim())).map(r => {
+      const o = {};
+      head.forEach((h, i) => { if (h) o[h] = String(r[i] ?? "").replace(/\r\n?/g, "\n").trim(); });
+      return o;
+    });
+  };
+}
+
+/** Rebuilds the faction data the app uses from a faction workbook made by the HTML2Excel converter from
+ *  the live wahapedia.ru pages - the sheet set and column names follow Wahapedia's own published Export
+ *  Data spec (Datasheets.csv, Datasheets_wargear.csv, …), plus a few sheets (Datasheets_core_abilities,
+ *  Datasheets_army_rules) the converter adds because Wahapedia's own "CORE ABILITIES" / "ARMY RULES" box
+ *  on the page already gives us that split directly. This is the only faction format the app reads - every
+ *  faction pack comes from this converter now, so List Builder, Battle Tracker and the Library viewer all
+ *  work from this one shape. */
+function structuredFromWorkbook(book) {
+  const sheet = sheetReader(book);
+  const dsRows = sheet("Datasheets");
+  if (!dsRows.length) throw new Error("this Excel file has no Datasheets sheet. Convert the faction's Wahapedia page with the HTML2Excel converter first.");
+  const num = s => { const n = parseFloat(String(s).replace(/[^\d.]/g, "")); return isFinite(n) ? n : null; };
+  const kwUpper = list => list.map(k => k.toUpperCase()).join(", ");
+  // "Name(40mm)" / "Name (40mm)" -> "Name" - only when the parenthesis looks like a base size, so a unit
+  // whose real name happens to end in parentheses for some other reason is left alone.
+  const stripBaseSize = s => { const m = String(s || "").match(/^(.*?)\s*\(([^()]*)\)\s*$/); return m && /mm|⌀/i.test(m[2]) ? m[1].trim() : String(s || "").trim(); };
+  const byKey = (rows, col) => { const m = new Map(); for (const r of rows) { const k = String(r[col] ?? "").trim(); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; };
+
+  const models = byKey(sheet("Datasheets_models"), "datasheet_id");
+  const wargear = byKey(sheet("Datasheets_wargear"), "datasheet_id");
+  const dsAbilities = byKey(sheet("Datasheets_abilities"), "datasheet_id");
+  const keywordRows = byKey(sheet("Datasheets_keywords"), "datasheet_id");
+  const composition = byKey(sheet("Datasheets_unit_composition"), "datasheet_id");
+  const modelsCost = byKey(sheet("Datasheets_models_cost"), "datasheet_id");
+  const options = byKey(sheet("Datasheets_options"), "datasheet_id");
+  const leaderRows = byKey(sheet("Datasheets_leader"), "datasheet_id");
+  const coreRows = byKey(sheet("Datasheets_core_abilities"), "datasheet_id");
+  const armyRows = byKey(sheet("Datasheets_army_rules"), "datasheet_id");
+
+  const datasheets = dsRows.filter(d => d.id).map(d => {
+    const id = d.id;
+    const own = (dsAbilities.get(id) || []).map(a => ({ name: a.name || "", text: a.description || "" }));
+    const coreNames = (coreRows.get(id) || []).map(r => r.name).filter(Boolean);
+    const armyNames = (armyRows.get(id) || []).map(r => r.name).filter(Boolean);
+    const kws = (keywordRows.get(id) || []);
+    const compLines = (composition.get(id) || []).map(r => r.description).filter(Boolean);
+    const optLines = (options.get(id) || []).map(r => r.description).filter(Boolean);
+    // Datasheets_leader currently stores one row per badge WORD rather than per unit name on some pages
+    // (e.g. "Blade", "Champion" instead of one "Blade Champion" row) - a known HTML2Excel gap, not
+    // something to paper over here, so the raw rows are kept as-is rather than guessed back together.
+    const ledNames = (leaderRows.get(id) || []).map(r => r.leader).filter(Boolean);
+    const sections = [];
+    if (optLines.length) sections.push({ heading: "WARGEAR OPTIONS", text: optLines.join("\n"), lines: optLines });
+    if (own.length) sections.push({ heading: "ABILITIES", text: own.map(a => `${a.name}: ${a.text}`).join("\n\n"), lines: own.map(a => `${a.name}: ${a.text}`) });
+    if (compLines.length || d.loadout) {
+      const lines = [...compLines, ...(d.loadout ? d.loadout.split("\n").filter(Boolean) : [])];
+      sections.push({ heading: "UNIT COMPOSITION", text: lines.join("\n"), lines });
+    }
+    if (ledNames.length) sections.push({ heading: "LED BY", text: ledNames.join(" "), lines: ledNames.map(n => n.toUpperCase()) });
+    const invRow = (models.get(id) || []).find(m => m.inv_sv);
+    const keywordsUpper = kwUpper(kws.filter(k => String(k.is_faction_keyword).toUpperCase() !== "TRUE").map(k => k.keyword).filter(Boolean)).split(/\s*,\s*/);
+    // Wahapedia doesn't export a unit-type field directly, so it's worked out from the keywords the
+    // same way the PDF reader does (faction-parser.js): the first of these keywords the unit has.
+    const unitType = titleCase(["INFANTRY", "MOUNTED", "VEHICLE", "MONSTER", "BEAST", "SWARM", "FORTIFICATION", "EPIC HERO", "CHARACTER", "BATTLELINE", "DEDICATED TRANSPORT"].filter(k => keywordsUpper.includes(k)).join(" "));
+    return {
+      name: stripBaseSize(d.name), unitType,
+      profiles: (models.get(id) || []).map(m => ({ name: startCase(m.name || ""),M: m.m || "", T: m.t || "", SV: m.sv || "", W: m.w || "", LD: m.ld || "", OC: m.oc || "" })),
+      invuln: invRow ? invRow.inv_sv : "",
+      weapons: (wargear.get(id) || []).map(w => ({ type: /melee/i.test(w.type) ? "Melee" : "Ranged", name: w.name || "", range: w.range || "", A: w.a || "", skill: w.bs_ws || "", S: w.s || "", AP: w.ap || "", D: w.d || "", tags: startCase(w.description || "") })),
+      sections,
+      keywords: kwUpper(kws.filter(k => String(k.is_faction_keyword).toUpperCase() !== "TRUE").map(k => k.keyword).filter(Boolean)),
+      factionKeywords: kwUpper(kws.filter(k => String(k.is_faction_keyword).toUpperCase() === "TRUE").map(k => k.keyword).filter(Boolean)),
+      points: (modelsCost.get(id) || []).map(p => ({ models: num(p.description) || 1, points: num(p.cost) || 0 })),
+      stratagems: [],
+      abilities: own.map(a => ({ name: a.name, text: a.text, rich: "", wargear: false })),
+      coreAbilities: coreNames, armyRuleNames: armyNames,
+      leader: ledNames.length ? [{ heading: "Led By", intro: "This unit can be led by the following units:", units: ledNames.map(titleCase) }] : [],
+      modelKeywords: [], detachmentAbilities: [], enhancementOptions: [], unsorted: [],
+    };
+  });
+
+  const detRules = byKey(sheet("Detachment_abilities"), "detachment_id");
+  // The sheet can be called "Enhancements & Upgrades" or plain "Enhancements"; use whichever one the workbook has.
+  const enhSheet = sheet("Enhancements & Upgrades").length ? sheet("Enhancements & Upgrades") : sheet("Enhancements & Upgrades");
+  const enhRows = byKey(enhSheet, "detachment_id");
+  const stratRows = byKey(sheet("Stratagems"), "detachment_id");
+  const fl = r => (r.legend || "").trim() ? { flavour: r.legend.trim() } : {};
+  const detachments = sheet("Detachments").filter(d => d.name).map(d => ({
+    name: tidyApostrophes(d.name), dp: `${(d.dp || "1").replace(/\s+/g, "")}DP`,
+    unique: "", description: "",
+    rules: (detRules.get(d.id) || []).map(r => ({ name: r.name || "", text: r.description || "", rich: "", ...fl(r) })),
+        force_disposition: (detRules.get(d.id) || []).map(r => r.force_disposition).find(Boolean) || "",
+    enhancements: (enhRows.get(d.id) || []).map(e => ({ name: e.name || "", points: num(e.cost), type: e.type || "", text: e.description || "", rich: "", ...fl(e) })),
+    stratagems: (stratRows.get(d.id) || []).map(s => ({ name: s.name || "", cp: String(s.cp_cost || ""), category: "", text: s.description || "", rich: "", ...fl(s) })),
+    fromExcel: true,
+  }));
+  const armyRules = sheet("Abilities").filter(a => a.name).map(a => ({
+    name: a.name, special: false, text: a.description || "", rich: "", ...(a.legend ? { flavour: a.legend } : {}),
+  }));
+  const faction = dsRows.find(d => d.faction)?.faction || sheet("Detachments").find(d => d.faction)?.faction
+    || sheet("Abilities").find(a => a.faction)?.faction || "";
+  return { datasheets, detachments, armyRules, faction, theme: null };
+}
+
+export { readXlsx, structuredFromWorkbook };

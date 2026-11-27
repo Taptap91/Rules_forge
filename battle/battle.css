@@ -1,0 +1,691 @@
+/* RulesForge · battle/battle.css — the Battle screen */
+.bt-content { display: flex; flex-direction: column; gap: 12px; max-width: 760px; }
+.bt-start { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 72px; border: 0; border-radius: 16px; background: linear-gradient(180deg, #2b8cff, #0a6fe0); color: #fff; font: 700 21px var(--font); letter-spacing: .02em; box-shadow: 0 6px 18px rgba(10,132,255,.35); cursor: pointer; }
+.bt-start:hover { filter: brightness(1.06); }
+.bt-start:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.bt-label { font: 600 14px var(--font); color: var(--text-2); margin: 6px 2px -2px; }
+.bt-match { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--panel); }
+.bt-mtop { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; border-bottom: 1px solid var(--border); background: var(--panel-2); }
+.bt-date { font: 600 14px var(--font); font-variant-numeric: tabular-nums; }
+.bt-res { font: 700 12px var(--font); letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; }
+.bt-res.you { color: var(--green); background: rgba(48,209,88,.14); }
+.bt-res.opp { color: var(--red); background: rgba(255,69,58,.14); }
+.bt-res.draw { color: var(--text-2); background: var(--control); }
+
+/* ---------- Battle setup ---------- */
+.bs-steps { display: flex; gap: 8px; }
+.bs-steps button { flex: 1; min-height: 44px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--panel); color: var(--text-2); font: 700 16px var(--font); cursor: pointer; }
+.bs-steps button.done { color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, var(--border-strong)); }
+.bs-steps button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.bs-title { margin: 8px 2px 0; font-size: 22px; line-height: 1.25; }
+.bs-title span { color: var(--accent); }
+.bs-section { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); }
+.bs-section > h3 { margin: 0; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.bs-section > h3 small { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--text-3); }
+.bs-field { display: flex; flex-direction: column; gap: 8px; }
+.bs-field > label { font: 600 14px var(--font); color: var(--text-2); }
+.bs-toggle { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--control); }
+.bs-toggle button { min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--text-2); font: 600 16px var(--font); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 8px; }
+.bs-toggle button.on { background: var(--accent); color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+/* Cancel and the next step share the bottom row, half each, a standard gap apart. */
+.bs-navrow { align-self: stretch; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.bs-cancelbtn { grid-column: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--red); color: #fff; font: 700 16px var(--font); cursor: pointer; }
+.bs-next { grid-column: 2; display: inline-flex; align-items: center; justify-content: center; text-align: center; gap: 8px; min-height: 48px; padding: 6px 12px; line-height: 1.2; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: 700 16px var(--font); cursor: pointer; }
+.bs-user { font-size: 20px; font-weight: 700; }
+.bs-army { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 12px; color: var(--text); text-align: left; cursor: pointer; font: inherit;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--c1, #555) 30%, var(--window)), color-mix(in srgb, var(--c1, #555) 10%, var(--window)) 60%, color-mix(in srgb, var(--c2, #555) 12%, var(--window))); }
+.bs-army.empty { background: var(--panel-2); color: var(--text-2); justify-content: space-between; }
+.bs-army.static { cursor: default; }
+.bs-army.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.bs-army img { width: 48px; height: 48px; object-fit: contain; flex: none; }
+.bs-army-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bs-army-t b { font-size: 17px; }
+.bs-army-t span { font-size: 14px; color: var(--text-2); }
+.bs-caret { color: var(--text-2); font-size: 18px; }
+.bs-picklist { display: flex; flex-direction: column; gap: 10px; }
+.bs-dets { display: flex; flex-direction: column; gap: 4px; }
+.bs-dets span { font-size: 14px; color: var(--text-2); padding-left: 10px; border-left: 2px solid var(--border-strong); }
+.bs-disps { display: flex; flex-wrap: wrap; gap: 8px; }
+.bs-disp { min-height: 44px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--panel-2); color: var(--text); font: 600 14px var(--font); cursor: pointer; }
+.bs-disp.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.bs-hint { font-size: 14px; color: var(--text-2); line-height: 1.45; }
+.bs-check { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
+.bs-check input { width: 28px; height: 28px; margin: 0; accent-color: var(--accent); flex: none; }
+.bs-check span { display: flex; flex-direction: column; gap: 2px; }
+.bs-check b { font-size: 16px; }
+.bs-check small { font-size: 13.5px; color: var(--text-2); }
+/* Sync with Opponent: the same button as the next step (colour, font, size). */
+.bs-syncbtn { align-self: stretch; width: 100%; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: 700 16px var(--font); cursor: pointer; }
+.bs-sync-again { align-self: flex-start; }
+.bs-opp { display: flex; flex-direction: column; gap: 10px; }
+.bs-pair { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; }
+.bs-pair i { color: var(--text-3); font-style: normal; font-weight: 400; }
+.bs-map { margin: 0; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.bs-map figcaption { font-size: 14px; color: var(--text-2); }
+.bs-twistrow { display: flex; flex-wrap: wrap; gap: 10px; }
+.bs-twistrow .btn { min-height: 44px; }
+.bs-twistsel { flex: 1; min-width: 180px; min-height: 44px; }
+.bs-q { font-size: 20px; font-weight: 700; }
+.bs-seq { list-style: none; counter-reset: s; margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); }
+.bs-seq li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; }
+.bs-seq li::before { content: counter(s); grid-row: span 2; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.bs-seq h4 { margin: 3px 0 2px; font-size: 16px; }
+.bs-seq p { margin: 0; font-size: 14px; color: var(--text-2); line-height: 1.45; }
+.bs-begin { min-height: 72px; border: 0; border-radius: 16px; background: linear-gradient(180deg, #34d35c, #22a845); color: #fff; font: 800 22px var(--font); letter-spacing: .03em; cursor: pointer; box-shadow: 0 6px 18px rgba(48,209,88,.3); }
+/* Sync overlay: slides up from the bottom, back down on Cancel. */
+.bs-overlay { position: fixed; inset: 0; z-index: 80; }
+.bs-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.5); opacity: 0; transition: opacity .3s ease; }
+.bs-sheet { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 560px; display: flex; flex-direction: column; gap: 12px; padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; background: var(--panel-2); box-shadow: 0 -10px 40px rgba(0,0,0,.5); transform: translateY(105%); transition: transform .3s ease; }
+.bs-overlay.open .bs-scrim { opacity: 1; }
+.bs-overlay.open .bs-sheet { transform: none; }
+.bs-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--control); margin: 0 auto 4px; }
+.bs-sheet h3 { margin: 0; font-size: 19px; text-align: center; }
+.bs-code-l { text-align: center; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); }
+.bs-code { display: flex; justify-content: center; gap: 8px; }
+.bs-code span { width: 46px; height: 58px; display: grid; place-items: center; border-radius: 10px; background: var(--panel); border: 1px solid var(--border-strong); font: 800 28px var(--mono); }
+.bs-sheet .bs-hint { text-align: center; }
+.bs-code-in { min-height: 52px; text-align: center; font: 700 22px var(--mono); letter-spacing: .3em; text-transform: uppercase; }
+.bs-sync-status { min-height: 20px; text-align: center; font-size: 14px; color: var(--text-2); }
+.bs-cancel { min-height: 48px; }
+@media (prefers-reduced-motion: reduce) { .bs-sheet, .bs-scrim { transition: none; } }
+.bt-content { padding-bottom: 32px; }
+/* Step titles: a wrapped second line lines up with the first letter after the step number. */
+.bs-title { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .3em; align-items: baseline; }
+.bs-disp.only { display: inline-flex; align-items: center; align-self: flex-start; cursor: default; }
+
+
+#battleTools { display: flex; align-items: center; }
+/* ---------- Battle tracker ---------- */
+.bt-tracker { display: flex; flex-direction: column; gap: 0; }
+/* The strip under the header: the turn (right), then the phase bar. Compact, only the active phase shows, on the turn's line, at the left. */
+.bt-stick { flex: none; box-sizing: border-box; width: 100%; max-width: 760px; margin: 0 auto; padding: 12px 16px 10px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 48px; column-gap: 12px; row-gap: 8px; align-items: center; }
+/* Wide screens: the strip is the same 760px as Next Phase and the columns, so its edges line up with theirs. */
+@media (min-width: 793px) { .bt-stick:not(.compact) { padding-left: 0; padding-right: 0; max-width: calc(var(--bt-center, 760px) - 32px); } }   /* follows the centre section's width on desktop */
+.bt-turn { grid-column: 2; grid-row: 1; justify-self: end; min-width: 0; max-width: 100%; text-align: right; font-size: 14px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt-stick .bt-phases { grid-column: 1 / -1; grid-row: 2; }
+/* Compact: lives in the header bar. Only the active phase, as a faction-coloured box the size of the turn text, not clickable. */
+#view-battle > .toolbar:has(.bt-stick) { flex-wrap: wrap; row-gap: 8px; }
+#view-battle > .toolbar > .bt-stick { flex: 0 0 100%; }
+.bt-stick.compact { max-width: none; margin: 0; padding: 0; background: none; grid-template-rows: auto; align-items: center; }
+.bt-stick.compact .bt-turn { grid-row: 1; align-self: center; }
+.bt-stick.compact .bt-phases { grid-column: 1; grid-row: 1; justify-self: start; width: auto; grid-template-columns: auto; padding: 3px 10px; border-radius: 8px; box-shadow: none; pointer-events: none; }
+.bt-stick.compact .bt-phases button:not(.on) { display: none; }
+.bt-stick.compact .bt-phases button.on { background: transparent; box-shadow: none; color: #fff; min-height: 0; padding: 0; font-size: 14px; letter-spacing: 0; line-height: 20px; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+/* The two screens of the tracker: the first fills the pane, a gap, then the second (its top can reach the top of the pane). */
+.bt-pane[data-pane="tracker"] { padding: 0 16px; gap: 0; overflow-anchor: none; overflow-y: hidden; touch-action: none; }   /* the tracker steers its own scrolling */
+.bt-s1 { box-sizing: border-box; min-height: var(--view, 100dvh); padding-top: 10px; display: flex; flex-direction: column; gap: 12px; }
+.bt-gap { flex: none; height: 64px; }
+.bt-s2 { box-sizing: border-box; min-height: var(--view, 100vh); padding: 32px 0 16px; display: flex; flex-direction: column; }   /* exactly one visible screen */
+.bt-s2 .bt-end { margin-top: auto; }   /* 20px lower than before, for the taller header bar */
+/* One footer for the army buttons and End Battle: a single top border and background, End Battle full width beneath. */
+.bt-footer { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--border); background: var(--sidebar); }
+.bt-end { width: 100%; min-height: 52px; font-weight: 800; }
+/* Phases: one bar in the faction colours of whoever's turn it is. Full names when they fit, short ones on phones. */
+.bt-phases { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; padding: 4px; border-radius: 14px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c1) 70%, #000), color-mix(in srgb, var(--c2) 55%, #000)); box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+.bt-phases button { min-height: 48px; padding: 0 2px; border: 0; border-radius: 10px; background: transparent; color: rgba(255,255,255,.82); font: 800 13px var(--font); letter-spacing: .04em; white-space: nowrap; overflow: hidden; cursor: pointer; text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+.bt-phases button.on { background: rgba(255,255,255,.94); color: #111; text-shadow: none; box-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.bt-phases .full { display: none; }
+@media (min-width: 600px) { .bt-phases .full { display: inline; } .bt-phases .short { display: none; } .bt-phases button { font-size: 14px; letter-spacing: 0; } }
+.bt-nextphase { align-self: stretch; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 26px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--panel); color: var(--text); font: 700 18px var(--font); cursor: pointer; }
+.bt-nextphase:hover { background: var(--panel-2); }
+/* Two players side by side. */
+.bt-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bt-col { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; }
+.bt-card { display: flex; flex-direction: column; gap: 6px; padding: 14px 10px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c1) 40%, var(--border));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c1) 26%, var(--panel)), color-mix(in srgb, var(--c2) 8%, var(--panel))); margin-bottom: 4px; }
+.bt-pname { text-align: center; font-size: 17px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt-vp { display: flex; align-items: baseline; justify-content: center; gap: 10px; color: var(--fc); font-weight: 800; line-height: 1; margin: 2px 0 4px; text-shadow: 0 2px 12px color-mix(in srgb, var(--fc) 35%, transparent); }
+.bt-vp b { font-size: 44px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.bt-vp span { font-size: 20px; }
+.bt-tlabel { text-align: center; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); margin-top: 4px; }
+.bt-track { display: flex; align-items: baseline; justify-content: center; min-height: 48px; padding: 8px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border); font: 800 26px var(--font); font-variant-numeric: tabular-nums; }
+.bt-track span { font-size: 15px; font-weight: 600; color: var(--text-3); margin-left: 8px; }
+.bt-cpbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bt-cpbtn { min-height: 48px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--control); color: var(--text); font: 600 26px/1 var(--font); cursor: pointer; }
+.bt-cpbtn:disabled { opacity: .35; cursor: not-allowed; }
+.bt-ready { margin-top: 4px; text-align: center; font-size: 13px; font-weight: 600; }
+.bt-ready.yes { color: var(--green); }
+.bt-ready.no { color: var(--red); }
+@media (max-width: 360px) { .bt-vp b { font-size: 38px; } .bt-track { font-size: 22px; } }
+
+/* ---------- Battle screens: tracker in the middle, your army to the left, your opponent's to the right ---------- */
+body.bt-fullscreen .sidebar { display: none !important; }   /* the app's menu bar is hidden during a battle */
+body.bt-fullscreen .app { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: minmax(0, 1fr) !important; }
+#view-battle:has(.bt-on) .scroll { overflow: hidden; padding: 0; display: flex; flex-direction: column; }
+.bt-on.bt-content { max-width: none; width: 100%; min-width: 0; margin: 0; flex: 1; min-height: 0; padding: 0 !important; gap: 0; overflow: hidden; overflow: clip; position: relative; display: flex; flex-direction: column; }   /* clip: the sliding screens can't be scrolled sideways by focus or click */
+.bt-shell { flex: 1; min-height: 0; display: flex; width: 300%; transform: translateX(calc(var(--i) * -33.3333%)); transition: transform .3s ease; }
+.bt-pane { width: 33.3333%; min-width: 0; flex: none; overflow-y: auto; padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+.bt-pane > * { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; }
+.bt-armynav { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bt-navbtn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 56px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--c1) 45%, var(--border)); border-radius: 12px; color: #fff; text-align: left; cursor: pointer; min-width: 0; font: inherit;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--c1) 55%, var(--window)), color-mix(in srgb, var(--c2) 30%, var(--window))); }
+.bt-navbtn:last-child { align-items: flex-end; text-align: right; }
+.bt-navbtn b { font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 4px rgba(0,0,0,.5); }
+.bt-navbtn span { font-size: 13px; opacity: .85; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt-navbtn.on { box-shadow: 0 0 0 2px #fff inset; }
+.bt-armyhead { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; color: #fff; background: linear-gradient(100deg, color-mix(in srgb, var(--c1) 55%, var(--window)), color-mix(in srgb, var(--c2) 25%, var(--window))); }
+.bt-armyhead img { width: 48px; height: 48px; object-fit: contain; }
+.bt-armyhead div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bt-armyhead b { font-size: 19px; }
+.bt-armyhead span { font-size: 14px; opacity: .85; }
+/* Viewing a unit's datasheet: a back icon sits inside the head itself (align-items: center on .bt-armyhead
+ *  already keeps it, the faction image and the name/list text vertically centred together as a row). */
+.bt-dsback { flex: none; width: 36px; height: 36px; padding: 0; border: none; border-radius: 10px; background: rgba(255,255,255,.18); color: #fff; font-size: 22px; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.bt-dsback:hover, .bt-dsback:active { background: rgba(255,255,255,.3); }
+.bt-hint { font-size: 14px; color: var(--text-2); }
+.bt-units { display: flex; flex-direction: column; gap: 10px; }
+.bt-unitwrap { display: flex; flex-direction: column; gap: 4px; }
+.bt-unit { display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+.bt-unit:hover { border-color: var(--border-strong); }
+.bt-unit-top { display: flex; justify-content: space-between; gap: 10px; }
+.bt-unit-top b { font-size: 16px; }
+.bt-unit-top span, .bt-unit-meta, .bt-unit-orig { font-size: 14px; color: var(--text-2); }
+/* Same right padding as .bt-unit, so a card's model count and its attached unit's model count — both pushed
+ *  flush against their own button's right edge — land at the same horizontal point. */
+.bt-attached { flex-direction: row; align-items: center; gap: 8px; margin-left: 28px; width: calc(100% - 28px); padding: 8px 14px 8px 12px; background: var(--panel-2); }
+.bt-attached b { font-size: 14px; flex: 1; }
+.bt-attached span:last-child { font-size: 13px; color: var(--text-2); }
+.bt-ds { display: flex; flex-direction: column; gap: 12px; }
+.bt-ds-head h3 { margin: 0; font-size: 22px; }
+
+@media (prefers-reduced-motion: reduce) { .bt-shell { transition: none; } }
+
+/* ---------- Under the tracker: Stratagems, Opponent's Stratagems, Army Rules, Detachment Rules ---------- */
+.bt-boxes { display: flex; flex-direction: column; gap: 10px; }
+.bt-box { border: 1px solid var(--border); border-radius: 14px; background: var(--panel); overflow: hidden; }
+.bt-boxhead { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 16px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.bt-boxhead b { font-size: 17px; font-weight: 700; flex: 1; min-width: 0; }
+.bt-count { font-size: 13.5px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.bt-chev { font-size: 18px; color: var(--text-2); transition: transform .2s ease; }
+.bt-box.open .bt-chev { transform: rotate(180deg); }
+.bt-boxbody { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px; }
+.bt-hint { margin: 0; padding: 4px 4px 8px; font-size: 14px; color: var(--text-2); line-height: 1.45; }
+.bt-strat { border: 1px solid var(--border); border-radius: 12px; background: var(--panel-2); transition: opacity .15s ease; }
+.bt-strat.dim { opacity: .42; filter: grayscale(.6); }
+.bt-strat.used .bt-stext b { text-decoration: line-through; text-decoration-thickness: 1px; }
+.bt-srow { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 10px 8px 14px; cursor: pointer; }
+.bt-stext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bt-stext b { font-size: 15px; overflow-wrap: anywhere; }
+.bt-stext span { font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+.bt-use { flex: none; min-width: 84px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font: 700 15px var(--font); cursor: pointer; }
+.bt-use:disabled { background: var(--control); color: var(--text-3); cursor: not-allowed; }
+.bt-tag { flex: none; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); padding: 4px 8px; border-radius: 6px; background: var(--control); }
+.bt-sdetail { padding: 10px 14px 14px; border-top: 1px solid var(--border); font-size: 14px; line-height: 1.5; cursor: auto; }
+.bt-rule { display: flex; flex-direction: column; gap: 4px; padding: 10px 0; border-top: 1px solid var(--border); }
+.bt-rule:first-child { border-top: 0; padding-top: 4px; }
+.bt-rule b { font-size: 15px; }
+.bt-rule.bt-sub { padding-left: 14px; border-left: 2px solid var(--border-strong); border-top: 0; }
+.bt-rule.bt-sub b { font-size: 14px; color: var(--text-2); }
+.bt-det { display: flex; flex-direction: column; gap: 6px; }
+.bt-det h4 { margin: 4px 0 0; font-size: 15px; }
+.bt-spend { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.bt-spendbtn { min-height: 56px; font-size: 18px; }
+.bt-spendbtn:disabled { opacity: .4; }
+@media (prefers-reduced-motion: reduce) { .bt-chev, .bt-strat { transition: none; } }
+/* C2: battle-shock pop-up rows, and C15's "Damaged" tag on a wounded model's weapon group. */
+.bt-shocklist { display: flex; flex-direction: column; gap: 0; }
+.bt-shockrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
+.bt-shockrow:first-child { border-top: 0; }
+.bt-shockrow.done { opacity: .55; }
+.bt-shocktext { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bt-shocktext b { font-size: 15px; overflow-wrap: anywhere; }
+.bt-shocktext span { font-size: 13px; color: var(--text-2); }
+.bt-shockbtns { flex: none; display: flex; gap: 8px; }
+.bt-shockbtns .btn { min-height: 40px; padding: 0 14px; }
+.bt-shockbtns .btn.on { opacity: .6; }
+.bt-achoicebtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.bt-dmgtag { background: var(--orange); color: #1c1c1e; }
+.bt-dmghint { padding: 0 0 8px; }
+.bt-grp.damaged .bt-grp-name { color: var(--orange); }
+/* C6: the combined scoring pop-up — one block per mission, a row per scoring line, a stepper for cumulative lines. */
+.bt-scoreblock { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-top: 1px solid var(--border); }
+.bt-scoreblock:first-child { border-top: 0; padding-top: 0; }
+.bt-scoreblock h3 { margin: 0; font-size: 15px; }
+.bt-scoreblock h3 .bt-hint { font-size: 12px; font-weight: 400; }
+.bt-scorerow { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.bt-scorerow span { flex: 1; display: flex; gap: 6px; min-width: 0; }
+.bt-scorerow span i { flex: none; color: var(--text-2); font-style: normal; }
+.bt-scorerow-cum { justify-content: space-between; }
+.bt-scorestep { flex: none; display: flex; align-items: center; gap: 8px; }
+.bt-scorestep .btn { min-height: 34px; min-width: 34px; padding: 0; }
+.bt-scorestep b { min-width: 18px; text-align: center; }
+.bt-scoretot { margin: 0; font-size: 13px; color: var(--text-2); }
+/* The Army Rules box's own "Choose…" button, for a rule that takes a choice (open any time, not just when due). */
+.bt-achoicebtn { align-self: flex-start; margin-top: 2px; }
+
+/* Larger text and larger controls inside the battle tracker's own pop-ups (army choice, battle-shock, scoring,
+   reminders, stratagem spend, secondary mission add/remove) for easier readability — marked with "bt-pop"
+   (see js/core.js openSheet) so this doesn't change any other pop-up in the app. */
+dialog.bt-pop { width: min(620px, calc(100vw - 32px)); }
+dialog.bt-pop.wide { width: min(900px, calc(100vw - 32px)); }
+.bt-pop .sheet-head h2 { font-size: 20px; }
+.bt-pop .sheet-head p { font-size: 15.5px; line-height: 1.5; }
+.bt-pop .sheet-body { font-size: 16px; gap: 16px; }
+.bt-pop .sheet-foot .btn { font-size: 16px; min-height: 46px; padding: 0 20px; }
+.bt-pop .bt-rule b { font-size: 17px; }
+.bt-pop .bt-rule.bt-sub b { font-size: 16px; }
+.bt-pop .fv-rich { font-size: 15.5px; line-height: 1.6; }
+.bt-pop .bt-achoicebtns .btn, .bt-pop .bt-shockbtns .btn, .bt-pop .bt-spendbtn, .bt-pop .bt-scorestep .btn, .bt-pop .bt-achoicebtn {
+  font-size: 16px; min-height: 46px; padding: 0 18px;
+}
+.bt-pop .bt-scorestep .btn { min-width: 46px; padding: 0; }
+.bt-pop .bt-shocktext b, .bt-pop .bt-stext b { font-size: 16.5px; }
+.bt-pop .bt-shocktext span, .bt-pop .bt-stext span { font-size: 14.5px; }
+.bt-pop .bt-scorerow { font-size: 16px; padding: 9px 0; gap: 12px; }
+.bt-pop .bt-scorerow input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
+.bt-pop .bt-scorerow b { font-size: 15px; }
+.bt-pop .bt-scoreblock h3 { font-size: 17px; }
+.bt-pop .bt-scoreblock h3 .bt-hint { font-size: 13.5px; }
+.bt-pop .bt-addrow { font-size: 16px; min-height: 46px; }
+.bt-pop .bt-hint { font-size: 14.5px; }
+.bt-pop .bt-det h4 { font-size: 16px; }
+
+/* ---------- Battle setup: back button, the layout slider, Ready ---------- */
+.bs-topbar { display: flex; align-items: center; gap: 8px; }
+.bs-topbar .bs-steps { flex: 1; min-width: 0; }
+.bs-back { flex: none; width: 48px; min-height: 44px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--panel); color: var(--text); font: 600 26px/1 var(--font); cursor: pointer; }
+.bs-back:hover { background: var(--panel-2); }
+/* The three layouts sit side by side; choosing one slides the track, so nothing reloads or flashes. */
+.bs-mapwin { overflow: hidden; border-radius: 10px; }
+.bs-maptrack { display: flex; transition: transform .35s ease; }
+.bs-mapslide { flex: 0 0 100%; min-width: 0; display: flex; justify-content: center; }
+.bs-mapslide .bs-map { width: 100%; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .bs-maptrack { transition: none; } }
+.bs-ready { display: flex; flex-direction: column; gap: 10px; }
+.bs-begin.on { background: linear-gradient(180deg, #8e8e93, #636366); box-shadow: none; }
+.bs-begin:disabled { background: var(--control); color: var(--text-3); box-shadow: none; cursor: not-allowed; }
+
+/* ---------- Primary and Secondary Missions (above the Stratagems) ---------- */
+.bt-mpair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; margin-bottom: 10px; }
+/* A body spans both columns, so it drops down under the two headers: the Primary one reads from the left, the Secondary one from the right. */
+.bt-mh { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.bt-mh b { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; text-align: left; }
+.bt-mh2 { margin-top: 12px; }
+.bt-hr { border: 0; border-top: 1px solid var(--border); margin: 6px 0 10px; }
+.bt-mname { font-weight: 800; font-size: 15px; margin-bottom: 4px; }
+.bt-mround { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
+.bt-mround em { font-style: normal; font-weight: 600; text-transform: none; letter-spacing: 0; }
+.bt-mline { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 14px; line-height: 1.4; border-bottom: 1px dotted var(--border); }
+.bt-mline span { min-width: 0; }
+.bt-mline b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bt-mbody .bt-hint { padding: 4px 0 8px; }
+.bt-sec { display: flex; align-items: center; gap: 8px; min-height: 48px; border-bottom: 1px solid var(--border); }
+.bt-secname { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 700; font-size: 15px; text-align: left; cursor: pointer; }
+.bt-sec.done { opacity: .55; }
+.bt-sec.done .bt-secname { text-decoration: line-through; text-decoration-thickness: 1px; color: var(--text-2); }
+.bt-secvp { font-weight: 800; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bt-iconbtn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--text-2); cursor: pointer; }
+.bt-iconbtn:hover { background: var(--panel-2); color: var(--text); }
+.bt-addsec { width: 100%; margin-top: 12px; }
+.bt-cancel { color: var(--red); border-color: var(--red); }
+.bt-addlist { display: grid; gap: 8px; max-height: 60vh; overflow: auto; }
+.bt-addrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-2); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.bt-addrow b { font-weight: 700; }
+.bt-addrow span { color: var(--accent); font-weight: 700; flex: none; }
+
+/* ---------- The Event Log: its own screen under the second ---------- */
+.bt-logh h2 { margin: 0 0 8px; font-size: 20px; font-weight: 800; }
+.bt-ev { display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid var(--border); color: var(--fc); font-size: 14px; line-height: 1.35; }
+.bt-ev.struck { color: var(--text-2); opacity: .6; }
+.bt-ev.struck .bt-evtext { text-decoration: line-through; text-decoration-thickness: 1px; }
+.bt-evr { flex: none; min-width: 26px; font-size: 11px; font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.bt-evbadge { flex: none; min-width: 44px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+.bt-evbadge.cp-minus { color: var(--red); }
+.bt-evbadge.cp-plus { color: var(--green); }
+.bt-evbadge.vp { color: var(--accent); }
+.bt-evtext { flex: 1; min-width: 0; color: inherit; }
+.bt-ev.struck .bt-evbadge { color: var(--text-2); }
+/* The Score, remove and add pop-ups: Cancel (red) on the left, Accept on the right. */
+.sheet-foot:has(.bt-cancel) { justify-content: space-between; }
+
+/* Primary and Secondary: the same header as the other boxes. The arrow points right, and turns down when the box is open. */
+.bt-mhead { align-items: center; }
+.bt-mhead b { font-size: 16px; }
+.bt-arrow { flex: none; display: block; color: var(--text-2); transition: transform .2s ease; }
+.bt-mhead.open .bt-arrow { transform: rotate(90deg); }
+.bt-mhead { position: relative; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); }
+/* An open header drops a stem one gap tall, so the box reads as one outline down to the full-width part below. */
+.bt-mhead.open { border-bottom-width: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.bt-mhead.open::after { content: ""; position: absolute; top: 100%; left: -1px; right: -1px; height: 10px; border: 1px solid var(--border); border-top: 0; border-bottom: 0; background: var(--panel); }
+.bt-mbody { padding: 12px 14px 14px; border: 1px solid var(--border); border-radius: 0 0 14px 14px; background: var(--panel); }
+/* The top corner that isn't joined to a stem is rounded: under the unselected button. */
+.bt-mbody.pri { border-radius: 0 14px 14px 14px; }
+.bt-mbody.sec { border-radius: 14px 0 14px 14px; }
+.bt-mbody .bt-hr { margin-inline: 6px; }
+.bt-s3 { box-sizing: border-box; min-height: var(--view, 100vh); padding: 32px 0 16px; display: flex; flex-direction: column; gap: 0; }
+.bt-addsec { white-space: normal; min-height: 44px; height: auto; padding: 8px 10px; font-size: 14px; line-height: 1.25; }
+/* End Battle sits at the bottom of the Event Log screen, above the footer, and scrolls with the log when the log grows. */
+.bt-logl { display: flex; flex-direction: column; margin-bottom: 20px; }   /* End Battle sits 20px (double a button gap) below the oldest event */
+.bt-s3 .bt-end { margin-top: auto; flex: none; }
+
+/* Round: a boxed button in the colours of whoever's turn it is. */
+.bt-round { min-height: 44px; padding: 0 20px; border: 1px solid rgba(255,255,255,.22); border-radius: 12px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c1, #555) 70%, #000), color-mix(in srgb, var(--c2, #555) 55%, #000));
+  color: #fff; font: 800 17px var(--font); letter-spacing: .02em; text-shadow: 0 1px 3px rgba(0,0,0,.5); box-shadow: 0 2px 10px rgba(0,0,0,.3); cursor: pointer; white-space: nowrap; }
+.bt-round:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+/* Round picker: a panel over a lightly blurred screen. */
+.bt-rpick { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px; }
+.bt-rscrim { position: absolute; inset: 0; background: rgba(0,0,0,.3); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+.bt-rpanel { position: relative; width: min(300px, 100%); max-height: min(560px, 80vh); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 18px; background: var(--panel-2); border: 1px solid var(--border-strong); box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+.bt-rpanel h3 { margin: 0 0 6px; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); text-align: center; }
+.bt-rlist { display: flex; flex-direction: column; gap: 8px; }
+.bt-rbox, .bt-rcancel { width: 100%; min-height: 52px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--panel); color: var(--text); font: 700 17px var(--font); cursor: pointer; }
+.bt-rbox.on { background: linear-gradient(90deg, color-mix(in srgb, var(--c1, #555) 70%, #000), color-mix(in srgb, var(--c2, #555) 55%, #000)); color: #fff; border-color: transparent; }
+.bt-rcancel { margin-top: 16px; }
+/* Wide screens: the Round button grows to suit the bigger header. */
+@media (min-width: 793px) { .bt-round { min-height: 50px; padding: 0 30px; font-size: 20px; } }
+/* Wide screens (desktop, 1280px and up). Three columns: your army | the tracker (760px, sections 728px) | your opponent's army.
+   The army columns are as narrow as their unit names need, and do not move when the tracker scrolls. */
+@media (min-width: 1280px) {
+  /* The centre section is 760px on a roomy window. As the window narrows it gives up width, down to 500px, so each army
+     list keeps about 300px; the army columns take the width the centre gives up (their inner sides move in by the same amount). */
+  :root { --bt-pad: 16px; --bt-k: 2; --bt-gap: calc(var(--bt-pad) * var(--bt-k) + clamp(50px, 3.5vw, 120px)); --bt-center: clamp(500px, calc(100vw - 864px), 760px); }
+  .bt-shell { width: 100%; transform: none; transition: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--bt-center)) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .bt-pane { width: auto; min-width: 0; }
+  .bt-pane[data-pane="me"] { grid-column: 1; grid-row: 1; padding: 0 calc(var(--bt-gap) - var(--bt-pad)) 24px var(--bt-pad); overscroll-behavior: contain; }
+  .bt-pane[data-pane="tracker"] { grid-column: 2; grid-row: 1; }
+  .bt-pane[data-pane="them"] { grid-column: 3; grid-row: 1; padding: 0 var(--bt-pad) 24px calc(var(--bt-gap) - var(--bt-pad)); overscroll-behavior: contain; }
+  .bt-pane[data-pane="me"] > *, .bt-pane[data-pane="them"] > * { max-width: none; }
+  /* No points in the army columns: just the names and the model count, cut with "..." when too long. */
+  .bt-pane[data-pane="me"] .bt-unit-top > span:not(.bt-mcount), .bt-pane[data-pane="them"] .bt-unit-top > span:not(.bt-mcount),
+  .bt-pane[data-pane="me"] .bt-unit-meta, .bt-pane[data-pane="them"] .bt-unit-meta,
+  .bt-pane[data-pane="me"] .bt-unit-orig, .bt-pane[data-pane="them"] .bt-unit-orig,
+  .bt-pane[data-pane="me"] .bt-attached > span:not([aria-hidden]):not(.bt-mcount), .bt-pane[data-pane="them"] .bt-attached > span:not([aria-hidden]):not(.bt-mcount) { display: none; }
+  .bt-pane[data-pane="me"] .bt-unit-top b, .bt-pane[data-pane="them"] .bt-unit-top b,
+  .bt-pane[data-pane="me"] .bt-attached b, .bt-pane[data-pane="them"] .bt-attached b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bt-footer { display: none; }
+  /* Header: Round # lines up with the left edge of the sections; the turn and the phase tracker sit on the sections' edges too. */
+  #view-battle > header.toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 12px; row-gap: 8px; padding-left: calc(50% - 364px); padding-right: calc(50% - 364px); }
+  #view-battle > header.toolbar > h1 { grid-column: 1; grid-row: 1; justify-self: start; }
+  #view-battle > header.toolbar > .spacer { display: none; }
+  #view-battle > header.toolbar { position: relative; }
+  /* Sync status and Cancel: the far right of the screen, standard padding from the edge, centred on the
+   *  header's own height (not a fixed px guess, so it stays centred whatever the header's actual height is). */
+  #view-battle > header.toolbar > #battleTools { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 8px; }
+  /* The phase tracker in the header, once scrolled past section one: all six phases, centred on the sections, with the turn text beside Round #. */
+  #view-battle > header.toolbar:has(.bt-stick.compact) { padding-top: 10px; padding-bottom: 10px; }
+  #view-battle > header.toolbar > .bt-stick.compact { display: contents; }
+
+  #view-battle > header.toolbar > .bt-stick.compact .bt-turn { grid-column: 3; grid-row: 1; justify-self: end; font-size: 20px; text-align: right; color: var(--text-2); }
+  #view-battle > header.toolbar > .bt-stick.compact .bt-phases { grid-column: 2; grid-row: 1; justify-self: center; align-self: center; width: max-content; display: grid; grid-template-columns: minmax(0, 1fr); padding: 4px; border: 0; border-radius: 14px; }
+  /* Only the phase the players are in, centred. */
+  #view-battle > header.toolbar > .bt-stick.compact .bt-phases button:not(.on) { display: none; }
+  #view-battle > header.toolbar > .bt-stick.compact .bt-phases button { min-height: 50px; font-size: 20px; }
+  #view-battle > header.toolbar > .bt-stick.compact .bt-phases .short { display: none; }
+  #view-battle > header.toolbar > .bt-stick.compact .bt-phases .full { display: inline; }
+  .bt-stick:not(.compact) .bt-turn { font-size: 20px; }
+  .bt-round { font-size: 20px; }
+  .bt-stick .bt-phases button { font-size: 20px; }
+  .bt-s1 { padding-top: 14px; }
+}
+
+/* Once past section one, the header's phase tracker is only as big as the current phase's text. Tapping it goes back to the top section. */
+#view-battle > header.toolbar > .bt-stick.compact .bt-phases { width: max-content; max-width: 100%; justify-self: center; align-self: center; margin: 0 auto; padding: 4px 14px; grid-template-columns: minmax(0, 1fr); cursor: pointer; pointer-events: auto; }
+#view-battle > header.toolbar > .bt-stick.compact .bt-phases button.on { padding: 0 14px; min-height: 40px; }
+@media (min-width: 793px) { #view-battle > header.toolbar > .bt-stick.compact .bt-phases button.on { min-height: 50px; } }
+
+/* Army columns sit at the same distance below the header box as the viewed section's top does. */
+@media (min-width: 1280px) {
+  #view-battle:not(:has(header .bt-stick.compact)) > * .bt-pane[data-pane="me"], #view-battle:not(:has(header .bt-stick.compact)) .bt-pane[data-pane="them"] { margin-top: -62px; }
+  #view-battle:has(header .bt-stick.compact) .bt-pane[data-pane="me"], #view-battle:has(header .bt-stick.compact) .bt-pane[data-pane="them"] { margin-top: 32px; }
+  /* Sync status sits level with Round # and the turn text in the header. */
+}
+
+/* Wide screens: the turn text is always in the header box, level with Round #; the copy inside the strip is hidden. */
+.bt-hturn { display: none; }
+@media (min-width: 1280px) {
+  #view-battle > header.toolbar > .bt-hturn { display: block; grid-column: 3; grid-row: 1; justify-self: end; font-size: 20px; color: var(--text-2); white-space: nowrap; }
+  #view-battle > header.toolbar > .bt-stick.compact .bt-turn, .bt-stick:not(.compact) .bt-turn { display: none; }
+}
+
+/* Phase tracker: the box is the Next Phase colour; the current phase is in the current player's faction colours; the others are dimmed and unbold. */
+#view-battle .bt-phases { background: var(--panel); border: 1px solid var(--border-strong); box-shadow: none; }
+#view-battle .bt-phases button { font-weight: 500; filter: brightness(.75); }
+#view-battle .bt-phases button.on { font-weight: 800; filter: none; background: linear-gradient(90deg, var(--c1, #555), var(--c2, #555)); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.3); text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+
+/* Compact phase box: no outline, centred vertically with Round # and the turn text. */
+@media (min-width: 1280px) { #view-battle > header.toolbar > .bt-stick.compact .bt-phases { border: 0; box-shadow: none; } }
+
+/* ---------- Battle header on every screen size: Round # left, the phase box centred, the turn text right; the sync light in its own box. ---------- */
+.bs-sync { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--panel); color: var(--text); font: 700 14px var(--font); white-space: nowrap; }
+.bs-sync i { width: 10px; height: 10px; border-radius: 50%; background: #e5484d; box-shadow: 0 0 6px rgba(229,72,77,.7); flex: none; }
+.bs-sync.on i { background: #30c46b; box-shadow: 0 0 6px rgba(48,196,107,.7); }
+#view-battle > header.toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 8px; row-gap: 8px; position: relative; padding-left: max(16px, calc(50% - 364px)); padding-right: max(16px, calc(50% - 364px)); }
+#view-battle > header.toolbar > h1 { grid-column: 1; grid-row: 1; justify-self: start; }
+#view-battle > header.toolbar > .spacer { display: none; }
+/* Wide screens: the sync box sits at the far right; elsewhere it sits under Round #, with the turn text to its right. */
+#view-battle > header.toolbar > #battleTools { grid-column: 1; grid-row: 2; justify-self: start; display: flex; align-items: center; }
+#view-battle > header.toolbar > .bt-hturn { display: block; grid-column: 2 / 4; grid-row: 2; justify-self: start; font-size: 15px; color: var(--text-2); white-space: nowrap; padding-left: 8px; }
+#view-battle > header.toolbar > .bt-stick.compact .bt-turn { display: none; }
+#view-battle > header.toolbar > .bt-stick.compact { display: contents; }
+#view-battle > header.toolbar > .bt-stick.compact .bt-phases { grid-column: 2; grid-row: 1; justify-self: center; align-self: center; width: max-content; display: grid; grid-template-columns: minmax(0, 1fr); padding: 4px; border: 0; box-shadow: none; border-radius: 14px; cursor: pointer; pointer-events: auto; }
+#view-battle > header.toolbar > .bt-stick.compact .bt-phases button { min-height: 40px; padding: 0 12px; font-size: 16px; }
+#view-battle > header.toolbar > .bt-stick.compact .bt-phases button:not(.on) { display: none; }
+#view-battle > header.toolbar > h1 { font-size: 17px; }
+#view-battle > header.toolbar .bt-round { min-height: 40px; padding: 0 14px; font-size: 16px; }
+@media (min-width: 793px) {
+  #view-battle > header.toolbar { row-gap: 10px; }
+  #view-battle > header.toolbar > #battleTools { grid-column: 3; grid-row: 1; justify-self: end; }
+  #view-battle > header.toolbar > .bt-hturn { grid-column: 3; grid-row: 1; justify-self: end; font-size: 20px; padding-left: 0; }
+  #view-battle > header.toolbar > .bt-stick.compact .bt-phases button { min-height: 50px; font-size: 20px; }
+  #view-battle > header.toolbar .bt-round { min-height: 50px; padding: 0 30px; font-size: 20px; }
+  #view-battle > header.toolbar > h1 { font-size: 20px; }
+}
+/* Desktop's sync box is positioned absolutely (above), centred on the header's own full height — so its grid
+ *  placement from the 793px rule above (which would otherwise shrink its containing block to just that grid
+ *  area) is cleared here, after that rule, for this width only. */
+@media (min-width: 1280px) {
+  #view-battle > header.toolbar > #battleTools { grid-column: auto; grid-row: auto; justify-self: auto; }
+}
+
+/* Smaller screens: section one shrinks from the cards inwards, so the whole section fits; buttons keep a comfortable size. */
+@media (max-height: 760px) {
+  .bt-s1 { gap: 8px; padding-top: 6px; }
+  .bt-gap { height: 24px; }
+  .bt-cols, .bt-col { gap: 6px; }
+  .bt-card { padding: 8px 8px; gap: 4px; }
+  .bt-vp { margin: 0; }
+  .bt-vp b { font-size: 32px; }
+  .bt-vp span { font-size: 16px; }
+  .bt-cpbtns { gap: 6px; }
+  .bt-cpbtn { min-height: 42px; }
+  .bt-nextphase { min-height: 44px; }
+
+}
+@media (max-height: 640px) {
+  .bt-card { padding: 6px; }
+  .bt-vp b { font-size: 26px; }
+  .bt-vp span { font-size: 14px; }
+  .bt-cpbtn { min-height: 40px; }
+  .bt-nextphase { min-height: 40px; font-size: 16px; }
+}
+/* Narrow phones: the header and phase strip shrink so section one still fits on screen. */
+@media (max-width: 430px) {
+  #view-battle > header.toolbar { padding-top: 8px; padding-bottom: 8px; row-gap: 6px; }
+  #view-battle > header.toolbar > h1 { font-size: 15px; }
+  #view-battle > header.toolbar .bt-round { min-height: 34px; padding: 0 10px; font-size: 14px; }
+  #view-battle > header.toolbar > .bt-stick.compact .bt-phases button { min-height: 34px; padding: 0 8px; font-size: 13px; }
+  #view-battle > header.toolbar > .bt-hturn { font-size: 13px; }
+  .bs-sync { min-height: 28px; padding: 0 9px; font-size: 12px; }
+  .bt-stick:not(.compact) { padding-top: 8px; padding-bottom: 6px; }
+  .bt-stick:not(.compact) .bt-phases button { min-height: 34px; font-size: 13px; }
+  .bt-nextphase { min-height: 40px; font-size: 16px; }
+}
+/* Short phones: a little tighter again so section one ends above the footer. */
+@media (max-height: 700px) {
+  .bt-s1 { gap: 6px; }
+  .bt-gap { height: 16px; }
+  .bt-card { padding: 6px; gap: 3px; }
+  .bt-col { gap: 4px; }
+  .bt-vp b { font-size: 26px; }
+  .bt-vp span { font-size: 14px; }
+  .bt-cpbtn { min-height: 38px; }
+  .bt-cols { gap: 8px; }
+
+}
+/* The turn text lives in the header on every screen, so the copy above the phase bar goes. */
+.bt-stick:not(.compact) .bt-turn { display: none; }
+
+/* ---------- Header, round 3: sync status on the right, turn text hidden past section one on phones and tablets, desktop swaps the phase box and turn text. ---------- */
+/* Phones and tablets: the sync status sits on the right, level with Round #, at the standard edge padding. */
+@media (max-width: 1279px) {
+  #view-battle > header.toolbar > #battleTools { position: static; transform: none; top: auto; right: auto; grid-column: 3; grid-row: 1; justify-self: end; }
+@media (min-width: 793px) { #view-battle > header.toolbar > #battleTools { position: relative; right: calc(380px - 50vw); } }
+}
+/* Phones and tablets: once past section one the turn text is not shown. */
+@media (max-width: 1279px) {
+  #view-battle > header.toolbar > .bt-hturn { transition: opacity .25s ease, transform .25s ease, visibility .25s; }
+  #view-battle > header.toolbar:has(.bt-stick.compact) > .bt-hturn { opacity: 0; visibility: hidden; position: absolute; transform: translateY(-6px); pointer-events: none; }
+}
+/* Wide screens, past section one: the phase box takes the turn text's place on the right, and the turn text moves to the centre. */
+@media (min-width: 1280px) {
+  #view-battle > header.toolbar:has(.bt-stick.compact) > .bt-stick.compact .bt-phases { grid-column: 3; grid-row: 1; justify-self: end; margin: 0; }
+  #view-battle > header.toolbar:has(.bt-stick.compact) > .bt-hturn { grid-column: 2; grid-row: 1; justify-self: center; text-align: center; }
+}
+
+/* Army list units: the unit card's own model count, left-aligned text ("X/Y"), in place of the old health-box
+ *  pips. The pips themselves (.bt-hp/.bt-hp-box) are still used inside the full datasheet, for a weapon-loadout
+ *  group's own per-model wound tracking. */
+.bt-unit-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bt-unit-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.bt-mcount { flex: none; text-align: left; font-weight: 700; white-space: nowrap; }
+.bt-hp { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; flex: none; max-width: 50%; }
+.bt-hp-box { width: 14px; height: 14px; border-radius: 3px; background: #30c46b; border: 1px solid rgba(255,255,255,.25); cursor: pointer; flex: none; }
+.bt-hp-box.dead { background: var(--border-strong, #4a4e58); border-color: var(--border-strong, #4a4e58); opacity: .6; }
+
+/* Warlord tag: on the name's line, the same size as the name, with standard padding between them. */
+#view-battle .bt-namewrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+#view-battle .bt-namewrap b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#view-battle .bt-unit-top .bt-wl { font-size: 16px; font-weight: 700; line-height: 1.2; padding: 1px 8px; border-radius: 8px; background: rgba(255,159,10,.15); color: var(--orange); white-space: nowrap; flex: none; }
+
+/* Models in a unit's datasheet: each row opens to its weapons; the body eases open and shut. */
+
+/* Wide screens: the left army column's scroll bar sits a standard distance from the list, not next to the centre.
+   The column keeps its list width; the spare space goes between the scroll bar and the centre section. */
+@media (min-width: 1280px) {
+  .bt-pane[data-pane="me"] { padding: 0 var(--bt-pad) 24px var(--bt-pad); margin-right: calc(var(--bt-gap) - 2 * var(--bt-pad)); }
+}
+
+/* Datasheet in battle: one block per loadout row, each weapon profile in its own panel. */
+.bt-grps { display: flex; flex-direction: column; gap: 12px; }
+.bt-grp { border: 1px solid var(--border); border-radius: 14px; background: var(--panel); padding: 12px; display: flex; flex-direction: column; gap: 10px; transition: opacity .25s ease; }
+.bt-grp.done { opacity: .55; }
+.bt-grp-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.bt-grp-name { flex: 1 1 auto; min-width: 0; font-size: 16px; }
+.bt-grp-pips { flex: none; justify-content: flex-start; }
+.bt-hp[data-bt-wound] { cursor: pointer; }
+.bt-grp-count { flex: none; display: inline-flex; align-items: center; gap: 8px; margin-left: 16px; }
+.bt-cnt { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--panel-2, transparent); color: inherit; font: 700 18px var(--font); cursor: pointer; }
+.bt-cnt:disabled { opacity: .35; cursor: default; }
+.bt-cnt-n { min-width: 24px; text-align: center; font-weight: 700; font-size: 18px; }
+.bt-wpn { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: var(--panel-2, transparent); }
+.bt-wpn-name { font-weight: 700; }
+.bt-wstats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.bt-wstats > span { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.bt-wstats small { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
+.bt-wstats b { width: 100%; text-align: center; padding: 8px 4px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; }
+.bt-wkw { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* The model count on the unit's name line: the name keeps its room, then the count sits after it, left-aligned. */
+.bt-unit-top { align-items: center; justify-content: flex-start; }
+.bt-unit-top > .bt-namewrap { flex: 0 1 auto; max-width: 72%; min-width: 0; }
+.bt-unit-top > .bt-mcount, .bt-attached > .bt-mcount { flex: none; margin-left: 10px; }
+.bt-unit-top > span:not(.bt-namewrap):not(.bt-mcount) { margin-left: auto; white-space: nowrap; }
+.bt-attached > span:not([aria-hidden]):not(.bt-mcount) { margin-left: auto; }
+.bt-attached { align-items: center; }
+.bt-attached > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt-attached > .bt-mcount { margin-left: 4px; }
+
+/* ---------- Phones and tablets: the header changes as you scroll from section 1 to section 2 ----------
+   Section 1: the turn on the left, a plain "Round N" in the middle, sync on the right, the phase strip under the header.
+   Section 2: the phase strip folds into the middle button, which turns into the turn's faction colours and reads
+   "Round N" over the phase name. Section 2 starts with its own Next Phase button. Wide screens are unchanged. */
+.bt-nextphase2 { display: none; }
+.bt-round .bt-rph { display: none; }
+@media (max-width: 1279px) {
+  #view-battle > header.toolbar > .bt-hturn,
+  #view-battle > header.toolbar:has(.bt-stick.compact) > .bt-hturn { display: block; grid-column: 1; grid-row: 1; justify-self: start; position: static; opacity: 1; visibility: visible; transform: none; pointer-events: none; padding: 0; font-size: 14px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  #view-battle > header.toolbar > h1 { grid-column: 2; grid-row: 1; justify-self: center; }
+  .bt-stick .bt-turn, #view-battle > header.toolbar > .bt-stick.compact .bt-turn { display: none; }
+  #view-battle > header.toolbar > .bt-stick.compact .bt-phases { display: none; }
+  #view-battle > header.toolbar > .bt-stick.compact { display: none; }
+  .bt-stick:not(.compact) { grid-template-rows: 48px; padding-top: 8px; }
+  .bt-stick:not(.compact) .bt-phases { grid-row: 1; }
+  .bt-nextphase2 { display: inline-flex; margin-bottom: 20px; }
+  .bt-s2 { padding-top: 4px; }
+  /* The middle button: plain in section 1, faction-coloured with the phase name in section 2. */
+  #view-battle > header.toolbar .bt-round { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 120px; min-height: 48px; padding: 0 18px; background: var(--panel); border-color: var(--border-strong); color: var(--text); box-shadow: none; text-shadow: none; transition: border-color .25s ease, color .25s ease; }
+  #view-battle > header.toolbar .bt-round::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; z-index: 0; opacity: 0; transition: opacity .25s ease; background: linear-gradient(90deg, color-mix(in srgb, var(--c1) 70%, #000), color-mix(in srgb, var(--c2) 55%, #000)); }
+  #view-battle > header.toolbar .bt-round > span { position: relative; z-index: 1; }
+  #view-battle > header.toolbar .bt-round .bt-rn { font-size: 14px; font-weight: 600; line-height: 16px; }
+  #view-battle > header.toolbar .bt-round .bt-rph { display: block; max-height: 0; opacity: 0; overflow: hidden; font-size: 15px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; line-height: 18px; transition: max-height .25s ease, opacity .25s ease; }
+  #view-battle > header.toolbar:has(.bt-stick.compact) .bt-round { color: #fff; border-color: transparent; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+  #view-battle > header.toolbar:has(.bt-stick.compact) .bt-round::before { opacity: 1; }
+  #view-battle > header.toolbar:has(.bt-stick.compact) .bt-round .bt-rph { max-height: 18px; opacity: 1; }
+}
+
+/* Pause Battle sits beside End Battle at the bottom of the event log. */
+.bt-endrow { display: flex; gap: 10px; margin-top: auto; flex: none; }
+.bt-endrow .btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; flex: 1 1 0; width: auto; min-width: 0; margin-top: 0; min-height: 52px; font-weight: 800; }
+
+/* ---------- Battle screen: the scoreboard on records and battles in progress, and the stats ---------- */
+.bt-rrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto minmax(0, 1fr) auto; align-items: end; column-gap: 6px; padding: 12px 12px 14px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--y1) 60%, var(--panel)) 0%, color-mix(in srgb, var(--y2) 35%, var(--panel)) 22%, var(--panel) 38%, var(--panel) 62%, color-mix(in srgb, var(--o2) 35%, var(--panel)) 78%, color-mix(in srgb, var(--o1) 60%, var(--panel)) 100%); }
+.bt-rname { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bt-rname.l { align-items: flex-start; text-align: left; }
+.bt-rname.r { align-items: flex-end; text-align: right; }
+.bt-rname b { max-width: 100%; font-size: 14px; font-weight: 800; line-height: 1.15; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-shadow: 0 1px 4px rgba(0,0,0,.5); }
+.bt-rname small { max-width: 100%; font-size: 11.5px; line-height: 1.15; color: rgba(255,255,255,.8); overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.bt-rcslot { display: block; height: 20px; line-height: 0; }
+.bt-rcrown { filter: drop-shadow(0 1px 3px rgba(0,0,0,.45)); }
+.bt-rscore { align-self: center; font: 800 27px/1 var(--font); font-variant-numeric: tabular-nums; color: var(--text); }
+.bt-pbtns { display: flex; gap: 8px; padding: 12px 14px 14px; border-top: 1px solid var(--border); }
+.bt-presume { flex: 1; min-height: 48px; font-weight: 800; }
+.bt-presume, .bt-pdel { display: inline-flex; align-items: center; justify-content: center; text-align: center; min-height: 48px; }
+.bt-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bt-stat { display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); min-width: 0; }
+.bt-stat small { font: 600 13px/1.25 var(--font); color: var(--text-2); }
+.bt-stat b { font: 800 26px/1.15 var(--font); overflow-wrap: anywhere; }
+.bt-stat.good b { color: var(--green); }
+.bt-stat.bad b { color: var(--red); }
+.bt-endopts { display: flex; flex-direction: column; gap: 10px; }
+.bt-eopt { min-height: 52px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; text-align: center; }
+.bt-ecancel { width: 100%; }
+.bt-rdash { align-self: center; line-height: 1; font-size: 22px; color: var(--text-3); }
+/* The faction's image on each outside edge, glowing in its colour like the list builder's. */
+.bt-rmark { align-self: center; width: 38px; height: 38px; object-fit: contain; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--y1) 55%, transparent)); }
+.bt-rrow > .bt-rmark:last-child { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--o1) 55%, transparent)); }
+@media (min-width: 600px) {
+  .bt-rrow { column-gap: 14px; padding: 14px 20px 16px; }
+  .bt-rscore { font-size: 34px; }
+  .bt-rmark { width: 68px; height: 68px; }
+  .bt-rname b { font-size: 17px; }
+  .bt-rname small { font-size: 13px; }
+  .bt-rscore { font-size: 34px; }
+}
+/* Army buttons in the tracker: the faction image on the outside edge, the text next to it. */
+.bt-navbtn { flex-direction: row; align-items: center; gap: 10px; }
+.bt-navbtn:last-child { flex-direction: row-reverse; }
+.bt-navmark { flex: none; width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 0 6px rgba(0,0,0,.45)); }
+.bt-navtxt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; align-items: flex-start; text-align: left; }
+.bt-navbtn:last-child .bt-navtxt { align-items: flex-end; text-align: right; }
+.bt-navbtn .bt-navtxt { font-size: inherit; opacity: 1; }
+/* Narrow phones: a little tighter so names and factions mostly stay on one line. */
+@media (max-width: 480px) {
+  .bt-rrow { column-gap: 5px; padding: 12px 10px 14px; }
+  .bt-rmark { width: 36px; height: 36px; }
+  .bt-rname b { font-size: 13.5px; }
+  .bt-rname small { font-size: 11px; }
+  .bt-rscore { font-size: 25px; }
+  .bt-rdash { font-size: 16px; margin: 0 -2px; }
+}
+
+/* Desktop with a narrower centre section: the phase strip uses the short names (CMD, MOVE…) once it is under 660px wide. */
+.bt-stick:not(.compact) { container-type: inline-size; }
+@container (max-width: 660px) {
+  .bt-phases .full { display: none; }
+  .bt-phases .short { display: inline; }
+  .bt-phases button { font-size: 15px; letter-spacing: .02em; }
+}

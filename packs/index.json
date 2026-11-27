@@ -1,0 +1,40 @@
+{
+  "_readme": "The Game Packs catalog. Each entry is a bundle — a single download in the app's Game Packs sheet that installs every file in \"components\" at once. A volunteer contributes a component by committing the .xlsx (made by the HTML2Excel converter, in the shape the Adeptus Custodes faction pack uses) under this game's folder, and adding or updating its entry here by hand.",
+  "packs": [
+    {
+      "id": "warhammer-40k-11th-edition",
+      "title": "Warhammer 40K - 11th Edition",
+      "game": "Warhammer 40K",
+      "editionTag": "11th Edition",
+      "components": [
+        {
+          "kind": "faction",
+          "title": "Custodes Codex",
+          "faction": "Adeptus Custodes",
+          "version": "2026-11-25",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/adeptus-custodes.xlsx",
+          "sizeKB": 50
+        },
+        {
+          "kind": "faction",
+          "title": "Adeptus Sororitas Codex",
+          "faction": "Adepta Sororitas",
+          "version": "2026-11-25",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/adepta-sororitas.xlsx",
+          "sizeKB": 64
+        },
+        {
+          "kind": "faction",
+          "title": "T'au Empire Codex",
+          "faction": "T'au Empire",
+          "version": "2026-11-25",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/tau-empire.xlsx",
+          "sizeKB": 81
+        }
+      ]
+    }
+  ]
+}
