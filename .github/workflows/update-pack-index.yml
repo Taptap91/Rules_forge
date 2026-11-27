@@ -1,0 +1,42 @@
+name: Update pack index
+
+# Whenever a file under packs/ changes, rebuild packs/index.json from the pack folders and commit it back to
+# this branch. The commit is made with the workflow's own token, so it does not start another run.
+
+on:
+  push:
+    paths:
+      - "packs/**"
+      - "tools/build_pack_index.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install openpyxl
+        run: pip install openpyxl
+
+      - name: Rebuild packs/index.json
+        run: python tools/build_pack_index.py
+
+      - name: Commit index.json if it changed
+        run: |
+          if git diff --quiet -- packs/index.json; then
+            echo "index.json is unchanged, nothing to commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packs/index.json
+          git commit -m "Update pack index from packs folder [skip ci]"
+          git push

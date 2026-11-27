@@ -1,5 +1,5 @@
 {
-  "_readme": "The Game Packs catalog. Each entry is a bundle — a single download in the app's Game Packs sheet that installs every file in \"components\" at once. A volunteer contributes a component by committing the .xlsx (made by the HTML2Excel converter, in the shape the Adeptus Custodes faction pack uses) under this game's folder, and adding or updating its entry here by hand.",
+  "_readme": "The Game Packs catalog. Generated from the files in the packs/ folders by tools/build_pack_index.py (run automatically by .github/workflows/update-pack-index.yml when a pack file changes). Titles, factions, descriptions and sections can be edited here by hand and are kept on the next run.",
   "packs": [
     {
       "id": "warhammer-40k-11th-edition",
@@ -11,34 +11,34 @@
           "kind": "faction",
           "title": "Custodes Codex",
           "faction": "Adeptus Custodes",
-          "version": "2026-11-27",
+          "version": "9fb1884de0b1",
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/adeptus-custodes.xlsx",
-          "sizeKB": 50
+          "sizeKB": 54
         },
         {
           "kind": "faction",
           "title": "Adeptus Sororitas Codex",
           "faction": "Adepta Sororitas",
-          "version": "2026-11-25",
+          "version": "683cc6a257e5",
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/adepta-sororitas.xlsx",
-          "sizeKB": 64
+          "sizeKB": 65
         },
         {
           "kind": "faction",
           "title": "T'au Empire Codex",
           "faction": "T'au Empire",
-          "version": "2026-11-25",
+          "version": "d9eaa71e0030",
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/tau-empire.xlsx",
-          "sizeKB": 81
+          "sizeKB": 80
         },
         {
           "kind": "faction",
           "title": "Chaos Space Marines Codex",
           "faction": "Chaos Space Marines",
-          "version": "2026-11-25",
+          "version": "58db89287d99",
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/chaos-space-marines.xlsx",
           "sizeKB": 128
@@ -47,15 +47,16 @@
           "kind": "faction",
           "title": "Chaos Daemons Codex",
           "faction": "Chaos Daemons",
-          "version": "2026-11-25",
+          "version": "fcf1756c51c4",
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/chaos-daemons.xlsx",
-          "sizeKB": 110
-        },{
+          "sizeKB": 111
+        },
+        {
           "kind": "faction",
           "title": "Death Guard Codex",
           "faction": "Death Guard",
-          "version": "2026-11-25",
+          "version": "8a014a5c3a05",
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/death-guard.xlsx",
           "sizeKB": 71
@@ -64,7 +65,7 @@
           "kind": "faction",
           "title": "Necrons Codex",
           "faction": "Necrons",
-          "version": "2026-11-25",
+          "version": "2faf129a5c8c",
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/necrons.xlsx",
           "sizeKB": 60
@@ -73,10 +74,18 @@
           "kind": "faction",
           "title": "Orks Codex",
           "faction": "Orks",
-          "version": "2026-11-25",
+          "version": "c04f5d033c12",
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/orks.xlsx",
           "sizeKB": 82
+        },
+        {
+          "kind": "core",
+          "title": "Core Rules",
+          "version": "2575352ef03f",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/core rules/core-rules.xlsx",
+          "sizeKB": 83
         }
       ]
     }

@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Rebuild packs/index.json from the files in the packs/ folders.
+
+Every folder directly under packs/ is a game pack (a bundle). Every .xlsx inside it, at any depth, is one of
+its components. The folder a workbook sits in sets its kind:
+
+    factions/    -> kind "faction"   (the faction is read from the workbook's own Datasheets sheet)
+    core rules/  -> kind "core"      (Core Rules)
+    updates/     -> kind "updates"
+    any other    -> kind "collection", filed under a section named after that folder
+
+Each component's version is a short hash of its file, so changing a workbook is all it takes for the app to
+pick it up - nothing is bumped by hand. Its size is taken from the file.
+
+Anything typed into index.json by hand is kept: a component's title, faction, description and section, a
+bundle's title, game and editionTag, and the order of entries. Entries whose file no longer exists are
+dropped, and new files get sensible defaults. Run with no arguments from anywhere in the repository:
+
+    python tools/build_pack_index.py
+"""
+import hashlib
+import json
+import re
+from pathlib import Path
+
+import openpyxl
+
+ROOT = Path(__file__).resolve().parent.parent
+PACKS = ROOT / "packs"
+INDEX = PACKS / "index.json"
+
+KIND_BY_FOLDER = {"factions": "faction", "core rules": "core", "updates": "updates"}
+README = ("The Game Packs catalog. Generated from the files in the packs/ folders by tools/build_pack_index.py "
+          "(run automatically by .github/workflows/update-pack-index.yml when a pack file changes). Titles, "
+          "factions, descriptions and sections can be edited here by hand and are kept on the next run.")
+
+
+def title_from_slug(slug: str) -> str:
+    return " ".join(word.capitalize() for word in re.split(r"[-_\s]+", slug) if word)
+
+
+def faction_in_workbook(path: Path) -> str:
+    """The faction named on a workbook's Datasheets sheet (or its Abilities/Detachments sheet), or ""."""
+    try:
+        book = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    except Exception:
+        return ""
+    try:
+        for sheet in ("Datasheets", "Detachments", "Abilities"):
+            if sheet not in book.sheetnames:
+                continue
+            rows = book[sheet].iter_rows(values_only=True)
+            header = [str(h or "").strip().lower() for h in next(rows, ())]
+            if "faction" not in header:
+                continue
+            col = header.index("faction")
+            for row in rows:
+                if row and col < len(row) and row[col]:
+                    return str(row[col]).strip()
+    finally:
+        book.close()
+    return ""
+
+
+def file_version(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+
+
+def scan_bundle(bundle_dir: Path) -> list[Path]:
+    return sorted(p for p in bundle_dir.rglob("*.xlsx") if not p.name.startswith("~$"))
+
+
+def default_component(rel: str, path: Path, bundle_dir: Path) -> dict:
+    """A new component's defaults, from the folder it sits in and its own workbook."""
+    folders = path.relative_to(bundle_dir).parts[:-1]
+    folder = folders[0].lower() if folders else ""
+    kind = KIND_BY_FOLDER.get(folder, "collection")
+    item = {"kind": kind}
+    if kind == "faction":
+        faction = faction_in_workbook(path) or title_from_slug(path.stem)
+        item.update({"title": f"{faction} Codex", "faction": faction})
+    elif kind == "core":
+        item["title"] = "Core Rules"
+    else:
+        item["title"] = title_from_slug(path.stem)
+        if kind == "collection":
+            item["section"] = title_from_slug(folders[0]) if folders else ""
+    item.update({"version": "", "description": "", "file": rel, "sizeKB": 0})
+    return item
+
+
+def build() -> dict:
+    old = json.loads(INDEX.read_text(encoding="utf-8")) if INDEX.exists() else {}
+    old_bundles = {b.get("id"): b for b in old.get("packs", [])}
+    old_components = {c.get("file"): c for b in old.get("packs", []) for c in b.get("components", [])}
+
+    bundles = []
+    for bundle_dir in sorted(p for p in PACKS.iterdir() if p.is_dir() and not p.name.startswith(".")):
+        bundle_id = bundle_dir.name
+        bundle = dict(old_bundles.get(bundle_id, {}))
+        bundle.setdefault("id", bundle_id)
+        bundle.setdefault("title", title_from_slug(bundle_id))
+        bundle.setdefault("game", "")
+        bundle.setdefault("editionTag", "")
+
+        # Files already in index.json keep their place; new files follow them, in file-name order.
+        found = {path.relative_to(PACKS).as_posix(): path for path in scan_bundle(bundle_dir)}
+        known = [c["file"] for b in old.get("packs", []) if b.get("id") == bundle_id
+                 for c in b.get("components", []) if c.get("file") in found]
+        order = known + sorted(rel for rel in found if rel not in known)
+        components = []
+        for rel in order:
+            path = found[rel]
+            item = dict(old_components.get(rel) or default_component(rel, path, bundle_dir))
+            item["file"] = rel
+            item["version"] = file_version(path)
+            item["sizeKB"] = max(1, round(path.stat().st_size / 1024))
+            components.append(item)
+        if components:
+            bundle["components"] = components
+            bundles.append(bundle)
+    return {"_readme": README, "packs": bundles}
+
+
+def main() -> None:
+    index = build()
+    text = json.dumps(index, indent=2, ensure_ascii=False) + "\n"
+    old_text = INDEX.read_text(encoding="utf-8") if INDEX.exists() else ""
+    if text == old_text:
+        print("index.json is up to date")
+        return
+    INDEX.write_text(text, encoding="utf-8")
+    count = sum(len(b["components"]) for b in index["packs"])
+    print(f"index.json rebuilt: {len(index['packs'])} pack(s), {count} component(s)")
+
+
+if __name__ == "__main__":
+    main()
