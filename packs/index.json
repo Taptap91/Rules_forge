@@ -80,11 +80,12 @@
           "sizeKB": 82
         },
         {
-          "kind": "core",
+          "kind": "collection",
           "title": "Core Rules",
+          "section": "Core Rules",
           "version": "2575352ef03f",
           "description": "",
-          "file": "warhammer-40k-11th-edition/core rules/core-rules.xlsx",
+          "file": "warhammer-40k-11th-edition/core_rules/core-rules.xlsx",
           "sizeKB": 83
         }
       ]
