@@ -5,7 +5,7 @@ Every folder directly under packs/ is a game pack (a bundle). Every .xlsx inside
 its components. The folder a workbook sits in sets its kind:
 
     factions/    -> kind "faction"   (the faction is read from the workbook's own Datasheets sheet)
-    core rules/  -> kind "core"      (Core Rules)
+    core_rules/  -> kind "core"      (Core Rules)
     updates/     -> kind "updates"
     any other    -> kind "collection", filed under a section named after that folder
 
@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PACKS = ROOT / "packs"
 INDEX = PACKS / "index.json"
 
-KIND_BY_FOLDER = {"factions": "faction", "core rules": "core", "updates": "updates"}
+KIND_BY_FOLDER = {"factions": "faction", "core_rules": "core", "updates": "updates"}
 README = ("The Game Packs catalog. Generated from the files in the packs/ folders by tools/build_pack_index.py "
           "(run automatically by .github/workflows/update-pack-index.yml when a pack file changes). Titles, "
           "factions, descriptions and sections can be edited here by hand and are kept on the next run.")

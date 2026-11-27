@@ -181,4 +181,21 @@ function structuredFromWorkbook(book) {
   return { datasheets, detachments, armyRules, faction, theme: null };
 }
 
-export { readXlsx, structuredFromWorkbook };
+/** A core rules workbook made by the converter's core_rules layout: one sheet per chapter (the sheet's name is the
+ *  chapter), one row per heading or FAQ/Errata box, with the columns Section, Subchapter, Heading, Level and Text.
+ *  A row whose Level is "Subchapter" starts a part: the rows after it belong to that part. Returns { sections } in the shape the Core Rules view and search read. */
+function coreRulesFromWorkbook(book) {
+  const sheet = sheetReader(book);
+  const sections = [];
+  for (const chapter of Object.keys(book)) {
+    let part = "";
+    for (const r of sheet(chapter)) {
+      if (r.level === "Subchapter") part = r.heading;   // its own text (and pictures) still belong to it
+      const box = r.level === "FAQ" || r.level === "Errata" || r.level === "FAQ/Errata";
+      sections.push({ chapter, num: r.section || "", title: box ? `${r.heading} (${r.level})` : r.heading, part, text: r.text || "" });
+    }
+  }
+  return { sections };
+}
+
+export { readXlsx, structuredFromWorkbook, coreRulesFromWorkbook };

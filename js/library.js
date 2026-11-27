@@ -4,19 +4,19 @@
 import { DB, esc, icon, KINDS, KNOWN_FACTIONS, openPopMenu, state, toast, uid } from "./core.js?v=8.99";
 import { factionStyle } from "./factions.js?v=8.99";
 import { structuredToLibrary } from "./datasheets.js?v=8.99";
-import { readXlsx, structuredFromWorkbook } from "./excel.js?v=8.99";
+import { readXlsx, structuredFromWorkbook, coreRulesFromWorkbook } from "./excel.js?v=8.99";
 import { editionLabel, effectiveRules, isReferenceDoc, isRulesDoc } from "./rules-doc.js?v=8.99";
 import { factionMatches } from "./search.js?v=8.99";
 import { packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=8.99";
 
-/** Imports one Game Pack workbook - every Game Pack download (packs.js) goes through this. There is one
- *  import method: the Wahapedia-shaped workbook the Adeptus Custodes faction pack uses, read by
- *  structuredFromWorkbook (excel.js). A workbook in any other shape is not read some other way; it fails
- *  with structuredFromWorkbook's own error, and anything already installed stays as it is.
- *  `meta.pack`, if given, is stamped onto the resulting doc so the Library can show where it came from and
- *  check for updates later. Returns the faction doc that was saved. */
-async function importWorkbookBuffer(buffer, fileName, { faction = "", pack = null, group = "", title: titleOverride = "" } = {}) {
+/** Imports one Game Pack workbook - every Game Pack download (packs.js) goes through this. A "core" component
+ *  (the Core Rules workbook) is read by coreRulesFromWorkbook; every other workbook is a faction, read by
+ *  structuredFromWorkbook (excel.js), and one in any other shape fails with that reader's own error, leaving
+ *  anything already installed as it is. `pack`, if given, is stamped onto the resulting doc so the Library can
+ *  show where it came from and check for updates later. Returns the doc that was saved. */
+async function importWorkbookBuffer(buffer, fileName, { faction = "", pack = null, group = "", title: titleOverride = "", kind = "" } = {}) {
   const book = await readXlsx(buffer);
+  if (kind === "core") return importCoreRules(book, fileName, { title: titleOverride, pack });
   const niceName = titleOverride || fileName.replace(/\.xlsx$/i, "").replace(/[_]+/g, " ").trim();
   const data = sortDatasheetAbilities(structuredFromWorkbook(book));
   // Faction pack ruleset, rules 2 and 7: the same faction name, symbol and colours as the PDF the workbook came from.
@@ -34,15 +34,30 @@ async function importWorkbookBuffer(buffer, fileName, { faction = "", pack = nul
   return doc;
 }
 
+/** Stores a Core Rules workbook as a "core" rules document, replacing the copy this same Game Pack component
+ *  installed before, and returns it. */
+async function importCoreRules(book, fileName, { title, pack }) {
+  const doc = { id: uid(), title: title || fileName.replace(/\.xlsx$/i, ""), kind: "core", importedAt: Date.now(), source: "excel", structured: coreRulesFromWorkbook(book) };
+  if (pack) doc.pack = pack;
+  const same = pack ? state.docs.filter(d => d.kind === "core" && d.pack?.componentKey === pack.componentKey) : [];
+  await storeDoc(doc, same);
+  return doc;
+}
+
+/** Saves a doc in place of the docs in `replaced`: those are taken out of the Library and off the device. */
+async function storeDoc(doc, replaced) {
+  await DB.put("docs", doc);
+  state.docs.push(doc);
+  for (const old of replaced) { await DB.del("docs", old.id); state.docs = state.docs.filter(d => d !== old); }
+}
+
 /** Stores converted faction data, replacing any earlier data for the same faction so the newest import is the one used. */
 async function replaceFaction(doc, label = doc.title) {
   const same = state.docs.filter(d => d.structured?.datasheets && doc.faction && factionMatches(d.faction, doc.faction));
   // Adding the faction again keeps the PDF's icon (when the new file has none) and your banner image.
   if (!doc.icon) { const old = same.find(d => d.icon); if (old) doc.icon = old.icon; }
   if (!doc.banner) { const old = same.find(d => d.banner); if (old) doc.banner = old.banner; }
-  await DB.put("docs", doc);
-  state.docs.push(doc);
-  for (const old of same) { await DB.del("docs", old.id); state.docs = state.docs.filter(d => d !== old); }
+  await storeDoc(doc, same);
   if (same.length) toast(`Replaced the earlier ${doc.faction} data with ${label}`);
 }
 

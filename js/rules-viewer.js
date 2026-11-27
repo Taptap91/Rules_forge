@@ -117,7 +117,7 @@ function rulesLeftHTML(doc, selKey, openCh = null, closedSub = null) {
 
 /** Text with "[image: images/x.png]" placeholder lines: the pictures sit in the pack's own images folder on GitHub and are shown
  *  in place between the paragraphs around them. */
-const IMG_BASE = "https://raw.githubusercontent.com/Taptap91/Rules_forge/main/packs/";
+const IMG_BASE = "https://raw.githubusercontent.com/Taptap91/Rules_forge/fix/keyword-grants-regex/packs/";
 function bodyHTML(text, bundleId, keepCaps, title, docDir) {
   const base = bundleId ? IMG_BASE + bundleId + "/" + (docDir ? docDir + "/" : "") : "";
   const rich = lines => richHTML(lines.join("\n"), { keepCaps, iconBase: base });
