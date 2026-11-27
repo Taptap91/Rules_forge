@@ -675,6 +675,13 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-grp.rv-subchapter > summary .lb-grp-title { font-weight: 600; font-size: 13px; opacity: .85; }
 .fp-grp.rv-subchapter > summary::before { font-size: 18px; }
 .fp-grp.rv-subchapter > svg { position: absolute; left: -48px; top: 7px; width: 20px; height: 20px; color: var(--text-3); }
+/* A subchapter with no items of its own beneath its heading (sectioned() in rules-viewer.js) has nothing to
+   expand, so it's rendered as a plain clickable rule item rather than a <details> - but still gets the same
+   indent, box and corner arrow as a real .rv-subchapter, so it reads the same way at a glance. */
+.rv-subchapter-solo { position: relative; margin-left: 80px; margin-top: 8px; }
+.rv-subchapter-solo > .fp-item { font-size: 13px; }
+.rv-subchapter-solo > .fp-item .fp-iname { font-weight: 600; opacity: .85; }
+.rv-subchapter-solo > svg { position: absolute; left: -48px; top: 9px; width: 20px; height: 20px; color: var(--text-3); }
 /* Under a selected detachment: the arrow is indented 20px from its name box, and every gap in this block is 10px. */
 .fp-subs { display: flex; flex-direction: column; gap: 10px; padding: 6px 0 4px 20px; }
 .fp-subrow { display: flex; align-items: center; gap: 10px; }
@@ -946,6 +953,8 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
      corner-arrow icon moves in to match. */
   .fp-grp.rv-subchapter { margin-left: 40px; }
   .fp-grp.rv-subchapter > svg { left: -28px; }
+  .rv-subchapter-solo { margin-left: 40px; }
+  .rv-subchapter-solo > svg { left: -28px; }
 }
 @media (max-width: 1279px), (pointer: coarse) and (max-width: 1400px) {
   /* Leader / Led By / Support lists: bordered buttons instead of bullet-point links. */

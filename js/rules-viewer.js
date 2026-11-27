@@ -85,7 +85,12 @@ function rulesLeftHTML(doc, selKey, openCh = null, closedSub = null) {
       const partItems = byPart.get(key);
       if (!key) return `<div class="fp-items">${partItems.map(item).join("")}</div>`;
       const phead = partItems.find(isPartRow), pkids = partItems.filter(s => s !== phead);
-      if (phead && !pkids.length) return `<div class="fp-items">${item(phead)}</div>`;
+      // A subchapter with nothing under its own heading has no dropdown to open or close, so it stays
+      // the plain rule button (data-fp-rule) that opens its own text/images in the right pane - the
+      // same behaviour any other rule item has - rather than becoming a <details> whose click only
+      // toggles open/closed (see data-fp-subsect-part in factions.js) and would leave it unreadable.
+      // It still gets the same indent, box and corner arrow as a full subchapter, via .rv-subchapter-solo.
+      if (phead && !pkids.length) return `<div class="rv-subchapter-solo">${icon("corner-down-right")}${item(phead)}</div>`;
            const subKey = `${chapterKey}\u0000${key}`;
       const popen = !closed.has(subKey);
       const ptitle = `<span class="lb-grp-title">${esc(softenCaps(key))}</span>`;
