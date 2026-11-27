@@ -111,7 +111,7 @@ function rulesLeftHTML(doc, selKey, openCh = null, closedSub = null) {
     const summary = head
       ? `<summary class="fp-grp-click" data-fp-sect="${esc(g.chapter)}" data-search="${esc(ruleSearchText(head))}">${title}</summary>`
       : `<summary>${title}</summary>`;
-    return `<details class="fp-grp rv-chapter"${open ? " open" : ""}>${summary}${sectioned(kids, g.chapter)}</details>`;
+    return `<details class="fp-grp"${open ? " open" : ""}>${summary}${sectioned(kids, g.chapter)}</details>`;
   }).join("") + `<div class="fp-empty fp-search-none" hidden>Nothing matches your search.</div>`;
 }
 
