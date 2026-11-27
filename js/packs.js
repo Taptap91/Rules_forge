@@ -18,7 +18,7 @@ import { buildIndex } from "./search.js?v=8.99";
  *  "data_rework_V1" by name, not a relative path, so a deployed copy always reads this branch's catalog
  *  even if it's ever served from somewhere other than this branch's own GitHub Pages build. Branch renamed
  *  or this work merged elsewhere? Update GAMEPACKS_BRANCH below to match. */
-const GAMEPACKS_BRANCH = "data_rework_V1";
+const GAMEPACKS_BRANCH = "main";
 const PACKS_BASE = (() => {
   try {
     const { protocol, hostname } = location;
