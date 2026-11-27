@@ -195,7 +195,9 @@ const isProfileName = name => /\S\s+[-–—]\s+\S/.test(String(name || ""));
 function keywordGrants(det) {
   const text = [det.description, ...(det.rules || []).map(r => r.text)].map(t => stripRich(t || "")).join(" ").replace(/\s+/g, " ");
   const out = [];
-  for (const m of text.matchAll(/Friendly ((?:[A-Z][A-Z0-9’'-]*\s*(?:\/\s*)?)+?)\s*(?:units?\s+)?(?:have|gain)\s+(?:the\s+)?([A-Z][A-Z0-9’'-]*(?:\s+[A-Z][A-Z0-9’'-]*)*)(?:\s+keyword)?\s*\./g)) {
+  // One character class, not a repeated group that can match empty: the old pattern here backtracked
+  // exponentially on a long capitalised name that never reaches "have"/"gain" (froze the page on a T'au rule).
+  for (const m of text.matchAll(/Friendly ([A-Z][A-Z0-9’'\/ -]*?)\s+(?:units?\s+)?(?:have|gain)\s+(?:the\s+)?([A-Z][A-Z0-9’'-]*(?:\s+[A-Z][A-Z0-9’'-]*)*)(?:\s+keyword)?\s*\./g)) {
     out.push({ alts: m[1].split(/\s*\/\s*/).map(a => a.trim().replace(/\s+/g, " ")).filter(Boolean), kw: m[2].trim() });
   }
   return out;
