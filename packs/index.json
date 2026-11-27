@@ -33,6 +33,50 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/tau-empire.xlsx",
           "sizeKB": 81
+        },
+        {
+          "kind": "faction",
+          "title": "Chaos Space Marines",
+          "faction": "Chaos Space Marines",
+          "version": "2026-11-25",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/chaos-space-marines.xlsx",
+          "sizeKB": 128
+        },
+        {
+          "kind": "faction",
+          "title": "Chaos Daemons",
+          "faction": "Chaos Daemons",
+          "version": "2026-11-25",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/chaos-daemons.xlsx",
+          "sizeKB": 110
+        },{
+          "kind": "faction",
+          "title": "Death Guard",
+          "faction": "Death Guard",
+          "version": "2026-11-25",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/death-guard.xlsx",
+          "sizeKB": 71
+        },
+        {
+          "kind": "faction",
+          "title": "Necrons",
+          "faction": "Necrons",
+          "version": "2026-11-25",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/necrons.xlsx",
+          "sizeKB": 60
+        },
+        {
+          "kind": "faction",
+          "title": "Orks",
+          "faction": "Orks",
+          "version": "2026-11-25",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/orks.xlsx",
+          "sizeKB": 82
         }
       ]
     }
