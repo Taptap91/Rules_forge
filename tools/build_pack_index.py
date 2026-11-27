@@ -70,11 +70,16 @@ def scan_bundle(bundle_dir: Path) -> list[Path]:
     return sorted(p for p in bundle_dir.rglob("*.xlsx") if not p.name.startswith("~$"))
 
 
+def kind_for(path: Path, bundle_dir: Path) -> str:
+    """The kind a workbook has, from the folder it sits in (always, so a moved file is never left with an old kind)."""
+    folders = path.relative_to(bundle_dir).parts[:-1]
+    return KIND_BY_FOLDER.get(folders[0].lower() if folders else "", "collection")
+
+
 def default_component(rel: str, path: Path, bundle_dir: Path) -> dict:
     """A new component's defaults, from the folder it sits in and its own workbook."""
     folders = path.relative_to(bundle_dir).parts[:-1]
-    folder = folders[0].lower() if folders else ""
-    kind = KIND_BY_FOLDER.get(folder, "collection")
+    kind = kind_for(path, bundle_dir)
     item = {"kind": kind}
     if kind == "faction":
         faction = faction_in_workbook(path) or title_from_slug(path.stem)
@@ -113,6 +118,7 @@ def build() -> dict:
             path = found[rel]
             item = dict(old_components.get(rel) or default_component(rel, path, bundle_dir))
             item["file"] = rel
+            item["kind"] = kind_for(path, bundle_dir)
             item["version"] = file_version(path)
             item["sizeKB"] = max(1, round(path.stat().st_size / 1024))
             components.append(item)
