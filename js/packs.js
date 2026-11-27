@@ -24,7 +24,7 @@ const PACKS_BASE = (() => {
     const { protocol, hostname } = location;
     if (protocol === "file:" || hostname === "localhost" || hostname === "127.0.0.1" || hostname === "") return "packs/";
   } catch { /* no `location` (e.g. a test runner) - fall through to the remote catalog */ }
-  return `https://raw.githubusercontent.com/Taptap91/40K-Gameforge/${GAMEPACKS_BRANCH}/packs/`;
+  return `https://raw.githubusercontent.com/Taptap91/Rules_forge/${GAMEPACKS_BRANCH}/packs/`;
 })();
 const PACKS_INDEX_URL = PACKS_BASE + "index.json";
 
