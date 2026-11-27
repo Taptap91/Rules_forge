@@ -650,24 +650,20 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-grp .fp-grp { margin-left: 14px; margin-top: 8px; }
 .fp-grp .fp-grp > summary { padding: 3px 0 5px; }
 .fp-grp .fp-grp .lb-grp-title { font-weight: 600; font-size: .95em; opacity: .85; }
-/* Chapter headings in a Core Rules/Companion/Collection list (rv-chapter) get their own bordered box,
-   clearly bigger than a subchapter's smaller, quieter box (rv-subchapter), so the hierarchy reads at a
-   glance. Scoped to these two classes so it never touches the plain .fp-grp groups used for Army Rules/
-   datasheet sections on the per-faction screen, or List Builder's own .lb-grp-title headings. */
-.rv-chapter > summary {
-  padding: 10px 12px; margin-bottom: 4px;
-  border: 1px solid var(--border); border-radius: 8px; background: var(--panel);
-}
-.rv-chapter > summary:hover { border-color: var(--border-strong); background: var(--panel-2); }
-.rv-chapter > summary .lb-grp-title { font-size: 22px; font-weight: 700; color: var(--text); }
-.rv-chapter .rv-subchapter { margin-left: 18px; margin-top: 8px; }
-.rv-chapter .rv-subchapter > summary {
+/* A subchapter nested inside a Core Rules/Companion/Collection chapter (Attack Sequence Examples, say) gets its
+   own small bordered box, so it still reads as its own group now that the chapter above it is a plain .fp-grp
+   (its own title is .lb-grp-title's own 15px, same as a faction's own chapter title - see the two rules above).
+   Scoped to .rv-subchapter alone (not to a .rv-chapter ancestor, which no longer exists - see rulesLeftHTML in
+   rules-viewer.js) so it never touches the plain nested .fp-grp .fp-grp groups used for Army Rules/datasheet
+   sections on the per-faction screen. */
+.fp-grp.rv-subchapter { margin-left: 18px; margin-top: 8px; }
+.fp-grp.rv-subchapter > summary {
   padding: 7px 10px; margin-bottom: 2px;
   border: 1px solid var(--border); border-radius: 6px; background: var(--panel-2);
 }
-.rv-chapter .rv-subchapter > summary:hover { border-color: var(--border-strong); }
-.rv-chapter .rv-subchapter > summary .lb-grp-title { font-weight: 600; font-size: 13px; opacity: .85; }
-.rv-chapter .rv-subchapter > summary::before { font-size: 18px; }
+.fp-grp.rv-subchapter > summary:hover { border-color: var(--border-strong); }
+.fp-grp.rv-subchapter > summary .lb-grp-title { font-weight: 600; font-size: 13px; opacity: .85; }
+.fp-grp.rv-subchapter > summary::before { font-size: 18px; }
 /* Under a selected detachment: the arrow is indented 20px from its name box, and every gap in this block is 10px. */
 .fp-subs { display: flex; flex-direction: column; gap: 10px; padding: 6px 0 4px 20px; }
 .fp-subrow { display: flex; align-items: center; gap: 10px; }
