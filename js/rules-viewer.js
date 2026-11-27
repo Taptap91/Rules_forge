@@ -3,7 +3,7 @@
  * grouped by chapter on the left, the selected one's full text on the right — the same left-list/
  * right-detail shell a faction or mission pack uses (factions.js calls into this).
  */
-import { esc } from "./core.js?v=8.99";
+import { esc, icon } from "./core.js?v=8.99";
 import { cardOf, richHTML, softenCaps } from "./text.js?v=8.99";
 import { renderCard } from "./card-templates.js?v=8.99";
 
@@ -99,7 +99,9 @@ function rulesLeftHTML(doc, selKey, openCh = null, closedSub = null) {
       const summary = phead
         ? `<summary class="fp-grp-click" data-fp-subsect-ch="${esc(chapterKey)}" data-fp-subsect-part="${esc(key)}" data-search="${esc(ruleSearchText(phead))}">${ptitle}</summary>`
         : `<summary class="fp-grp-click" data-fp-subsect-ch="${esc(chapterKey)}" data-fp-subsect-part="${esc(key)}">${ptitle}</summary>`;
-      return `<details class="fp-grp rv-subchapter"${popen ? " open" : ""}>${summary}<div class="fp-items">${pkids.map(item).join("")}</div></details>`;
+      // The corner arrow sits in the indent to its left (see .rv-subchapter in styles.css), showing it
+      // branches off the chapter above rather than being another chapter of its own.
+      return `<details class="fp-grp rv-subchapter"${popen ? " open" : ""}>${icon("corner-down-right")}${summary}<div class="fp-items">${pkids.map(item).join("")}</div></details>`;
     }).join("");
   };
   return groups.map(g => {

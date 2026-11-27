@@ -639,7 +639,16 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-search svg { position: absolute; left: 12px; width: 16px; height: 16px; color: var(--text-3); pointer-events: none; }
 .fp-search input.input { padding-left: 34px; }
 .fp-grp { margin-top: 10px; }
-.fp-grp > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 4px 0 6px; }
+/* Every chapter-level group in the left panel - Core Rules/Companion/Collection chapters, and a faction's own
+   Army Rules/Detachments/Units headings alike - gets the same bordered box, so the whole app's left panel reads
+   one consistent way. A nested group (.fp-grp .fp-grp below) overrides just enough of this to read as a level
+   down, not as another chapter of its own. */
+.fp-grp > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px;
+  padding: 10px 12px; margin-bottom: 4px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--panel);
+}
+.fp-grp > summary:hover { border-color: var(--border-strong); background: var(--panel-2); }
 .fp-grp > summary::-webkit-details-marker { display: none; }
 .fp-grp > summary.on .lb-grp-title { font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
 .fp-grp > summary::before { content: "▾"; width: 24px; text-align: center; font-size: 24px; line-height: 1; color: var(--text); transition: transform .15s; }
@@ -650,13 +659,14 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-grp .fp-grp { margin-left: 14px; margin-top: 8px; }
 .fp-grp .fp-grp > summary { padding: 3px 0 5px; }
 .fp-grp .fp-grp .lb-grp-title { font-weight: 600; font-size: .95em; opacity: .85; }
-/* A subchapter nested inside a Core Rules/Companion/Collection chapter (Attack Sequence Examples, say) gets its
-   own small bordered box, so it still reads as its own group now that the chapter above it is a plain .fp-grp
-   (its own title is .lb-grp-title's own 15px, same as a faction's own chapter title - see the two rules above).
-   Scoped to .rv-subchapter alone (not to a .rv-chapter ancestor, which no longer exists - see rulesLeftHTML in
-   rules-viewer.js) so it never touches the plain nested .fp-grp .fp-grp groups used for Army Rules/datasheet
-   sections on the per-faction screen. */
-.fp-grp.rv-subchapter { margin-left: 18px; margin-top: 8px; }
+/* A subchapter nested inside a Core Rules/Companion/Collection chapter (Attack Sequence Examples, say) keeps its
+   own small bordered box, set further in from the chapter's own left edge than a plain nested group, leaving
+   room in that indent for the corner-arrow icon (rules-viewer.js's sectioned()) that shows it branches off the
+   chapter above rather than being another chapter of its own. Its own title stays .lb-grp-title's own size (see
+   the two rules above), just smaller (13px) and quieter, same as before. Scoped to .rv-subchapter alone (not to
+   a .rv-chapter ancestor, which no longer exists) so it never touches the plain nested .fp-grp .fp-grp groups
+   used for Army Rules/datasheet sections on the per-faction screen. */
+.fp-grp.rv-subchapter { position: relative; margin-left: 80px; margin-top: 8px; }
 .fp-grp.rv-subchapter > summary {
   padding: 7px 10px; margin-bottom: 2px;
   border: 1px solid var(--border); border-radius: 6px; background: var(--panel-2);
@@ -664,6 +674,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-grp.rv-subchapter > summary:hover { border-color: var(--border-strong); }
 .fp-grp.rv-subchapter > summary .lb-grp-title { font-weight: 600; font-size: 13px; opacity: .85; }
 .fp-grp.rv-subchapter > summary::before { font-size: 18px; }
+.fp-grp.rv-subchapter > svg { position: absolute; left: -48px; top: 7px; width: 20px; height: 20px; color: var(--text-3); }
 /* Under a selected detachment: the arrow is indented 20px from its name box, and every gap in this block is 10px. */
 .fp-subs { display: flex; flex-direction: column; gap: 10px; padding: 6px 0 4px 20px; }
 .fp-subrow { display: flex; align-items: center; gap: 10px; }
@@ -931,6 +942,10 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
   .fp-grp > summary { padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--panel); min-height: 46px; }
   .fp-grp[open] > summary { margin-bottom: 8px; }
   .fp-grp { margin-top: 8px; }
+  /* A narrower screen can't spare 80px for a subchapter's own indent (see the desktop rule above); its
+     corner-arrow icon moves in to match. */
+  .fp-grp.rv-subchapter { margin-left: 40px; }
+  .fp-grp.rv-subchapter > svg { left: -28px; }
 }
 @media (max-width: 1279px), (pointer: coarse) and (max-width: 1400px) {
   /* Leader / Led By / Support lists: bordered buttons instead of bullet-point links. */
