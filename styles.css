@@ -639,10 +639,10 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-search svg { position: absolute; left: 12px; width: 16px; height: 16px; color: var(--text-3); pointer-events: none; }
 .fp-search input.input { padding-left: 34px; }
 .fp-grp { margin-top: 10px; }
-/* Every chapter-level group in the left panel - Core Rules/Companion/Collection chapters, and a faction's own
-   Army Rules/Detachments/Units headings alike - gets the same bordered box, so the whole app's left panel reads
-   one consistent way. A nested group (.fp-grp .fp-grp below) overrides just enough of this to read as a level
-   down, not as another chapter of its own. */
+/* Baseline look for every .fp-grp dropdown (bordered box). Overridden just below for top-level chapters
+   (plain row + dividing line instead of a box), so this baseline now really only paints the nested
+   .rv-subchapter groups and anything else that isn't a direct child of .fp-left - as well as the
+   .fp-grp .fp-grp case, if that nesting is ever reintroduced. */
 .fp-grp > summary {
   list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px;
   padding: 10px 12px; margin-bottom: 4px;
@@ -653,6 +653,18 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-grp > summary.on .lb-grp-title { font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
 .fp-grp > summary::before { content: "▾"; width: 24px; text-align: center; font-size: 24px; line-height: 1; color: var(--text); transition: transform .15s; }
 .fp-grp:not([open]) > summary::before { transform: rotate(-90deg); }
+/* Top-level chapters only - Core Rules/Companion/Collection chapters, and a faction's own Army
+   Rules/Detachments/Units headings (the ones rendered as direct children of .fp-left, never a
+   nested .rv-subchapter) - drop the bordered box and read instead as a plain row with a dividing
+   line underneath. The line alone is enough to mark where a chapter ends, whether what comes next
+   is the next chapter's own heading (collapsed) or this chapter's first subchapter/item (open),
+   so the margin below it is the same either way - the app's standard rhythm, not a tight 4px. */
+.fp-left > .fp-grp > summary {
+  border: none; border-radius: 0; background: transparent;
+  padding: 10px 2px; margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.fp-left > .fp-grp > summary:hover { background: transparent; border-bottom-color: var(--border-strong); }
 .fp-items { display: flex; flex-direction: column; gap: 4px; }
 /* A subchapter nested inside a chapter's own dropdown (a kill team's Faction Rules/Datacards, say): indented
    and a touch quieter than the chapter heading above it, so the two levels read as nested, not as siblings. */
@@ -949,6 +961,9 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
   .fp-grp > summary { padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--panel); min-height: 46px; }
   .fp-grp[open] > summary { margin-bottom: 8px; }
   .fp-grp { margin-top: 8px; }
+  /* Top-level chapters keep the plain divided look here too, not the button box above. */
+  .fp-left > .fp-grp > summary { padding: 12px 2px; border: none; border-radius: 0; background: transparent; border-bottom: 1px solid var(--border); min-height: 0; }
+  .fp-left > .fp-grp[open] > summary { margin-bottom: 10px; }
   /* A narrower screen can't spare 80px for a subchapter's own indent (see the desktop rule above); its
      corner-arrow icon moves in to match. */
   .fp-grp.rv-subchapter { margin-left: 40px; }
