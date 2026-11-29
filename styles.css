@@ -1651,6 +1651,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
   letter-spacing: .03em; text-align: center; color: #fff; white-space: nowrap; }
 .fp-text .rf-seq-row.rf-seq-ok .rf-seq-result { background: #1fa34a; }
 .fp-text .rf-seq-row.rf-seq-fail .rf-seq-result { background: #e23b2e; }
+.rf-die { width: 13px; height: 13px; vertical-align: -2px; margin: 0 1px; color: var(--text-2, var(--text)); }
 
 /* Kill Team datacard */
 .fp-text .rf-dc { border: 2px solid #e8571c; margin: 14px 0 18px; background: rgba(255,255,255,.03); max-width: 640px; }

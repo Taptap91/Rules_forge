@@ -26,7 +26,7 @@ const ruleLabelHTML = s => s.num
 /** What a rule's search matches: its title, chapter and full text, without the pack's picture markers or colour/bold markup
  *  (so searching "image" or "side" doesn't light up every rule that has a picture). A sequence row (a Hit/Wound/Save Roll
  *  step) is swapped for its own condition and result text first, so "invulnerable save" or "fails" can still find it. */
-const MARKUP = /\[(?:image|side|icon): [^\]]*\]|\[\/side\]|\{c:#[0-9a-f]{6}\||[{}*]/gi;
+const MARKUP = /\[(?:image|side|icon|die): [^\]]*\]|\[\/side\]|\{c:#[0-9a-f]{6}\||[{}*]/gi;
 function ruleSearchText(s) {
   const raw = Object.entries(s || {}).filter(([k, v]) => typeof v === "string" && k !== "rich").map(([, v]) => v).join(" ");
   const unrowed = raw.replace(/\[seqrow: [^\]]+\]/g, m => { const r = seqRowOf(m); return r ? `${r.cond} ${r.result}` : ""; });
