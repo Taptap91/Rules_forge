@@ -48,8 +48,8 @@ function itemize(lines) {
  *  "[datacard: <url-encoded JSON>]", which the rules viewer reads back here to draw the card. A card is { name, type, flavour, stats: [[label, value]], weapons: [{ n, a, h, d, w }], abilities: [{ n, t }], keywords, hot, base }. */
 const cardOf = line => { const m = /^\[datacard: ([^\]]+)\]$/.exec(String(line || "").trim()); if (!m) return null; try { return JSON.parse(decodeURIComponent(m[1])); } catch { return null; } };
 /** One step of a Core Rules "sequence" table (Hit Roll, Wound Roll, Save Rolls/Inflict Damage, and similar step-by-
- *  step tables): "[seqrow: <url-encoded JSON>]" holds { cond, result, ok } - a condition (in the usual **bold**/
- *  *italic* rich text), the result label ("FAILS", "INFLICTS DAMAGE", ...) and whether that result is a pass. */
+ *  step tables): "[seqrow: <url-encoded JSON>]" holds { cond, result, ok } - a condition (in the usual bold/italic
+ *  rich text), the result label ("FAILS", "INFLICTS DAMAGE", ...) and whether that result is a pass. */
 const seqRowOf = line => { const m = /^\[seqrow: ([^\]]+)\]$/.exec(String(line || "").trim()); if (!m) return null; try { return JSON.parse(decodeURIComponent(m[1])); } catch { return null; } };
 const stripRich = s => String(s || "").replace(/\[icon: [^\]]+\]/g, "").replace(/\{c:#[0-9a-f]{6}\|([^}]*)\}/gi, "$1").replace(/\*\*/g, "").replace(/(^|[^*])\*([^*\s][^*\n]*?)\*(?!\*)/g, "$1$2");/** Rich text (**bold**, "• " bullets, \n paragraphs) → HTML. */
 /** Keywords printed in capitals ("DEATH GUARD INFANTRY model only") shown with capital first letters ("Death Guard Infantry"). */
