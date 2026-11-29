@@ -211,6 +211,7 @@ function bodyHTML(text, bundleId, keepCaps, title, docDir) {
   const flushSeq = () => { if (seqBuf.length) html += seqHTML(seqBuf, { keepCaps, iconBase: base }); seqBuf = []; };
   for (const line of lines) {
     const t = line.trim();
+    if (!t && seqBuf.length) continue;   // a blank line between two sequence rows doesn't split them into separate boxes
     const sq = seqRowOf(t);
     if (sq) { flush(); seqBuf.push(sq); continue; }
     flushSeq();
