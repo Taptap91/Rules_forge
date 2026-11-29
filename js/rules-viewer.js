@@ -4,7 +4,7 @@
  * right-detail shell a faction or mission pack uses (factions.js calls into this).
  */
 import { esc, icon } from "./core.js?v=8.99";
-import { cardOf, richHTML, softenCaps } from "./text.js?v=8.99";
+import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=8.99";
 import { renderCard } from "./card-templates.js?v=8.99";
 
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
@@ -24,10 +24,13 @@ const ruleLabelHTML = s => s.num
 
 /** Sections grouped by chapter, keeping the document's own order. */
 /** What a rule's search matches: its title, chapter and full text, without the pack's picture markers or colour/bold markup
- *  (so searching "image" or "side" doesn't light up every rule that has a picture). */
+ *  (so searching "image" or "side" doesn't light up every rule that has a picture). A sequence row (a Hit/Wound/Save Roll
+ *  step) is swapped for its own condition and result text first, so "invulnerable save" or "fails" can still find it. */
 const MARKUP = /\[(?:image|side|icon): [^\]]*\]|\[\/side\]|\{c:#[0-9a-f]{6}\||[{}*]/gi;
 function ruleSearchText(s) {
-  return Object.entries(s || {}).filter(([k, v]) => typeof v === "string" && k !== "rich").map(([, v]) => v).join(" ").replace(MARKUP, " ").replace(/\s+/g, " ").toLowerCase();
+  const raw = Object.entries(s || {}).filter(([k, v]) => typeof v === "string" && k !== "rich").map(([, v]) => v).join(" ");
+  const unrowed = raw.replace(/\[seqrow: [^\]]+\]/g, m => { const r = seqRowOf(m); return r ? `${r.cond} ${r.result}` : ""; });
+  return unrowed.replace(MARKUP, " ").replace(/\s+/g, " ").toLowerCase();
 }
 
 function sectionsGrouped(doc) {
@@ -122,6 +125,13 @@ function rulesLeftHTML(doc, selKey, openCh = null, closedSub = null) {
   }).join("") + `<div class="fp-empty fp-search-none" hidden>Nothing matches your search.</div>`;
 }
 
+/** A run of consecutive "sequence" rows (see seqRowOf in text.js), drawn as Wahapedia's own step-by-step box:
+ *  an arrow, the condition, and a coloured pass/fail result pill - one flowchart-style box per run, rather
+ *  than each row sitting alone the way an image or a datacard does. */
+const seqHTML = (rows, opts) => `<div class="rf-seq">${rows.map(r => `<div class="rf-seq-row rf-seq-${r.ok ? "ok" : "fail"}">
+  <span class="rf-seq-arrow">${icon("arrow-right")}</span><div class="rf-seq-cond">${richHTML(r.cond, opts)}</div>
+  <span class="rf-seq-result">${esc(r.result)}</span></div>`).join("")}</div>`;
+
 /** Text with "[image: images/x.png]" placeholder lines: the pictures sit in the pack's own images folder on GitHub and are shown
  *  in place between the paragraphs around them. */
 const IMG_BASE = "https://raw.githubusercontent.com/Taptap91/Rules_forge/fix/keyword-grants-regex/packs/";
@@ -172,7 +182,7 @@ function bodyHTML(text, bundleId, keepCaps, title, docDir) {
     else out.push(l);
     return out;
   }, []);
-  let html = "", chunk = [], side = null;
+  let html = "", chunk = [], side = null, seqBuf = [];
   // An action ("1AP" on the first line) opens with an orange card like the rulebook's: the action's name and AP cost on a bar,
   // then its lines, a green arrow for what it does and a red diamond for when it can't be done.
   let lines = String(text || "").split("\n");
@@ -198,8 +208,13 @@ function bodyHTML(text, bundleId, keepCaps, title, docDir) {
     lines.splice(i, j - i, `[ployhtml: ${ployCards.length - 1}]`);
   }
   const flush = () => { if (chunk.length) html += qaHTML(joinWraps(joinNums(chunk))); chunk = []; };
+  const flushSeq = () => { if (seqBuf.length) html += seqHTML(seqBuf, { keepCaps, iconBase: base }); seqBuf = []; };
   for (const line of lines) {
-    const t = line.trim(), im = /^\[image: (.+?)\]$/.exec(t), sd = /^\[side: (.+?)\]$/.exec(t);
+    const t = line.trim();
+    const sq = seqRowOf(t);
+    if (sq) { flush(); seqBuf.push(sq); continue; }
+    flushSeq();
+    const im = /^\[image: (.+?)\]$/.exec(t), sd = /^\[side: (.+?)\]$/.exec(t);
     if (sd) { flush(); side = sd[1]; continue; }
     const dc = cardOf(t);
     if (dc) { flush(); html += renderCard(dc, base); continue; }
@@ -214,7 +229,7 @@ function bodyHTML(text, bundleId, keepCaps, title, docDir) {
     flush();
     if (bundleId) html += imgTag(im[1]);
   }
-  flush();
+  flush(); flushSeq();
   return html.replace(/\u2063(\d+)\u2063/g, '<span class="rf-num">$1</span>');
 }
 

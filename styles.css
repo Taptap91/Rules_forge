@@ -1638,6 +1638,20 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-text .rf-ploy-body p:first-child { margin-top: 0; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,.3); }
 .fp-text .rf-ploy-body p:first-child + p { margin-top: 10px; }
 
+/* Sequence box (Hit Roll, Wound Roll, Save Rolls/Inflict Damage, ...): the rulebook's own arrow-and-condition
+   steps, each ending in a coloured pass/fail result - the same green/red as the action card's go/stop marks above. */
+.fp-text .rf-seq { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 10px 0 16px; }
+.fp-text .rf-seq-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--panel-2); }
+.fp-text .rf-seq-row + .rf-seq-row { border-top: 1px solid var(--border); }
+.fp-text .rf-seq-arrow { flex: 0 0 auto; width: 18px; height: 18px; color: var(--text-3); }
+.fp-text .rf-seq-cond { flex: 1 1 auto; min-width: 0; }
+.fp-text .rf-seq-cond p { margin: 0; }
+.fp-text .rf-seq-cond p + p { margin-top: 6px; }
+.fp-text .rf-seq-result { flex: 0 0 auto; padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 12px;
+  letter-spacing: .03em; text-align: center; color: #fff; white-space: nowrap; }
+.fp-text .rf-seq-row.rf-seq-ok .rf-seq-result { background: #1fa34a; }
+.fp-text .rf-seq-row.rf-seq-fail .rf-seq-result { background: #e23b2e; }
+
 /* Kill Team datacard */
 .fp-text .rf-dc { border: 2px solid #e8571c; margin: 14px 0 18px; background: rgba(255,255,255,.03); max-width: 640px; }
 .rf-dc-bar { display: flex; justify-content: space-between; align-items: center; background: #0b0b0b; padding: 8px 12px; text-transform: uppercase; }
