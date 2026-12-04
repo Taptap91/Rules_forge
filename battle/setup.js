@@ -209,7 +209,7 @@ function render() {
   if (trackerActive()) { clearTimeout(readyTimer); host.classList.add("bt-on"); renderTracker(host); tools(); return; }
   host.classList.remove("bt-on");
   const body = [screen1, screen2, screen3, screen4, screen5][S.step - 1]();
-  host.innerHTML = `<div class="bs-topbar"><button type="button" class="bs-back" data-bs-back aria-label="Back">‹</button><div class="bs-steps" role="tablist" aria-label="Battle setup steps">${STEPS.map((t, i) => `<button type="button" role="tab" class="${S.step === i + 1 ? "on" : ""}${i + 1 < S.step ? " done" : ""}" aria-selected="${S.step === i + 1}" data-bs-step="${i + 1}" title="${esc(t)}">${i + 1}</button>`).join("")}</div></div>
+  host.innerHTML = `<div class="bs-topbar"><button type="button" class="back-btn bs-back" data-bs-back aria-label="Back">‹</button><div class="bs-steps" role="tablist" aria-label="Battle setup steps">${STEPS.map((t, i) => `<button type="button" role="tab" class="${S.step === i + 1 ? "on" : ""}${i + 1 < S.step ? " done" : ""}" aria-selected="${S.step === i + 1}" data-bs-step="${i + 1}" title="${esc(t)}">${i + 1}</button>`).join("")}</div></div>
     <h2 class="bs-title"><span>${S.step}.</span><span>${esc(STEPS[S.step - 1])}</span></h2>${body}`;
   tools();
   armReadyWait();

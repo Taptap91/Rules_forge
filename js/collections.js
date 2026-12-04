@@ -201,7 +201,7 @@ function drillHTML(g, ed, list) {
   const toggle = g.editions.length > 1
     ? `<div class="coll-seg" role="group" aria-label="Edition">${g.editions.map(e => `<button type="button" class="${e === ed ? "on" : ""}" data-ed="${esc(e.id)}" aria-pressed="${e === ed}">${esc(e.edition.replace(/\s*edition$/i, ""))}</button>`).join("")}</div>`
     : `<div class="coll-edition">${esc(ed.edition)}</div>`;
-  return `<div class="cr-head"><button type="button" class="cr-back" data-rail-back aria-label="Back to games">&#8592;</button><span class="cr-title rl-long">${esc(g.game)}</span><span class="cr-title rl-short">${esc(shortName(g.game))}</span></div>
+  return `<button type="button" class="back-btn cr-head" data-rail-back aria-label="Back to games"><span class="cr-back" aria-hidden="true">&#8592;</span><span class="cr-title rl-long">${esc(g.game)}</span><span class="cr-title rl-short">${esc(shortName(g.game))}</span></button>
     ${toggle}
     <div class="coll-list">${items.length
       ? items.map(c => `<button type="button" class="coll-item${c.id === selectedId ? " on" : ""}" style="${colourVars(c.faction)}" data-coll="${esc(c.id)}">${esc(c.faction)}</button>`).join("")

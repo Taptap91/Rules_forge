@@ -13,7 +13,7 @@ import { libraryHTML } from "./library.js?v=8.99";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
-const HOME_LINK = `<button type="button" class="btn plain fp-homelink" data-fp-home>‹ Back</button>`;
+const HOME_LINK = `<button type="button" class="back-btn fp-homelink" data-fp-home>‹ Back</button>`;
 
 /** A full-width search bar, placed under a screen's banner: Core Rules, a faction, and a Game Pack's
  *  own sections screen each get one, searching only what's on that screen. Matching (applySearch,
@@ -270,7 +270,7 @@ function bannerHTML(f, c) {
     const pts = opts.length ? `${opts.map(o => o.points).join(" / ")} pts` : "";
     return `<div class="fp-banner fp-unitbanner${art ? " has-art" : ""}" style="--c1:${st.c1};--c2:${st.c2}${art ? `;--art:url('${art}')` : ""}">
     ${!art && st.img ? `<img class="fp-banner-mark" src="${esc(st.img)}" alt="">` : ""}
-    <div class="fp-banner-text"><button type="button" class="btn fp-bannerback" data-fp-back>‹ Back</button><div class="fp-banner-nameline"><span class="fp-banner-name">${esc(ds.name)}</span>${pts ? `<span class="fp-banner-pts">${esc(pts)}</span>` : ""}</div><div class="fp-banner-counts">${cost}</div></div>
+    <div class="fp-banner-text"><button type="button" class="back-btn fp-bannerback" data-fp-back>‹ Back</button><div class="fp-banner-nameline"><span class="fp-banner-name">${esc(ds.name)}</span>${pts ? `<span class="fp-banner-pts">${esc(pts)}</span>` : ""}</div><div class="fp-banner-counts">${cost}</div></div>
   </div>`;
   }
   return `<div class="fp-banner${art ? " has-art" : ""}" style="--c1:${st.c1};--c2:${st.c2}${art ? `;--art:url('${art}')` : ""}">
@@ -417,7 +417,7 @@ function renderFactionsPage() {
     // On a phone, an open rule gets the whole screen: the big banner and search bar give way to a slim bar with a way back to the list.
     const phoneRead = fUI.open && isPhone();
     const top = phoneRead
-      ? `<div class="fp-readbar"><button type="button" class="btn plain fp-readback" data-fp-back>‹ Rules</button><span class="fp-readname">${esc(doc.kind === "companion" || doc.kind === "collection" ? doc.title : (doc.pack?.game || doc.title))}</span></div>`
+      ? `<div class="fp-readbar"><button type="button" class="back-btn fp-readback" data-fp-back>‹ Rules</button><span class="fp-readname">${esc(doc.kind === "companion" || doc.kind === "collection" ? doc.title : (doc.pack?.game || doc.title))}</span></div>`
       : `${rulesBannerHTML(doc)}${searchBarHTML(doc.kind === "companion" || doc.kind === "collection" ? doc.title : "Core Rules")}`;
     host.innerHTML = `${top}<div class="fp-shell${fUI.open ? " show-detail" : ""}">
         <div class="fp-left">${rulesLeftHTML(doc, fUI.ruleSel, fUI.chOpen, fUI.subClosed)}</div>

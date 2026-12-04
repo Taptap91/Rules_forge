@@ -413,8 +413,8 @@ function renderListEditor(list) {
   applyAccent(view, list.faction);
   // Phones, on a unit or the add screen: a box with the list's name goes back to the list; otherwise "Lists" goes to all lists.
   $("#listsTitle").innerHTML = isPhone() && listUI.pane !== "list"
-    ? `<button class="btn lb-titleback" type="button" data-lb-pane="list">‹ <span>${esc(list.name || "List")}</span></button>`
-    : `<button class="btn lb-titleback" type="button" data-lb="home">‹ Lists</button>`;
+    ? `<button class="back-btn lb-titleback" type="button" data-lb-pane="list">‹ <span>${esc(list.name || "List")}</span></button>`
+    : `<button class="back-btn lb-titleback" type="button" data-lb="home">‹ Lists</button>`;
   $("#listsToolbar").innerHTML = `
     <div class="lb-left ${r.left < 0 ? "over" : ""}"><span>${Math.abs(r.left).toLocaleString()}</span> <i class="lb-w">points</i> ${r.left < 0 ? "over" : "left"}</div>`;
   const host = $("#listsHost");

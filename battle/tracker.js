@@ -626,7 +626,7 @@ function armyHTML(side, army = armyOf(side)) {
   // itself, rather than a separate line of text under it, with the head's own content re-centred to fit it.
   const x = sheet?.side === side ? army?.r.entries.find(e => e.id === sheet.id) : null;
   const showingDs = !!x?.unit;
-  const back = showingDs ? `<button type="button" class="bt-dsback" data-bt-dsback aria-label="Back to ${esc(army?.list.name || "the army list")}">‹</button>` : "";
+  const back = showingDs ? `<button type="button" class="back-btn bt-dsback" data-bt-dsback aria-label="Back to ${esc(army?.list.name || "the army list")}">‹</button>` : "";
   const head = `<div class="bt-armyhead${showingDs ? " bt-armyhead-ds" : ""}" style="--c1:${st.c1};--c2:${st.c2}">${back}${st.img ? `<img src="${esc(st.img)}" alt="">` : ""}<div><b>${esc(p.name || (side === "me" ? "You" : "Opponent"))}</b><span>${esc(army?.list.name || p.army || "")}${army ? ` · ${army.r.total} pts` : ""}</span></div></div>`;
   if (!army) return head + `<div class="bt-hint">${side === "me" ? "Your army list isn't on this device." : "Sync with your opponent before the battle to see their army here."}</div>`;
   if (showingDs) return head + battleDatasheet(x, army, side);

@@ -172,8 +172,7 @@ body.bt-fullscreen .app { grid-template-columns: minmax(0, 1fr) !important; grid
 .bt-armyhead span { font-size: 14px; opacity: .85; }
 /* Viewing a unit's datasheet: a back icon sits inside the head itself (align-items: center on .bt-armyhead
  *  already keeps it, the faction image and the name/list text vertically centred together as a row). */
-.bt-dsback { flex: none; width: 36px; height: 36px; padding: 0; border: none; border-radius: 10px; background: rgba(255,255,255,.18); color: var(--accent); font-size: 22px; font-weight: 600; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.bt-dsback:hover, .bt-dsback:active { background: rgba(255,255,255,.3); }
+.bt-dsback { flex: none; width: 36px; min-height: 36px; height: 36px; padding: 0; justify-content: center; font-size: 22px; line-height: 1; }
 .bt-hint { font-size: 14px; color: var(--text-2); }
 .bt-units { display: flex; flex-direction: column; gap: 10px; }
 .bt-unitwrap { display: flex; flex-direction: column; gap: 4px; }
@@ -285,8 +284,7 @@ dialog.bt-pop.wide { width: min(900px, calc(100vw - 32px)); }
 /* ---------- Battle setup: back button, the layout slider, Ready ---------- */
 .bs-topbar { display: flex; align-items: center; gap: 8px; }
 .bs-topbar .bs-steps { flex: 1; min-width: 0; }
-.bs-back { flex: none; width: 48px; min-height: 44px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--panel); color: var(--accent); font: 600 26px/1 var(--font); cursor: pointer; }
-.bs-back:hover { background: var(--panel-2); }
+.bs-back { flex: none; width: 48px; justify-content: center; padding: 0; font-size: 26px; line-height: 1; }
 /* The three layouts sit side by side; choosing one slides the track, so nothing reloads or flashes. */
 .bs-mapwin { overflow: hidden; border-radius: 10px; }
 .bs-maptrack { display: flex; transition: transform .35s ease; }
