@@ -1112,8 +1112,11 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 /* Army list boxes: the symbol moves left to make room for the ⋮ button; the menu opens beside it. */
 .lb-lc-mark { right: 64px; }
 .lb-listcard.has-mark .lb-lc-fac, .lb-listcard.has-mark .lb-lc-dets, .lb-listcard.has-mark .lb-lc-pts { max-width: calc(100% - 150px); }
-.lb-lc-kebab { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--text); cursor: pointer; }
-.lb-lc-kebab:hover, .lb-lc-kebab:focus-visible { background: rgba(255,255,255,.08); }
+/* Shared "⋮" menu button chrome (the army list row menu and the library row menu use this directly;
+   the unit-box kebab reuses .lb-trash's own positioning/shape instead and just overrides its color). */
+.kebab-btn { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--text); cursor: pointer; }
+.kebab-btn:hover, .kebab-btn:focus-visible { background: rgba(255,255,255,.08); }
+.lb-lc-kebab { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); }
 .lb-menu { position: fixed; z-index: 60; min-width: 170px; padding: 6px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--panel); box-shadow: 0 12px 32px rgba(0,0,0,.45); display: flex; flex-direction: column; }
 .lb-menu button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--text); font: 500 15px/1 var(--font); text-align: left; cursor: pointer; }
 .lb-menu button:hover { background: var(--panel-2); }
@@ -1158,8 +1161,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .lib-name { font-size: 17px; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
 .lib-meta { font-size: 14px; color: var(--text); opacity: .85; }
 .lib-meta2 { font-size: 16px; color: var(--text-2); overflow-wrap: anywhere; }
-.lib-kebab { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: transparent; color: var(--text); cursor: pointer; }
-.lib-kebab:hover, .lib-kebab:focus-visible { background: rgba(255,255,255,.08); }
+.lib-kebab { flex: none; }
 .lib-addtile { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 60px; border: 1.5px solid var(--accent); border-radius: 12px; background: var(--accent); color: #fff; font: 600 15px var(--font); cursor: pointer; }
 .lib-addtile:hover { filter: brightness(1.1); }
 /* The Library is the Game Packs page's home screen: it renders straight into the page's own content

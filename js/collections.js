@@ -4,7 +4,7 @@
  * the page swipes between games. Picking a collection opens it on the right: add units from that faction, and track
  * each unit's models as Sprue, Assembled and Painted. Collections are saved on this device only.
  */
-import { $, confirmSheet, esc, openPopMenu, openSheet, state, store, toast } from "./core.js?v=8.99";
+import { $, confirmSheet, esc, kebabIcon, openPopMenu, openSheet, state, store, toast } from "./core.js?v=8.99";
 import { factionStyle } from "./factions.js?v=8.99";
 
 const KEY = "rf.collections";
@@ -150,7 +150,7 @@ function collectionMainHTML(c) {
       <div class="cm-stat"><b>${collPts(c)}</b><span>Points</span></div>
       <div class="cm-stat"><b>${models}</b><span>Models</span></div>
       <button type="button" class="btn primary cm-addbtn" id="cmAddUnit" style="${colourVars(c.faction)};background:var(--c1);border-color:var(--c1)">${ICON.plus}Add unit</button>
-      <button type="button" class="btn cm-kebab" data-cm-menu="${esc(c.id)}" title="More" aria-label="More options" aria-haspopup="menu"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></button>
+      <button type="button" class="btn cm-kebab" data-cm-menu="${esc(c.id)}" title="More" aria-label="More options" aria-haspopup="menu">${kebabIcon(20)}</button>
     </div>
     <div class="cm-progress">
       <div class="cm-pbar"><div class="cm-pfill" style="width:${pct}%"></div></div>

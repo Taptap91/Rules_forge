@@ -22,6 +22,10 @@ const ICONS = {
   "arrow-right": '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
 };
 const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
+/* The "⋮" (more options) icon: same three dots everywhere it's used (library rows, army list rows,
+   the unit box menu, a faction's symbol/banner/colours button), just at the odd different size each
+   context already used. */
+const kebabIcon = (size = 22) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>`;
 
 const KNOWN_FACTIONS = [
   "Adepta Sororitas", "Adeptus Custodes", "Adeptus Mechanicus", "Astra Militarum",
@@ -154,4 +158,4 @@ function askText(title, label, value) {
 /** Must match <meta name="rf-version"> in index.html; a mismatch means some files on the site are out of date. */
 const APP_VERSION = "8.99";
 
-export { $, $$, APP_VERSION, askText, confirmSheet, DB, esc, formatGB, icon, isPhone, KINDS, KNOWN_FACTIONS, missionPack, openSheet, openPopMenu, closePopMenu, settingsTabsHTML, state, store, toast, uid };
+export { $, $$, APP_VERSION, askText, confirmSheet, DB, esc, formatGB, icon, isPhone, kebabIcon, KINDS, KNOWN_FACTIONS, missionPack, openSheet, openPopMenu, closePopMenu, settingsTabsHTML, state, store, toast, uid };

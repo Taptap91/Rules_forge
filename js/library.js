@@ -1,7 +1,7 @@
 /* RulesForge · library.js
  * Library page: the document list — everything in it comes from a downloaded Game Pack (packs.js).
  */
-import { DB, esc, icon, KINDS, KNOWN_FACTIONS, openPopMenu, state, toast, uid } from "./core.js?v=8.99";
+import { DB, esc, icon, kebabIcon, KINDS, KNOWN_FACTIONS, openPopMenu, state, toast, uid } from "./core.js?v=8.99";
 import { factionStyle } from "./factions.js?v=8.99";
 import { structuredToLibrary } from "./datasheets.js?v=8.99";
 import { readXlsx, structuredFromWorkbook, coreRulesFromWorkbook } from "./excel.js?v=8.99";
@@ -73,8 +73,7 @@ function factionsInLibrary() {
    pre-existing local data — still shows as its own box per document, the way the library has always
    worked: each faction's PDF in its colours with its symbol (tap to open the faction), then mission
    packs, then the Core Rules, points and updates. ⋮ on one of those: Remove. */
-const KEBAB = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>`;
-const libKebab = (key, title) => `<button type="button" class="lib-kebab" data-lib-menu="${esc(key)}" data-menu-key="d:${esc(key)}" title="More" aria-label="More options for ${esc(title)}" aria-haspopup="menu">${KEBAB}</button>`;
+const libKebab = (key, title) => `<button type="button" class="kebab-btn lib-kebab" data-lib-menu="${esc(key)}" data-menu-key="d:${esc(key)}" title="More" aria-label="More options for ${esc(title)}" aria-haspopup="menu">${kebabIcon()}</button>`;
 /** A quick count summary ("Core Rules · 2 Updates · 1 Mission Pack · 12 Factions") for a Game Pack's box. */
 function docsSummary(docs) {
   const counts = {};

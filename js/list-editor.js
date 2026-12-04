@@ -2,7 +2,7 @@
  * Army Lists pages: the lists home, the generate form and the three-column list editor.
  */
 import { armyData, attachedGroup, canAttach, canTakeEnhancement, charSlot, detachmentsBudgetOK, enhLimit, evaluateList, generateList, listToText, pointSizes, saveList, sizeRules, unitMax } from "./army.js?v=8.99";
-import { $, $$, askText, closePopMenu, confirmSheet, DB, esc, isPhone, openPopMenu, openSheet, state, store, toast, uid } from "./core.js?v=8.99";
+import { $, $$, askText, closePopMenu, confirmSheet, DB, esc, isPhone, kebabIcon, openPopMenu, openSheet, state, store, toast, uid } from "./core.js?v=8.99";
 import { DATASHEET_GROUPS, datasheetDetailsHTML, factionArmyRules, panelHTML, statsHTML, wargearOptionsHTML, weaponGridHTML } from "./datasheets.js?v=8.99";
 import { buffsFor, reconcileModels, setWeapon, weaponBase } from "./loadout.js?v=8.99";
 import { applyAccent, factionStyle, onSwipeRight } from "./factions.js?v=8.99";
@@ -43,7 +43,7 @@ function renderListsPage() {
             <div class="lb-lc-pts"><b>${r.total.toLocaleString()}</b> / ${l.points.toLocaleString()} pts${r.issues.length ? ` <span class="lb-warn lb-hazard" title="${r.issues.length} to fix" aria-label="${r.issues.length} to fix"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 3 2 20.5h20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.2" fill="currentColor"/></svg>${r.issues.length}</span>` : ""}</div>
           </div>
           ${st.img ? `<img class="lb-lc-mark" src="${esc(st.img)}" alt="">` : ""}
-          <button type="button" class="lb-lc-kebab" data-lb-listmenu="${esc(l.id)}" data-menu-key="l:${esc(l.id)}" title="More" aria-label="More options for ${esc(l.name)}" aria-haspopup="menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></button>
+          <button type="button" class="kebab-btn lb-lc-kebab" data-lb-listmenu="${esc(l.id)}" data-menu-key="l:${esc(l.id)}" title="More" aria-label="More options for ${esc(l.name)}" aria-haspopup="menu">${kebabIcon()}</button>
         </div></div>`;
     }).join("")}</div>` : factions.length ? `<div class="empty">No lists yet. Create one yourself, or let the app generate one from a description.</div>` : ""}`;
 }
@@ -314,7 +314,6 @@ function lbGroupOf(u) { return DATASHEET_GROUPS.findIndex(([, test]) => test(u.k
 const PENCIL_SVG = `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M11.3 1.3a1.5 1.5 0 0 1 2.1 0l1.3 1.3a1.5 1.5 0 0 1 0 2.1l-8.6 8.6a1 1 0 0 1-.46.26l-3.4.9a.6.6 0 0 1-.74-.74l.9-3.4a1 1 0 0 1 .26-.46l8.85-8.85Zm-.6 2.3-7.1 7.1-.5 1.9 1.9-.5 7.1-7.1-1.4-1.4Zm1.5-1.4-.6.6 1.4 1.4.6-.6-1.4-1.4Z"/></svg>`;
 const TRASH_SVG = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M6 1.5h4a1 1 0 0 1 1 1V3h3a.75.75 0 0 1 0 1.5h-.6l-.7 9.1A1.5 1.5 0 0 1 11.2 15H4.8a1.5 1.5 0 0 1-1.5-1.4L2.6 4.5H2A.75.75 0 0 1 2 3h3v-.5a1 1 0 0 1 1-1Zm-1.9 3 .7 9h6.4l.7-9H4.1Zm2.15 1.75a.6.6 0 0 1 .6.6v4.8a.6.6 0 1 1-1.2 0v-4.8a.6.6 0 0 1 .6-.6Zm3.5 0a.6.6 0 0 1 .6.6v4.8a.6.6 0 1 1-1.2 0v-4.8a.6.6 0 0 1 .6-.6Z"/></svg>`;
 
-const KEBAB_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg>`;
 const TRASH_MID = TRASH_SVG.replace('width="14" height="14"', 'width="22" height="22"');
 /** Duplicate: a rounded square with a plus, with a second square behind it, up and to the right. */
 const DUP_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5V5a2.5 2.5 0 0 1 2.5-2.5H19A2.5 2.5 0 0 1 21.5 5v8.5A2.5 2.5 0 0 1 19 16h-.5"/><rect x="2.5" y="8" width="13.5" height="13.5" rx="2.5"/><path d="M9.25 11.5v6.5M6 14.75h6.5"/></svg>`;
@@ -323,7 +322,7 @@ function lbListColumn(list, r) {
   const card = x => {
     const sel = listUI.sel === x.id ? " sel" : "";
     // ⋮ opens a small menu with Duplicate and Delete (the same menu as an army list's box).
-    const trash = `<button type="button" class="lb-trash lb-unitkebab" data-lb-unitmenu="${x.id}" data-menu-key="u:${x.id}" title="More" aria-label="More options for ${esc(x.unit?.name || x.key)}" aria-haspopup="menu">${KEBAB_SVG}</button>`;
+    const trash = `<button type="button" class="lb-trash lb-unitkebab" data-lb-unitmenu="${x.id}" data-menu-key="u:${x.id}" title="More" aria-label="More options for ${esc(x.unit?.name || x.key)}" aria-haspopup="menu">${kebabIcon()}</button>`;
     if (!x.unit) return `<div class="lb-cardwrap"><div role="button" tabindex="0" class="lb-card bad${sel}" id="lbc-${x.id}" data-lb-sel="${x.id}"><span class="lb-cname">${esc(x.key)}</span><span class="lb-cmeta">Not in your library</span>${trash}</div></div>`;
     const host = x.attachTo ? r.entries.find(h => h.id === x.attachTo && h.unit) : null;
     const tags = [x.warlord ? `<span class="lb-tag">Warlord</span>` : "", x.enh ? `<span class="lb-tag enh">${esc(x.enh)}</span>` : "", x.upg ? `<span class="lb-tag upg">${esc(x.upg)}</span>` : ""].join("");

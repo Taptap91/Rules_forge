@@ -1,7 +1,7 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=8.99";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=8.99";
 import { armyData } from "./army.js?v=8.99";
 import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=8.99";
 import { factionMatches } from "./search.js?v=8.99";
@@ -113,7 +113,6 @@ function factionButton(f, on) {
     <span class="fp-fac-name">${esc(f)}</span>
     ${st.img ? `<span class="fp-fac-sym" aria-hidden="true"><img src="${esc(st.img)}" alt=""></span>` : ""}</button>`;
 }
-const KEBAB_SVG = `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>`;
 /** Goes to the Game Packs home screen (the Library) — the page's default view. */
 function goHome() { fUI.home = true; fUI.mission = null; fUI.bundle = null; fUI.rulesDoc = null; fUI.open = false; fUI.search = ""; fUI.back = null; renderFactionsPage(); }
 /** Goes back exactly one level, rather than always to the Library home: a faction, mission pack or
@@ -278,7 +277,7 @@ function bannerHTML(f, c) {
   return `<div class="fp-banner${art ? " has-art" : ""}" style="--c1:${st.c1};--c2:${st.c2}${art ? `;--art:url('${art}')` : ""}">
     ${!art && st.img ? `<img class="fp-banner-mark" src="${esc(st.img)}" alt="">` : ""}
     <div class="fp-banner-text">${HOME_LINK}<div class="fp-banner-kicker">Faction</div><div class="fp-banner-name">${esc(f)}</div></div>
-    <button type="button" class="fp-style" data-fp-style title="Symbol, banner &amp; colours" aria-label="Symbol, banner and colours">${KEBAB_SVG}</button>
+    <button type="button" class="fp-style" data-fp-style title="Symbol, banner &amp; colours" aria-label="Symbol, banner and colours">${kebabIcon(20)}</button>
   </div>`;
 }
 
