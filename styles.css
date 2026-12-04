@@ -453,13 +453,8 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .pk-get { flex: none; font-size: 16px; font-weight: 700; color: var(--accent); white-space: nowrap; }
 .pk-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: 2px 7px; border-radius: 6px; background: var(--control); color: var(--text-2); }
 .pk-tag-new { background: var(--accent-soft); color: var(--accent); }
-/* A bundle filed in sections (Kill Team): spaced like the .pk-group blocks, one bordered box per workbook. */
+/* Bundles stacked on the catalog sheet: a divider between one bundle's row and the next. */
 [data-pk-bundle] + [data-pk-bundle] { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); }
-.pk-bundle-title { font-weight: 700; font-size: 16px; margin: 0 0 4px; }
-.pk-section + .pk-section { margin-top: 18px; }
-.pk-section h4 { margin: 0 0 8px; font-size: 16px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
-.pk-section .pk-row.pk-comp { display: block; margin: 0 0 8px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; }
-.pk-section .pk-row.pk-comp:hover, .pk-section .pk-row.pk-comp:focus-visible { background: var(--control); outline: 0; }
 table.points { width: 100%; border-collapse: collapse; font-size: 16px; }
 table.points th { text-align: left; font-weight: 500; color: var(--text-2); font-size: 15px; padding: 0 6px 6px; position: sticky; top: 0; background: var(--panel); }
 table.points td { padding: 3px; }
@@ -526,14 +521,10 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
    right, the new one slides in from the left — the same transition iOS uses for back navigation. */
 .fp-host.fp-leaving { animation: fpSlideOut .15s ease-in forwards; }
 .fp-host.fp-entering { animation: fpSlideIn .18s ease-out; }
-.fp-host.fp-leaving-l { animation: fpSlideOutL .15s ease-in forwards; }
-.fp-host.fp-entering-r { animation: fpSlideInR .18s ease-out; }
 @keyframes fpSlideOut { to { transform: translateX(32px); opacity: 0; } }
-@keyframes fpSlideOutL { to { transform: translateX(-32px); opacity: 0; } }
-@keyframes fpSlideInR { from { transform: translateX(28px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 @keyframes fpSlideIn { from { transform: translateX(-28px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .fp-host.fp-leaving, .fp-host.fp-entering, .fp-host.fp-leaving-l, .fp-host.fp-entering-r { animation: none; }
+  .fp-host.fp-leaving, .fp-host.fp-entering { animation: none; }
 }
 .fp-shell { display: grid; grid-template-columns: calc(30% + 30px) minmax(0, 1fr); height: 100%; min-height: 0; }
 .fp-left, .fp-right { overflow-y: auto; min-height: 0; min-width: 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
@@ -1278,7 +1269,6 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .coll-item.on { background: var(--control); font-weight: 600; }
 .coll-add { width: 100%; margin-top: 10px; }
 .coll-main { flex: 1 1 auto; min-width: 0; padding: 20px; overflow-y: auto; }
-.coll-title { margin: 0 0 8px; font-size: 17px; font-weight: 600; }
 .coll-field { display: flex; flex-direction: column; gap: 6px; font-size: 16px; color: var(--text-2); }
 .coll-foot { justify-content: space-between; }
 /* Games: a rail on tablet and desktop (its labels shorten on tablet). On a phone the rail is replaced by the switcher. */
@@ -1353,9 +1343,6 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 }
 
 /* Collection page: a faction's units, models and stages (js/collections.js) */
-.cm-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.cm-top .coll-title { margin: 0; }
-.cm-top .bt-hint { padding: 0; margin: 2px 0 0; }
 .cm-stats { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
 .cm-stat { background: var(--control); border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; min-width: 110px; }
 .cm-stat b { font-size: 20px; display: block; }
@@ -1386,7 +1373,6 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .cm-stage + .cm-stage { border-top: 1px solid rgba(233,236,242,.22); }
 .cm-lbl { font-weight: 600; }
 .cm-n { text-align: center; font-size: 17px; font-weight: 700; }
-.cm-foot { margin-top: 16px; }
 .cm-addlist { gap: 0; }
 .cm-addrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
 .cm-addrow .cm-meta { margin-top: 2px; }
@@ -1409,7 +1395,6 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .cm-banner-name { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.2; color: var(--text); }
 .cm-banner-sub { margin-top: 4px; font-size: 14px; color: var(--text-2); }
 .cm-banner-mark { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--c1) 55%, transparent)); pointer-events: none; }
-.cm-topbar { margin-bottom: 12px; }
 .cm-addbtn { width: 100%; background: var(--c1); border-color: var(--c1); color: #fff; min-height: 44px; }
 .cm-addbtn:hover { filter: brightness(1.1); }
 .cm-unit { position: relative; }
@@ -1574,13 +1559,10 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rf-dc-ab b { color: #e8571c; font-weight: 700; }
 .rf-dc-foot { display: flex; justify-content: space-between; gap: 12px; border-top: 2px solid #e8571c; margin-top: 10px; padding: 8px 12px; text-transform: uppercase; font-weight: 700; font-size: .85em; }
 .rf-dc-hot { color: #e8571c; }
-.rf-dc-base { white-space: nowrap; }
 @media (max-width: 520px) { .rf-dc-wr { grid-template-columns: 36% 10% 11% 13% 1fr; font-size: .92em; } .rf-dc-foot { font-size: .75em; } }
 .rf-wr-pop { margin: 0; padding: 8px 12px; border-top: 1px dashed #e8571c; font-size: .92em; }
 .rf-wr-pop b { color: #e8571c; display: block; margin-bottom: 2px; }
 .rf-dc-wr > span:last-child { text-align: left; }
-.rf-dia { width: 1.05em; height: 1.05em; vertical-align: -.15em; margin-right: 2px; }
-.rf-dc-base { text-transform: none; }
 .rf-dc-wt { background: #0b0b0b; padding: 6px 0 8px; }
 .rf-dc-wh { border-bottom: 0; }
 .rf-dc-wa { background: #0b0b0b; }

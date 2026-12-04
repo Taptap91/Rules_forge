@@ -80,25 +80,10 @@ function richHTML(text, opts = {}) {
   return html + (list ? "</ul>" : "");
 }
 const keywordList = s => String(s || "").split(/\s*,\s*/).filter(Boolean);
-const niceKeywords = s => keywordList(s).map(k => titleCase(k.toUpperCase())).sort((a, b) => a.localeCompare(b)).join(", ");const STOP = new Set("a an and are as at be but by can do does for from has have how i if in into is it its my of on or so that the their them then there this to was what when where which while who will with you your would could should".split(" "));
-/* A light stemmer, so "shooting", "shoots" and "shoot" match, as do "advanced", "advancing" and "advance". */
-function stem(w) {
-  if (/^\d/.test(w)) return w;
-  if (w.length > 4 && w.endsWith("ies")) w = w.slice(0, -3) + "y";
-  else if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") && !w.endsWith("us")) w = w.slice(0, -1);
-  const cut = w.match(/^(.{3,}?)(ing|ed)$/);
-  if (cut) { w = cut[1]; if (/([b-df-hj-np-tv-z])\1$/.test(w) && !/(ll|ss|ff|zz)$/.test(w)) w = w.slice(0, -1); }
-  if (w.length > 3 && w.endsWith("e")) w = w.slice(0, -1);
-  return w;
-}
-function tokens(text) {
-  return (text.toLowerCase().match(/[\p{L}\p{N}+]+/gu) || [])
-    .filter(t => t.length >= 2 && !STOP.has(t))
-    .map(stem);
-}
+const niceKeywords = s => keywordList(s).map(k => titleCase(k.toUpperCase())).sort((a, b) => a.localeCompare(b)).join(", ");
 function normName(s) {
   return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
-export { cardOf, capWords, fixApostrophes, itemize, joinParagraphs, keywordList, letterCount, niceKeywords, normName, richHTML, seqRowOf, softenCaps, stripRich, titleCase, tokens };
+export { cardOf, capWords, fixApostrophes, itemize, joinParagraphs, keywordList, letterCount, niceKeywords, normName, richHTML, seqRowOf, softenCaps, stripRich, titleCase };

@@ -137,8 +137,6 @@ const isPhone = () => matchMedia("(max-width: 760px)").matches;
 /** The newest mission pack's data in the Library, if there is one. */
 const missionPack = () => state.docs.filter(d => d.kind === "missions").sort((a, b) => b.importedAt - a.importedAt)[0]?.structured?.missionPack;
 
-const formatGB = bytes => bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${Math.round(bytes / 1e6)} MB`;
-
 function askText(title, label, value) {
   return new Promise(resolve => {
     const d = openSheet(`
@@ -158,4 +156,4 @@ function askText(title, label, value) {
 /** Must match <meta name="rf-version"> in index.html; a mismatch means some files on the site are out of date. */
 const APP_VERSION = "8.99";
 
-export { $, $$, APP_VERSION, askText, confirmSheet, DB, esc, formatGB, icon, isPhone, kebabIcon, KINDS, KNOWN_FACTIONS, missionPack, openSheet, openPopMenu, closePopMenu, settingsTabsHTML, state, store, toast, uid };
+export { $, $$, APP_VERSION, askText, confirmSheet, DB, esc, icon, isPhone, kebabIcon, KINDS, KNOWN_FACTIONS, missionPack, openSheet, openPopMenu, closePopMenu, settingsTabsHTML, state, store, toast, uid };

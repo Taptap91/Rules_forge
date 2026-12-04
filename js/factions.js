@@ -161,7 +161,6 @@ const KILL_TEAM_GROUPS = [
 /** The group a faction or team is in: the one its pack gave (Imperium, Chaos or Xenos) when there is one, otherwise worked out from its name. */
 const GROUP_NAMES = ["Imperium", "Chaos", "Xenos"];
 const groupOfDoc = (d, groups) => GROUP_NAMES.includes(d.group) ? d.group : (groups.find(([, list]) => list && list.some(x => normName(x) === normName(d.faction || d.title))) || groups[groups.length - 1])[0];
-const groupOf = f => (FACTION_GROUPS.find(([, list]) => list && list.some(x => normName(x) === normName(f))) || FACTION_GROUPS[2])[0];
 
 /** The Game Pack's sections screen: Core Rules at the top (its own section, boxed like a faction/codex),
  *  then Mission Packs, then Factions (A–Z, filterable by an All/Imperium/Chaos/Xenos toggle) — each laid

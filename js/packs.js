@@ -111,49 +111,6 @@ function packRow(bundle) {
   </div>`;
 }
 
-/** The sections of a bundle filed in folders (Kill Team), in the order the Game Pack shows them. A section not in
- *  this list still shows, after these. */
-const SECTION_ORDER = ["Core Rules", "Mission Packs", "Expansions", "Kill Teams"];
-
-/** Whether one workbook of a bundle is installed, and whether the catalog has a newer version than the one installed. */
-function componentStatus(bundle, c) {
-  const doc = state.docs.find(d => d.pack?.bundleId === bundle.id && d.pack.componentKey === componentKey(c));
-  return { installed: !!doc, update: !!doc && doc.pack.version !== (c.version || "") };
-}
-
-/** One workbook in a section: a box titled with the workbook's name. Clicking it downloads the workbook, or updates
- *  it when the catalog has a newer version (the "Update" button). */
-function componentRow(bundle, c) {
-  const { installed, update } = componentStatus(bundle, c);
-  const status = !installed ? "" : update ? `<span class="pk-tag pk-tag-new">Update available</span>` : `<span class="pk-tag">Installed</span>`;
-  const mode = !installed || update ? "update" : "redownload";
-  const label = !installed ? "Download" : update ? "Update" : "Re-download";
-  const meta = [c.version ? `Version ${c.version}` : "", c.description || ""].filter(Boolean).join(" · ");
-  return `<div class="pk-row pk-comp" role="button" tabindex="0" data-pk-get="${esc(bundle.id)}" data-pk-cfile="${esc(c.file)}" data-pk-mode="${mode}">
-    <div class="pk-head">
-      <div class="pk-text"><div class="pk-name">${esc(c.title)}${status}</div>${meta ? `<div class="pk-meta">${esc(meta)}</div>` : ""}</div>
-      <div class="pk-get" aria-hidden="true">${label}</div>
-    </div>
-  </div>`;
-}
-
-/** A bundle filed in sections: each section gets its own spaced block, with a box for every workbook in it. */
-function sectionedHTML(bundle) {
-  const sections = new Map();
-  for (const c of bundle.components) {
-    const name = c.section || "Other";
-    if (!sections.has(name)) sections.set(name, []);
-    sections.get(name).push(c);
-  }
-  const ordered = [...SECTION_ORDER.filter(s => sections.has(s)), ...[...sections.keys()].filter(s => !SECTION_ORDER.includes(s))];
-  return `<div class="pk-bundle-title">${esc(bundle.title)}${bundle.editionTag && !bundle.title.includes(bundle.editionTag) ? ` <span class="pk-meta">${esc(bundle.editionTag)}</span>` : ""}</div>`
-    + ordered.map(name => `
-    <div class="pk-section">
-      <h4>${esc(name)}</h4>
-      ${sections.get(name).map(c => componentRow(bundle, c)).join("")}
-    </div>`).join("");
-}
-
 /** One bundle on the sheet: always a single row, Core Rules/Mission Packs/Expansions/Kill Teams and every
  *  faction included. Downloading it installs everything; downloading it again ("Update") only re-fetches
  *  whatever the catalog has a newer version of (see downloadPack's mode "update") — the Download/Update/

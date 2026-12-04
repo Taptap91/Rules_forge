@@ -24,21 +24,6 @@ function compareEditions(a, b) {
 }
 const editionLabel = ed => [ed?.version ? `v${ed.version}` : "", ed?.date != null ? new Date(ed.date).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }) : ""].filter(Boolean).join(" · ");
 
-/** Search passages from rules sections: one per section, long ones split at paragraphs. */
-function sectionChunks(sections) {
-  const chunks = [];
-  for (const s of sections) {
-    const head = `${s.num ? s.num + " " : ""}${s.title.toUpperCase()}${s.chapter ? ` (${s.chapter})` : ""}`;
-    const paras = String(s.text || "").split("\n");
-    let buf = "";
-    const flush = () => { if (buf.trim()) chunks.push({ page: chunks.length + 1, text: `${head}\n${buf.trim()}`, cite: `${s.num ? s.num + " " : ""}${s.title}` }); buf = ""; };
-    for (const p of paras) { if (buf && buf.length + p.length > 2400) flush(); buf += p + "\n"; }
-    flush();
-    if (!s.text) chunks.push({ page: chunks.length + 1, text: head, cite: `${s.num} ${s.title}` });
-  }
-  return chunks;
-}
-
 /* ---------- The rules in force ---------- */
 
 /** An Event Companion (Doubles, Teams, …) or a Collection (a bestiary, spell list, any game's reference tables): laid
@@ -87,4 +72,4 @@ function coreAbilityRule(name) {
     || list.find(s => s.title.split("/").map(x => normName(x)).includes(key)) || null;
 }
 
-export { battleSizes, compareEditions, coreAbilityRule, editionLabel, effectiveRules, isReferenceDoc, isRulesDoc, sectionChunks };
+export { battleSizes, compareEditions, coreAbilityRule, editionLabel, effectiveRules, isReferenceDoc, isRulesDoc };
