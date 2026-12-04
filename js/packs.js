@@ -11,7 +11,6 @@
 import { $, DB, esc, icon, openSheet, state, toast } from "./core.js?v=8.99";
 import { importWorkbookBuffer } from "./library.js?v=8.99";
 import { renderAll } from "./main.js?v=8.99";
-import { buildIndex } from "./search.js?v=8.99";
 
 /** Where the catalog and its files live: the repo's own local packs/ folder when running from a local dev
  *  server or opened straight from disk, otherwise this branch's own packs/ folder on GitHub - pinned to
@@ -81,7 +80,6 @@ async function removeDocs(docs) {
   const ids = new Set(docs.map(d => d.id));
   for (const id of ids) await DB.del("docs", id);
   state.docs = state.docs.filter(d => !ids.has(d.id));
-  buildIndex();
 }
 
 function bundleSummary(components) {

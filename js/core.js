@@ -73,10 +73,6 @@ function toast(msg) {
 };const state = {
   docs: [],
   lists: [],
-  index: null,
-  scope: "auto",
-  messages: [],
-  answering: false,
   building: false,
   points: store.get("rf.points", 2000),
 };/** The app's own confirmation window (browser pop-ups are blocked in some places). Resolves true or false. */
@@ -106,8 +102,8 @@ function openSheet(html, wide = false, extraClass = "") {
   return d;
 }
 
-/** Phones and tablets: the settings pop-up has two screens (faction colours and the AI model), switched with this toggle. */
-const settingsTabsHTML = active => `<div class="set-tabs" role="tablist" aria-label="Settings">${[["colours", "Colours"], ["ai", "AI model"], ["account", "Account"]].map(([k, l]) => `<button type="button" role="tab" class="set-tab${k === active ? " on" : ""}" aria-selected="${k === active}" data-set-tab="${k}">${l}</button>`).join("")}</div>`;
+/** Phones and tablets: the settings pop-up has two screens (faction colours and the account), switched with this toggle. */
+const settingsTabsHTML = active => `<div class="set-tabs" role="tablist" aria-label="Settings">${[["colours", "Colours"], ["account", "Account"]].map(([k, l]) => `<button type="button" role="tab" class="set-tab${k === active ? " on" : ""}" aria-selected="${k === active}" data-set-tab="${k}">${l}</button>`).join("")}</div>`;
 
 /* A small pop-up menu beside a ⋮ button (army lists, units, library). Tapping the same button again, or anywhere else, closes it. */
 let popMenu = null;

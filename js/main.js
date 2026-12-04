@@ -3,7 +3,6 @@
  */
 import "./map-crop.js?v=8.99";
 import "./custom.js?v=8.99";
-import { AI, openAISheet, renderAIStatus } from "./ai.js?v=8.99";
 import { $, $$, confirmSheet, DB, esc, KNOWN_FACTIONS, state, store, toast } from "./core.js?v=8.99";
 import { factionsInLibrary, openLibraryMenu } from "./library.js?v=8.99";
 import { checkBundle, openPacksSheet, refreshBundle } from "./packs.js?v=8.99";
@@ -11,27 +10,20 @@ import { renderCollections, wireCollections } from "./collections.js?v=8.99";
 import * as core from "./core.js?v=8.99";
 import { goHome, openStyleSheet, renderFactionsPage, wireFactionsPage } from "./factions.js?v=8.99";
 import { renderListsPage, renderSaved, wireListBuilder } from "./list-editor.js?v=8.99";
-import { ask, renderChat, renderScope, updateSendButton } from "./rules-chat.js?v=8.99";
-import { buildIndex } from "./search.js?v=8.99";
 import { askForAccountOnce, openPlayerSheet, renderBattlePage, wireBattlePage } from "../battle/battle.js?v=8.99";
 import { fixApostrophes } from "./text.js?v=8.99";
 import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=8.99";
 import { PACK_RULES_VERSION, loadFactionKit, packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=8.99";
 
 function renderAll() {
-  renderScope();
-  renderChat();
   renderSaved();
-  renderAIStatus();
   if (!$("#view-factions").classList.contains("hidden")) renderFactionsPage();
   if (!$("#view-battle").classList.contains("hidden")) renderBattlePage();
   $("#factionList").innerHTML = [...new Set([...factionsInLibrary(), ...KNOWN_FACTIONS])].sort().map(f => `<option value="${esc(f)}">`).join("");
 }
 
 function showView(name) {
-  // Ask Rules is hidden for now: anything that would open it goes to Army Lists instead.
-  if (name === "rules") name = "lists";
-  const views = ["rules", "lists", "collection", "factions", "battle"];
+  const views = ["lists", "collection", "factions", "battle"];
   // Library now lives in Factions: it's the Game Packs page's own home screen.
   if (name === "library") { name = "factions"; setTimeout(() => goHome(), 0); }
   if (!views.includes(name)) name = "factions";
@@ -42,7 +34,6 @@ function showView(name) {
   if (name === "battle") renderBattlePage();
   $$(".nav-item").forEach(b => b.dataset.view === name ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   store.set("rf.view", name);
-  if (name === "rules") setTimeout(() => $("#question").focus(), 0);
 }function wireEvents() {
   wireCollections();
   $$(".nav-item[data-view]").forEach(b => b.addEventListener("click", () => {
@@ -50,55 +41,19 @@ function showView(name) {
     if (b.dataset.view === "factions") { showView("factions"); goHome(); return; }
     showView(b.dataset.view);
   }));
-  $("#aiStatusBtn").addEventListener("click", openAISheet);
   // Phones and tablets: the gear in the bottom bar opens settings, starting on the faction colours when there's a faction.
-  $("#settingsBtn").addEventListener("click", () => openStyleSheet() || openAISheet());
+  $("#settingsBtn").addEventListener("click", () => { if (!openStyleSheet()) toast("Add a faction in Library to set its colours."); });
 
   document.addEventListener("click", e => {
     const t = e.target;
     if (t.closest("[data-close]")) $("#sheet").close();
-    if (t.closest("[data-ai-setup]")) openAISheet();
     const tab = t.closest("[data-set-tab]");
-    if (tab && !tab.classList.contains("on")) { if (tab.dataset.setTab === "ai") openAISheet(); else if (tab.dataset.setTab === "account") openPlayerSheet(); else if (!openStyleSheet()) toast("Add a faction in Library to set its colours."); }
+    if (tab && !tab.classList.contains("on")) { if (tab.dataset.setTab === "account") openPlayerSheet(); else if (!openStyleSheet()) toast("Add a faction in Library to set its colours."); }
     const go = t.closest("[data-go]");
     if (go) showView(go.dataset.go);
-    const ex = t.closest("[data-example]");
-    if (ex) ask(ex.dataset.example);
-    const cite = t.closest(".cite");
-    if (cite) {
-      const bubble = cite.closest(".bubble");
-      const sources = $(".sources", bubble);
-      const src = sources && $(`.source[data-n="${cite.dataset.n}"]`, sources);
-      if (src) {
-        sources.open = true; src.open = true;
-        src.classList.add("flash");
-        setTimeout(() => src.classList.remove("flash"), 1200);
-        src.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
-    }
   });
 
   $("#sheet").addEventListener("click", e => { if (e.target === $("#sheet")) $("#sheet").close(); });
-
-  // Rules chat
-  const q = $("#question");
-  q.addEventListener("input", () => {
-    q.style.height = "auto";
-    q.style.height = Math.min(q.scrollHeight, 160) + "px";
-    updateSendButton();
-  });
-  q.addEventListener("keydown", e => {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#composer").requestSubmit(); }
-  });
-  $("#composer").addEventListener("submit", e => {
-    e.preventDefault();
-    const text = q.value;
-    if (!text.trim() || state.answering) return;
-    q.value = ""; q.style.height = "auto";
-    ask(text);
-  });
-  $("#clearChat").addEventListener("click", () => { state.messages = []; state.lastTurn = null; renderChat(); });
-  $("#scopeSelect").addEventListener("change", e => { state.scope = e.target.value; });
 
   // Library
   document.addEventListener("click", e => { if (e.target.closest("[data-lib-packs]")) openPacksSheet(); });
@@ -122,7 +77,6 @@ function showView(name) {
       if (!(await confirmSheet("Delete this Game Pack?", `“${title}” and everything that came with it — rules, factions and mission packs — will be removed from this device.`, "Delete"))) return;
       for (const doc of docs) await DB.del("docs", doc.id);
       state.docs = state.docs.filter(d => d.pack?.bundleId !== bundleId);
-      buildIndex();
       renderAll();
       return;
     }
@@ -132,7 +86,6 @@ function showView(name) {
       if (!doc || !(await confirmSheet("Remove from library?", `“${doc.title}” and its points will be removed from this device.`, "Remove"))) return;
       await DB.del("docs", doc.id);
       state.docs = state.docs.filter(d => d !== doc);
-      buildIndex();
       renderAll();
     }
   });
@@ -144,7 +97,7 @@ function showView(name) {
 }
 // Guarded so importing this module doesn't bootstrap the whole app when it's only pulled in transitively
 // by something else (e.g. a test harness) rather than loaded from the real index.html page.
-if (document.getElementById("view-rules")) (async function init() {
+if (document.getElementById("view-lists")) (async function init() {
   window.rfStarted = true;
   wireEvents();
   try {
@@ -188,12 +141,10 @@ if (document.getElementById("view-rules")) (async function init() {
     console.error(err);
     toast("Couldn't open browser storage — documents won't be saved.");
   }
-  buildIndex();
   renderAll();
   showView(store.get("rf.view", "lists"));
   askForAccountOnce();   // the very first time the app is opened: Settings → Account, to add a username
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
-  AI.resume();
   // If the page and its script files come from different uploads, say so instead of quietly running old code.
   const pageVersion = document.querySelector('meta[name="rf-version"]')?.content;
   const scriptVersion = core.APP_VERSION || "older";

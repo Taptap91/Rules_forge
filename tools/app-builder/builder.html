@@ -271,7 +271,7 @@ function stylesHTML(){const s=sel&&!editStyle?data.applied.filter(a=>a.sel===cur
  return`<details class="grp" ${openG.has("styles")?"open":""} data-g="styles"><summary>Styles (reuse a look everywhere)</summary>${data.styles.map(st=>`<div class="st"><b>${esc(st.name)}</b> <span class="hint">${Object.keys(st.props).length} settings, used ${data.applied.filter(a=>a.style===st.id).length}×</span><div class="row">${sel&&!editStyle?`<button data-sap="${st.id}">Apply to selected</button>`:""}<button data-sed="${st.id}">Edit</button><button data-sdel="${st.id}">Delete</button></div></div>`).join("")||'<div class="hint">None yet. Style an element, then save its look.</div>'}${sel&&!editStyle?`<div class="row"><button id="ssave">＋ Save selected element's look as a style</button></div>`:""}${s.length?`<div class="hint">On this element: ${s.map(x=>esc(x.name)+` <a href="#" data-sun="${x.id}">remove</a>`).join(", ")}</div>`:""}</details>`}
 function actionHTML(){const a=getAct(),custom=!!sel.dataset?.rfEl;
  const opts=[["default",custom?"Nothing":"Normal (what the app does now)"],["view","Open an app screen"],["page","Open one of my pages"],["url","Open a web address"],["top","Scroll to the top"],["none","Do nothing"]].filter(o=>!(custom&&o[0]==="none"));
- let tgt="";if(a.type==="view")tgt=`<select id="at">${[["rules","Ask Rules"],["lists","Army Lists"],["battle","Battle"],["factions","Game Packs"]].map(([v,l])=>`<option value="${v}" ${a.target===v?"selected":""}>${l}</option>`).join("")}</select>`;
+ let tgt="";if(a.type==="view")tgt=`<select id="at">${[["lists","Army Lists"],["battle","Battle"],["factions","Game Packs"]].map(([v,l])=>`<option value="${v}" ${a.target===v?"selected":""}>${l}</option>`).join("")}</select>`;
  if(a.type==="page")tgt=data.pages.length?`<select id="at">${data.pages.map(p=>`<option value="${p.id}" ${a.target===p.id?"selected":""}>${esc(p.title)}</option>`).join("")}</select>`:`<div class="hint">Make a page first.</div>`;
  if(a.type==="url")tgt=`<input id="at" value="${esc(a.target||"")}" placeholder="https://…">`;
  return`<details class="grp" ${openG.has("act")?"open":""} data-g="act"><summary>When it's pressed (this one only)</summary><div class="f"><label>Goes to</label><select id="ak">${opts.map(([v,l])=>`<option value="${v}" ${a.type===v?"selected":""}>${l}</option>`).join("")}</select></div>${tgt?`<div class="f"><label>Where</label>${tgt}</div>`:""}</details>`}
@@ -358,7 +358,7 @@ function wire(){const a=$("side");wireTree();
  a.querySelectorAll("[data-re]").forEach(b=>b.onclick=()=>delEl(b.dataset.re));
  a.querySelectorAll("[data-ra]").forEach(b=>b.onclick=()=>{data.actions.splice(+b.dataset.ra,1);live();commit();render()});
  a.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addEl(b.dataset.add));if($("pw"))$("pw").onchange=e=>{placeWhere=e.target.value};
- if($("ak"))$("ak").onchange=e=>{const t=e.target.value;setAct(t,t==="view"?"rules":t==="page"?data.pages[0]?.id||"":"")};
+ if($("ak"))$("ak").onchange=e=>{const t=e.target.value;setAct(t,t==="view"?"lists":t==="page"?data.pages[0]?.id||"":"")};
  if($("at"))$("at").onchange=()=>setAct(getAct().type,$("at").value);
  const ed=(id,fn)=>{if($(id)){$(id).addEventListener("input",e=>{const d=data.elements.find(x=>x.id===sel.dataset.rfEl);fn(d,e.target.value);live()});$(id).addEventListener("change",()=>{commit();if(id!=="etx")render()})}};
  ed("etx",(d,v)=>d.text=v);ed("est",(d,v)=>d.style=v);ed("esrc",(d,v)=>d.src=v);ed("ealt",(d,v)=>d.alt=v);

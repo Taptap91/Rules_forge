@@ -99,32 +99,6 @@ function tokens(text) {
 function normName(s) {
   return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-}function inlineMd(s) {
-  return s
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\[(\d{1,2})\]/g, '<span class="cite" data-n="$1">$1</span>');
-}
-function md(text) {
-  let out = "", list = null;
-  for (const raw of esc(text).split("\n")) {
-    const ul = raw.match(/^\s*[-*•]\s+(.*)/), ol = raw.match(/^\s*\d+[.)]\s+(.*)/);
-    const type = ul ? "ul" : ol ? "ol" : null;
-    if (type) {
-      if (list !== type) { if (list) out += `</${list}>`; out += `<${type}>`; list = type; }
-      out += `<li>${inlineMd((ul || ol)[1])}</li>`;
-      continue;
-    }
-    if (list) { out += `</${list}>`; list = null; }
-    if (!raw.trim()) continue;
-    // Section headers: "## Title", a line that is entirely **bold**, or a short "Title:" line.
-    const h = raw.match(/^#{1,4}\s+(.*)/) || raw.match(/^\s*\*\*([^*]+?)\*\*:?\s*$/) || raw.match(/^\s*([A-Z][^.!?\[\]]{2,50}):\s*$/);
-    out += h ? `<h4 class="ans-h">${inlineMd(h[1].replace(/\*\*/g, "").replace(/:$/, ""))}</h4>` : `<p>${inlineMd(raw)}</p>`;
-  }
-  if (list) out += `</${list}>`;
-  return out;
 }
 
-
-export { cardOf, capWords, fixApostrophes, itemize, joinParagraphs, keywordList, letterCount, md, niceKeywords, normName, richHTML, seqRowOf, softenCaps, stripRich, titleCase, tokens };
+export { cardOf, capWords, fixApostrophes, itemize, joinParagraphs, keywordList, letterCount, niceKeywords, normName, richHTML, seqRowOf, softenCaps, stripRich, titleCase, tokens };
