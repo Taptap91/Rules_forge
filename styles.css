@@ -1280,7 +1280,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .coll-rail.cr-drilled .cr-games { transform: translateX(-105%); }
 .coll-rail.cr-drilled .cr-drill { transform: translateX(0); }
 .cr-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.cr-back { flex: none; width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; }
+.cr-back { flex: none; width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; color: var(--accent); font-size: 18px; line-height: 1; cursor: pointer; }
 .cr-back:hover { background: var(--control); }
 .cr-title { min-width: 0; font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .coll-seg { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; border: 1px solid var(--border-strong); border-radius: 9px; }
@@ -1303,7 +1303,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .coll-rail-add { margin-top: 8px; background: none; border: 0; color: var(--accent); text-align: left; padding: 9px 10px; font: inherit; font-size: 16px; cursor: pointer; }
 .rl-short { display: none; }
 /* The panel's heading is the game name, and editions sit as chips under it (or as one label when there's only one). */
-.coll-panel-head { font-size: 15px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--text); padding: 0 4px 6px; }
+.coll-panel-head { font-size: 15px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--accent); padding: 0 4px 6px; }
 .coll-edition { font-size: 16px; color: var(--text-2); padding: 0 4px 10px; }
 .coll-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 4px 10px; }
 .coll-chip { font: inherit; font-size: 15px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border-strong); background: none; color: var(--text-2); cursor: pointer; white-space: nowrap; }
