@@ -663,7 +663,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 /* The back button inside every banner (a faction's, a mission pack's, a rules document's, and a Game
    Pack's own sections screen), to the home screen — same bordered-box look as the app's other back
    buttons (e.g. .fp-bannerback on a datasheet), just available on every layout, not touch only. */
-.fp-homelink { align-self: flex-start; display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px; margin-bottom: 4px; border: 1px solid rgba(255,255,255,.55); border-radius: 10px; background: rgba(0,0,0,.25); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+.fp-homelink { align-self: flex-start; display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px; margin-bottom: 4px; border: 1px solid rgba(255,255,255,.55); border-radius: 10px; background: rgba(0,0,0,.25); color: var(--accent); font-size: 16px; font-weight: 600; cursor: pointer; }
 .fp-homelink:hover { background: rgba(0,0,0,.4); }
 .fp-stylebody { display: flex; flex-direction: column; gap: 16px; }
 .fp-stylepreview { display: flex; padding: 10px; }
@@ -924,7 +924,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
   .fp-unitbanner .fp-banner-name { font-size: 26px; transition: font-size .28s ease; }
   .fp-unitbanner .fp-banner-kicker { font-size: 15px; max-height: 20px; transition: max-height .28s ease, opacity .2s ease, margin .28s ease; overflow: hidden; color: var(--c1); filter: brightness(1.35); }
   .fp-unitbanner .fp-banner-counts { font-size: 14px; flex-direction: column; gap: 2px; }
-  .fp-bannerback { align-self: flex-start; min-height: 36px; padding: 6px 14px; border: 1px solid rgba(255,255,255,.55); border-radius: 10px; background: rgba(0,0,0,.25); color: #fff; font-size: 14px; transition: min-height .28s ease, padding .28s ease; }
+  .fp-bannerback { align-self: flex-start; min-height: 36px; padding: 6px 14px; border: 1px solid rgba(255,255,255,.55); border-radius: 10px; background: rgba(0,0,0,.25); color: var(--accent); font-size: 16px; font-weight: 600; transition: min-height .28s ease, padding .28s ease; }
   .fp-unitbanner.compact { padding-top: 8px; padding-bottom: 9px; }
   .fp-unitbanner.compact .fp-banner-text { gap: 3px; }
   .fp-unitbanner.compact .fp-banner-kicker { max-height: 0; opacity: 0; margin: -3px 0; }
@@ -1061,7 +1061,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .lb-wgfold > summary::before { content: "▸"; color: var(--text-2); transition: transform .15s; }
 .lb-wgfold[open] > summary::before { transform: rotate(90deg); }
 .lb-wgfold:not([open]) > summary { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
-.lb-titleback { display: inline-flex; align-items: center; gap: 6px; max-width: 62vw; min-height: 40px; padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--panel); color: var(--text); font-size: 15px; font-weight: 600; }
+.lb-titleback { display: inline-flex; align-items: center; gap: 6px; max-width: 62vw; min-height: 40px; padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--panel); color: var(--accent); font-size: 16px; font-weight: 600; }
 .lb-titleback span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Army lists: one box per list in its faction's colours, with its symbol on the right. */
@@ -1280,7 +1280,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .coll-rail.cr-drilled .cr-games { transform: translateX(-105%); }
 .coll-rail.cr-drilled .cr-drill { transform: translateX(0); }
 .cr-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.cr-back { flex: none; width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; color: var(--accent); font-size: 18px; line-height: 1; cursor: pointer; }
+.cr-back { flex: none; width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; color: var(--accent); font-size: 18px; font-weight: 600; line-height: 1; cursor: pointer; }
 .cr-back:hover { background: var(--control); }
 .cr-title { min-width: 0; font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .coll-seg { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; border: 1px solid var(--border-strong); border-radius: 9px; }
@@ -1461,7 +1461,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 @media (max-width: 760px) {
   /* an open rule takes the whole screen, under a slim bar with the way back to the list */
   .fp-readbar { display: flex; align-items: center; gap: 8px; flex: none; min-height: 52px; padding: 4px 12px 4px 4px; border-bottom: 1px solid var(--border); background: var(--bg); }
-  .fp-readback { min-height: 44px; padding: 0 12px; }
+  .fp-readback { min-height: 44px; padding: 0 12px; color: var(--accent); font-size: 16px; font-weight: 600; }
   .fp-readname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--text-2); }
   .fp-shell.show-detail .fp-right { padding: 16px 18px calc(48px + env(safe-area-inset-bottom, 0px)); }
   .fp-head h2 { font-size: 24px; line-height: 1.2; }
