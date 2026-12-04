@@ -5,8 +5,8 @@
  * its CSS to styles.css. Warhammer 40,000 has no entry: its datasheets are read by the app's own parser
  * (datasheets.js), not as cards.
  */
-import { esc } from "./core.js?v=8.99";
-import { richHTML } from "./text.js?v=8.99";
+import { esc } from "./core.js?v=9.00";
+import { richHTML } from "./text.js?v=9.00";
 
 /** A Kill Team datacard: title bar (name, type), italic flavour, stat tiles in a row, weapons table, abilities, then the keywords (the base size is read but not shown). */
 function killTeamCard(c, base = "") {

@@ -3,7 +3,7 @@
  * packs are read from Wahapedia-shaped workbooks now (see excel.js); this file used to also parse faction PDFs
  * directly, but that reader was retired along with the rest of the PDF-conversion pipeline.
  */
-import { normName, stripRich, titleCase } from "./text.js?v=8.99";
+import { normName, stripRich, titleCase } from "./text.js?v=9.00";
 
 /** Apostrophes in names: no space either side, and the letters after it stay lower case ("EMPEROR ’ S" → "Emperor’s").
  *  A one-letter start keeps its capital, as in N’Kari. */

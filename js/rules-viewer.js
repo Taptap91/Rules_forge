@@ -3,9 +3,9 @@
  * grouped by chapter on the left, the selected one's full text on the right — the same left-list/
  * right-detail shell a faction or mission pack uses (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=8.99";
-import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=8.99";
-import { renderCard } from "./card-templates.js?v=8.99";
+import { esc, icon } from "./core.js?v=9.00";
+import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.00";
+import { renderCard } from "./card-templates.js?v=9.00";
 
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 const ruleKey = s => `${s.num || ""}|${s.title}`;
