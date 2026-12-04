@@ -94,7 +94,7 @@ main { min-width: 0; background: var(--window); position: relative; }
 /* ---------- Controls ---------- */
 .btn {
   border: 1px solid var(--border-strong); background: var(--control);
-  border-radius: 7px; padding: 5px 12px; line-height: 1.4;
+  border-radius: 7px; padding: 8px 10px; line-height: 1.4;
   display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
 }
 .btn:hover { background: var(--control-hover); }
@@ -1262,7 +1262,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .coll-wrap { display: flex; flex: 1 1 auto; min-height: 0; }
 .coll-panel { width: 240px; flex: none; display: flex; flex-direction: column; gap: 4px; padding: 14px; border-right: 1px solid var(--border); background: var(--sidebar); }
 .coll-panel-head { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); padding: 0 4px 8px; }
-.coll-list { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; overflow-y: auto; }
+.coll-list { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
 .coll-list .bt-hint { padding: 0 4px; }
 .coll-item { text-align: left; background: none; border: 0; color: var(--text); padding: 8px 10px; border-radius: 8px; cursor: pointer; font: inherit; }
 .coll-item:hover { background: var(--control); }
