@@ -61,6 +61,7 @@ if (matchMedia("(max-width: 1279px), (pointer: coarse) and (max-width: 1400px)")
 /** Phones and tablets: the bottom menu bar, closed categories, swipe to go back. */
 const TOUCH_LAYOUT = "(max-width: 1279px), (pointer: coarse) and (max-width: 1400px)";
 const isTouchLayout = () => matchMedia(TOUCH_LAYOUT).matches;
+const prefersReducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const factionDocs = f => state.docs.filter(d => d.structured?.datasheets && factionMatches(d.faction, f));
 const factionNames = () => [...new Set(state.docs.filter(d => d.structured?.datasheets && d.faction).map(d => d.faction))].sort();
 
@@ -91,6 +92,7 @@ function factionStyle(f) {
 }
 /** Accent colours for keywords, checkboxes and selected weapons: the faction's (default) or the app's own. */
 const useFactionAccents = () => store.get("rf.accent", "faction") !== "app";
+const luminance = hex => { const v = (parseInt(String(hex).slice(1), 16) || 0), ch = n => { const c = ((v >> n) & 255) / 255; return c <= .04 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }; return .2126 * ch(16) + .7152 * ch(8) + .0722 * ch(0); };
 function applyAccent(el, f) {
   if (!el) return;
   const on = useFactionAccents() && f;

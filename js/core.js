@@ -34,7 +34,7 @@ const KNOWN_FACTIONS = [
 ];const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const uid = (prefix = "") => prefix + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
@@ -158,4 +158,4 @@ function askText(title, label, value) {
 /** Must match <meta name="rf-version"> in index.html; a mismatch means some files on the site are out of date. */
 const APP_VERSION = "8.99";
 
-export { $, $$, APP_VERSION, askText, confirmSheet, DB, esc, formatGB, icon, isPhone, KINDS, KNOWN_FACTIONS, missionPack, openSheet, openPopMenu, closePopMenu, prefersReducedMotion, settingsTabsHTML, state, store, toast, uid };
+export { $, $$, APP_VERSION, askText, confirmSheet, DB, esc, formatGB, icon, isPhone, KINDS, KNOWN_FACTIONS, missionPack, openSheet, openPopMenu, closePopMenu, settingsTabsHTML, state, store, toast, uid };

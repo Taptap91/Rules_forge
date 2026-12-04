@@ -325,7 +325,7 @@ const LEADER_INTRO = {
   "Supported By": "This unit can be supported by the following units:",
 };
 const leaderTitle = h => /^(led|supported)/i.test(h) ? (/^led/i.test(h) ? "Led By" : "Supported By") : (/^support/i.test(h) ? "Support" : "Leader");
-const MIRRORED_ATTACH_ROLE = { "Leader": "Led By", "Led By": "Leader", "Support": "Supported By", "Supported By": "Support" };
+const MIRROR = { "Leader": "Led By", "Led By": "Leader", "Support": "Supported By", "Supported By": "Support" };
 function attachLists(ds, siblings = []) {
   const groups = new Map();
   const add = (title, name, intro) => {

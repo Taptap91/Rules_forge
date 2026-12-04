@@ -16,7 +16,7 @@ import { capWords, keywordList, richHTML } from "../js/text.js?v=8.99";
 
 const PHASES = [["Command", "CMD"], ["Movement", "MOVE"], ["Shooting", "SHO"], ["Charge", "CHG"], ["Fight", "FGT"], ["End", "END"]];
 const MAX = 45;
-const OTHER_SIDE = { you: "opponent", opponent: "you" };
+const FLIP = { you: "opponent", opponent: "you" };
 const PANES = ["me", "tracker", "them"];
 
 let B = store.get("rf.currentBattle", null);
@@ -39,9 +39,10 @@ function newBattle({ me, them, firstTurn }) {
 /** The same battle seen from the other phone: "me" and "them" swap, and so does whose turn it is. */
 const mirror = b => b && { ...b, me: b.them, them: b.me, turn: FLIP[b.turn], first: FLIP[b.first], events: (b.events || []).map(e => ({ ...e, by: FLIP[e.by] || e.by })) };
 
-const playerScore = p => (p.battleReady ? 10 : 0) + (+p.primary || 0) + (+p.secondary || 0);
+const score = p => (p.battleReady ? 10 : 0) + (+p.primary || 0) + (+p.secondary || 0);
 const pad = n => String(n).padStart(2, "0");
 /* A faction's brighter colour, so a very dark faction (Black Templars) still shows its score clearly. */
+const lum = hex => { const v = parseInt(String(hex).slice(1), 16) || 0; return ((v >> 16) & 255) * .299 + ((v >> 8) & 255) * .587 + (v & 255) * .114; };
 const bright = st => lum(st.c1) >= lum(st.c2) || lum(st.c1) > 90 ? st.c1 : st.c2;
 
 /* ---------- missions and the event log: the data ---------- */
@@ -104,7 +105,7 @@ const scoringRows = card => {
 };
 function logEv(b, by, ev) {
   b.events ||= [];
-  b.events.push({ id: uid(), round: b.round, by, struck: false, ...ev });
+  b.events.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), round: b.round, by, struck: false, ...ev });
 }
 const TRASH = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const PENCIL = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -546,6 +547,7 @@ function watchView(pane) {
   viewWatch ||= new ResizeObserver(() => fitView(document.querySelector('.bt-pane[data-pane="tracker"]')));
   viewWatch.disconnect(); viewWatch.observe(pane);
 }
+const reduceMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 /* Phone and tablet: once past section one, the Next Phase button at the top of section 2 sits a standard gap under the header. */
 function alignSectionTop(compact, pane) {
   if (!pane) return;
@@ -1303,12 +1305,12 @@ function endTracker() {
 /* ---------- finished battles: the record kept on the Battle screen ----------
    result: "you" = you conceded (a loss for you) · "opponent" = your opponent conceded (a loss for them) · "none" = ended at the current scores. */
 const RECORDS_KEY = "rf.battles";
-const OTHER_SIDE_RESULT = { you: "opponent", opponent: "you", none: "none" };
+const FLIP_RESULT = { you: "opponent", opponent: "you", none: "none" };
 /** Ends the battle in progress, saves its record, and tells the other phone. Returns the record. */
 function finishBattle(result) {
   if (!B?.active) return null;
   const side = p => ({ name: p.name || "", faction: p.faction || "", score: score(p) });
-  const rec = { id: uid(), date: Date.now(), started: B.started || Date.now(), round: B.round, result, you: side(B.me), opponent: side(B.them) }
+  const rec = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: Date.now(), started: B.started || Date.now(), round: B.round, result, you: side(B.me), opponent: side(B.them) };
   store.set(RECORDS_KEY, [rec, ...store.get(RECORDS_KEY, [])]);
   sendToPeer({ ended: rec });
   endTracker();
@@ -1330,7 +1332,7 @@ const pausedBattles = () => store.get(PAUSED_KEY, []);
 function pauseTracker() {
   if (!B?.active) return false;
   const copy = JSON.parse(JSON.stringify(B));
-  store.set(PAUSED_KEY, [{ id: uid(), saved: Date.now(), battle: copy, armies: JSON.parse(JSON.stringify(A)) }, ...pausedBattles()]);
+  store.set(PAUSED_KEY, [{ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), saved: Date.now(), battle: copy, armies: JSON.parse(JSON.stringify(A)) }, ...pausedBattles()]);
   endTracker();
   return true;
 }
