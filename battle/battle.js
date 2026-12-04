@@ -38,10 +38,6 @@ function recordHTML(b) {
   return `<div class="bt-match"><div class="bt-mtop"><span class="bt-date">${ddmmyyyy(b.date)}</span><span class="bt-res ${tag[0]}" title="${result === "opponent" ? esc((o.name || "Your opponent") + " conceded") : result === "you" ? "You conceded" : "Ended at the current scores"}">${tag[1]}</span></div>${boardHTML(y, o, crown)}</div>`;
 }
 
-/** A player's VP in a battle set aside, worked out from what was scored (Battle Ready 10 + Primary + Secondary), so it always shows. */
-const sumVP = rows => (rows || []).reduce((n, r) => n + (+r.vp || 0), 0);
-const pausedVP = p => (p.battleReady ? 10 : 0) + (p.priScores ? sumVP(p.priScores) : +p.primary || 0) + (p.secs ? sumVP(p.secs) : +p.secondary || 0);
-
 /** A battle set aside with Leave Battle: the same scoreboard, with Resume and Delete under it. */
 function pausedHTML(e) {
   const b = e.battle || {}, me = b.me || {}, them = b.them || {};

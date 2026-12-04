@@ -19,8 +19,6 @@ const LAYOUTS = ["A", "B", "C"];
 /* A player who has pressed Ready waits this long for the other to press it, then Ready is taken back. */
 const READY_WAIT = 5 * 60 * 1000;
 let readyTimer = 0;
-const FLIP = { you: "opponent", opponent: "you" };
-const SIZES = [1000, 2000];
 
 const fresh = () => ({ step: 1, size: 2000, listId: "", disposition: "", battleReady: false, layout: "A", twist: "", defender: "", secondaries: "tactical", realCards: false, firstTurn: "", myCode: "", peerCode: "", ready: false, readyAt: 0 });
 let S = { ...fresh(), ...store.get("rf.battleSetup", {}) };
@@ -49,12 +47,12 @@ const set = (patch, fromPeer = false) => {
 
 const myList = () => state.lists.find(l => l.id === S.listId && l.version === 2);
 const listsForSize = () => state.lists.filter(l => l.version === 2 && +l.points === +S.size);
-const username = () => String(store.get("rf.playerName", "") || "").trim();
+const playerName = () => String(store.get("rf.playerName", "") || "").trim();
 
 /** What this player sends when syncing: name, army list, its faction's rules and units, disposition, Battle Ready. */
 function myPayload(full = true) {
   const list = myList();
-  const p = { code: S.myCode, name: username(), list: list ? { name: list.name, faction: list.faction, points: list.points, detachments: list.detachments, units: list.units } : null, faction: list?.faction || "", disposition: S.disposition, battleReady: S.battleReady, ready: !!S.ready, readyAt: S.readyAt || 0 };
+  const p = { code: S.myCode, name: playerName(), list: list ? { name: list.name, faction: list.faction, points: list.points, detachments: list.detachments, units: list.units } : null, faction: list?.faction || "", disposition: S.disposition, battleReady: S.battleReady, ready: !!S.ready, readyAt: S.readyAt || 0 };
   if (full) p.shared = Object.fromEntries(SHARED.map(k => [k, S[k]]));
   if (full && trackerActive()) p.battle = currentBattle();
   if (full && list) {
@@ -97,7 +95,7 @@ function armyBox(list, who) {
 }
 
 function screen1() {
-  return section("", `<div class="bs-field"><label>Battle size</label>${toggle("size", SIZES.map(s => [s, `${s.toLocaleString()} pts`]), S.size)}</div>`) + nextBtn("Armies", 2);
+  return section("", `<div class="bs-field"><label>Battle size</label>${toggle("size", pointSizes().map(s => [s, `${s.toLocaleString()} pts`]), S.size)}</div>`) + nextBtn("Armies", 2);
 }
 
 function screen2() {
@@ -106,7 +104,7 @@ function screen2() {
   if (list) { const av = dispositionsFor(list).list; if (av.length === 1 && S.disposition !== av[0]) { S.disposition = av[0]; save(); sync?.send({ player: myPayload(false) }); } else if (S.disposition && !av.includes(S.disposition)) { S.disposition = ""; save(); } }
   const dets = list?.detachments || [];
   const opp = opponent;
-  return section("", `<div class="bs-user">${esc(username() || "You")}</div>
+  return section("", `<div class="bs-user">${esc(playerName() || "You")}</div>
       ${armyBox(list, "me")}
       ${dets.length ? `<div class="bs-dets">${dets.map(d => `<span>${esc(d)}</span>`).join("")}</div>` : list ? `<div class="bs-hint">No detachment chosen in this list yet.</div>` : ""}
       ${list ? `<div class="bs-field"><label>Force Disposition</label>${dispositionsFor(list).list.length === 1 ? `<div class="bs-disp only on">${esc(dispositionsFor(list).list[0])}</div>` : `<div class="bs-disps">${dispositionsFor(list).list.map(d => `<button type="button" class="bs-disp${S.disposition === d ? " on" : ""}" data-bs-set="disposition" data-v="${esc(d)}">${esc(d)}</button>`).join("")}</div>`}
@@ -168,7 +166,7 @@ function screen3() {
 
 function screen4() {
   return section("", `<div class="bs-q">Who is the Defender?</div><div class="bs-hint">Each player rolls a D6, highest roll picks who is defender.<br>Defender deploys first.</div>
-      ${toggle("defender", [["you", esc(username() || "You")], ["opponent", esc(opponent?.name || "Opponent")]], S.defender)}`)
+      ${toggle("defender", [["you", esc(playerName() || "You")], ["opponent", esc(opponent?.name || "Opponent")]], S.defender)}`)
     + section("Secondary Missions", `${toggle("secondaries", [["tactical", "Tactical"], ["fixed", "Fixed"]], S.secondaries)}
       <label class="bs-check"><input type="checkbox" data-bs-check="realCards" ${S.realCards ? "checked" : ""}><span><b>Draw with Real Cards</b></span></label>`)
     + nextBtn("Deploy & Begin", 5);
@@ -188,7 +186,7 @@ function screen5() {
     ["Deploy Armies", "Starting with the player who was chosen to deploy first, alternate deploying units until none are left."],
     ["Determine who goes first", "Roll off with opponent, highest roll must go first."],
     ["Resolve Pre-Battle Rules", "Perform Scout movements and any other rules that occur before the first turn begins."]];
-  return section("First Turn", `${toggle("firstTurn", [["you", esc(username() || "You")], ["opponent", esc(opponent?.name || "Opponent")]], S.firstTurn)}
+  return section("First Turn", `${toggle("firstTurn", [["you", esc(playerName() || "You")], ["opponent", esc(opponent?.name || "Opponent")]], S.firstTurn)}
       <div class="bs-hint">Each player rolls a D6, highest roll must go first.</div>`)
     + `<ol class="bs-seq">${steps.map(([h, t]) => `<li><h4>${h}</h4><p>${t}</p></li>`).join("")}</ol>
       ${readyBlock()}` + navRow("");
@@ -303,7 +301,7 @@ function beginBattle() {
   const theirDisp = opponent?.disposition || S.oppDisposition || "";
   const myPrimary = S.disposition && theirDisp ? primaryFor(S.disposition, theirDisp).name : "";
   const theirPrimary = S.disposition && theirDisp ? primaryFor(theirDisp, S.disposition).name : "";
-  const b = startTracker({ me: { name: username(), faction: list.faction, battleReady: S.battleReady, army: list.name, mission: myPrimary, secondariesStyle: S.secondaries || "tactical" }, them: { name: opponent?.name || "", faction: opponent?.faction || opponent?.list?.faction || "", battleReady: !!opponent?.battleReady, army: opponent?.list?.name || "", mission: theirPrimary }, firstTurn: S.firstTurn || "you" }, m => sync?.send(m), armies());
+  const b = startTracker({ me: { name: playerName(), faction: list.faction, battleReady: S.battleReady, army: list.name, mission: myPrimary, secondariesStyle: S.secondaries || "tactical" }, them: { name: opponent?.name || "", faction: opponent?.faction || opponent?.list?.faction || "", battleReady: !!opponent?.battleReady, army: opponent?.list?.name || "", mission: theirPrimary }, firstTurn: S.firstTurn || "you" }, m => sync?.send(m), armies());
   sync?.send({ battle: b });
   render();
 }

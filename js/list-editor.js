@@ -644,7 +644,6 @@ function wireListBuilder() {
       sw.querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", String(b === sz)));
       e.models = +sz.dataset.v;
       saveList(list);
-      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       setTimeout(() => renderListEditor(list), reduce ? 0 : 200);
       return;
     }

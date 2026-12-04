@@ -13,7 +13,6 @@ let selectedId = null;
 // Collections saved by an earlier build have no units list; give them an empty one so they still open.
 const collections = () => (store.get(KEY, []) || []).map(c => ({ ...c, units: c.units || [] }));
 const saveCollections = list => store.set(KEY, list);
-const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 /** Faction colours and symbol, as the list builder uses them. */
 const colourVars = faction => {
