@@ -1,0 +1,15 @@
+{
+  "teamLabel": "Faction",
+  "formats": ["Matched play"],
+  "limit": { "label": "Points", "unit": "pts", "sizes": [1000, 2000] },
+  "listOptions": "detachments",
+  "listRules": "wh40k",
+  "battle": {
+    "steps": [["mode", "Game Size"], ["list", "Muster Armies"], ["sync", "Sync with Opponent"], ["scenario", "Mission & Battlefield"],
+      ["roles", "Attacker and Defender"], ["hidden", "Secondaries"], ["deploy", "Deploy & Begin"]],
+    "scenario": "missionPack",
+    "hidden": "secondaries",
+    "firstTurnAt": "deploy"
+  },
+  "tracker": { "rules": "wh40k", "rounds": 5, "phases": [["Command", "CMD"], ["Movement", "MOVE"], ["Shooting", "SHO"], ["Charge", "CHG"], ["Fight", "FGT"], ["End", "END"]] }
+}

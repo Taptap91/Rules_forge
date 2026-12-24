@@ -4,8 +4,9 @@
  * the page swipes between games. Picking a collection opens it on the right: add units from that faction, and track
  * each unit's models as Sprue, Assembled and Painted. Collections are saved on this device only.
  */
-import { $, confirmSheet, esc, kebabIcon, openPopMenu, openSheet, state, store, toast } from "./core.js?v=8.99";
-import { factionStyle } from "./factions.js?v=8.99";
+import { $, confirmSheet, esc, kebabIcon, openPopMenu, openSheet, state, store, toast } from "./core.js?v=9.10";
+import { factionStyle } from "./factions.js?v=9.10";
+import { packById } from "./games.js?v=9.10";
 
 const KEY = "rf.collections";
 let selectedId = null;
@@ -82,6 +83,8 @@ function availText(u) {
   return A === B ? String(B) : `${A}–${B}`;
 }
 const ORDER = ["sprue", "assembled", "painted"];
+/* The names shown for each stage. The saved keys stay as they were, so existing collections carry over. */
+const STAGE_NAMES = { sprue: "Owned", assembled: "Built", painted: "Painted" };
 function takeFromStage(u, n) { for (const k of ORDER) { const d = Math.min(n, u[k]); u[k] -= d; n -= d; if (!n) break; } }
 function moveStage(u, k, dir) {
   if (dir === "fwd") {
@@ -105,10 +108,10 @@ const ICON = {
 function unitHTML(u, faction) {
   const t = total(u);
   const stage = k => `<div class="cm-stage">
-      <span class="cm-lbl">${k[0].toUpperCase() + k.slice(1)}</span>
+      <span class="cm-lbl">${STAGE_NAMES[k]}</span>
       <button type="button" class="cm-ic" data-uid="${u.id}" data-stage="${k}" data-dir="back" title="Move one model back" ${canBack(u, k) ? "" : "disabled"}>${ICON.minus}</button>
       <span class="cm-n">${u[k]}</span>
-      <button type="button" class="cm-ic" data-uid="${u.id}" data-stage="${k}" data-dir="fwd" title="Pull one model in: from Sprue first, then Assembled" ${canFwd(u, k) ? "" : "disabled"}>${ICON.plus}</button>
+      <button type="button" class="cm-ic" data-uid="${u.id}" data-stage="${k}" data-dir="fwd" title="Pull one model in: from Owned first, then Built" ${canFwd(u, k) ? "" : "disabled"}>${ICON.plus}</button>
     </div>`;
   return `<div class="cm-unit" style="${colourVars(faction)}">
     <div class="cm-left">
@@ -149,14 +152,14 @@ function collectionMainHTML(c) {
     <div class="cm-stats">
       <div class="cm-stat"><b>${collPts(c)}</b><span>Points</span></div>
       <div class="cm-stat"><b>${models}</b><span>Models</span></div>
-      <button type="button" class="btn primary cm-addbtn" id="cmAddUnit" style="${colourVars(c.faction)};background:var(--c1);border-color:var(--c1)">${ICON.plus}Add unit</button>
+      <button type="button" class="btn primary cm-addbtn" id="cmAddUnit" style="${colourVars(c.faction)};background:var(--c1);border-color:var(--c1)">${ICON.plus}Add models</button>
       <button type="button" class="btn cm-kebab" data-cm-menu="${esc(c.id)}" title="More" aria-label="More options" aria-haspopup="menu">${kebabIcon(20)}</button>
     </div>
     <div class="cm-progress">
       <div class="cm-pbar"><div class="cm-pfill" style="width:${pct}%"></div></div>
-      <div class="cm-plab"><span><b>${sum("sprue")}</b> on Sprue</span><span><b>${sum("assembled")}</b> Assembled</span><span><b>${sum("painted")}</b> Painted</span></div>
+      <div class="cm-plab"><span><b>${sum("sprue")}</b> Owned</span><span><b>${sum("assembled")}</b> Built</span><span><b>${sum("painted")}</b> Painted</span></div>
     </div>
-    ${c.units.length ? c.units.map(u => unitHTML(u, c.faction)).join("") : `<p class="bt-hint">No units yet. Click “Add unit”.</p>`}
+    ${c.units.length ? c.units.map(u => unitHTML(u, c.faction)).join("") : `<p class="bt-hint">No models yet. Click “Add models”.</p>`}
     `;
 }
 
@@ -291,7 +294,7 @@ function openNewCollection(bundleId) {
   const d = openSheet(`
     <div class="sheet-head"><h2>New Collection</h2><p>${has ? `${esc(ed.game)} · ${esc(ed.edition)}` : "This Game Pack has no factions yet."}</p></div>
     <div class="sheet-body">
-      <label class="coll-field">Faction
+      <label class="coll-field">${esc(packById(ed.id)?.profile.teamLabel || "Faction / Team")}
         <select class="select" id="collFaction" ${has ? "" : "disabled"}>${ed.factions.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("")}</select>
       </label>
     </div>
@@ -317,7 +320,7 @@ function openAddUnit() {
   if (!c) return;
   const units = unitsForFaction(c.bundleId, c.faction);
   const d = openSheet(`
-    <div class="sheet-head"><h2>Add unit</h2><p>${esc(c.faction)} · ${esc(c.edition)}</p></div>
+    <div class="sheet-head"><h2>Add models</h2><p>${esc(c.faction)} · ${esc(c.edition)}</p></div>
     <div class="sheet-body cm-addlist">${units.length
       ? units.map((u, i) => `<div class="cm-addrow">
           <div><div class="cm-name">${esc(u.n)}</div><div class="cm-meta">${u.rows.map(r => `${r.models} models ${r.points} pts`).join(" · ")}</div></div>

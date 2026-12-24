@@ -1,19 +1,19 @@
 /* RulesForge · main.js
  * Start-up, page switching and event wiring.
  */
-import "./map-crop.js?v=8.99";
-import "./custom.js?v=8.99";
-import { $, $$, confirmSheet, DB, esc, KNOWN_FACTIONS, state, store, toast } from "./core.js?v=8.99";
-import { factionsInLibrary, openLibraryMenu } from "./library.js?v=8.99";
-import { checkBundle, openPacksSheet, refreshBundle } from "./packs.js?v=8.99";
-import { renderCollections, wireCollections } from "./collections.js?v=8.99";
-import * as core from "./core.js?v=8.99";
-import { goHome, openStyleSheet, renderFactionsPage, wireFactionsPage } from "./factions.js?v=8.99";
-import { renderListsPage, renderSaved, wireListBuilder } from "./list-editor.js?v=8.99";
-import { askForAccountOnce, openPlayerSheet, renderBattlePage, wireBattlePage } from "../battle/battle.js?v=8.99";
-import { fixApostrophes } from "./text.js?v=8.99";
-import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=8.99";
-import { PACK_RULES_VERSION, loadFactionKit, packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=8.99";
+import "./map-crop.js?v=9.10";
+import "./custom.js?v=9.10";
+import { $, $$, confirmSheet, DB, esc, KNOWN_FACTIONS, state, store, toast } from "./core.js?v=9.10";
+import { factionsInLibrary, openLibraryMenu } from "./library.js?v=9.10";
+import { checkBundle, openPacksSheet, refreshBundle } from "./packs.js?v=9.10";
+import { renderCollections, wireCollections } from "./collections.js?v=9.10";
+import * as core from "./core.js?v=9.10";
+import { goHome, openStyleSheet, renderFactionsPage, wireFactionsPage } from "./factions.js?v=9.10";
+import { renderListsPage, renderSaved, wireListBuilder } from "./list-editor.js?v=9.10";
+import { askForAccountOnce, openPlayerSheet, renderBattlePage, wireBattlePage } from "../battle/battle.js?v=9.10";
+import { fixApostrophes } from "./text.js?v=9.10";
+import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=9.10";
+import { PACK_RULES_VERSION, loadFactionKit, packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=9.10";
 
 function renderAll() {
   renderSaved();
@@ -41,14 +41,14 @@ function showView(name) {
     if (b.dataset.view === "factions") { showView("factions"); goHome(); return; }
     showView(b.dataset.view);
   }));
-  // Phones and tablets: the gear in the bottom bar opens settings, starting on the faction colours when there's a faction.
-  $("#settingsBtn").addEventListener("click", () => { if (!openStyleSheet()) toast("Add a faction in Library to set its colours."); });
+  // Settings opens on the Account Name, with Colours on the second tab.
+  $("#settingsBtn").addEventListener("click", () => openPlayerSheet());
 
   document.addEventListener("click", e => {
     const t = e.target;
     if (t.closest("[data-close]")) $("#sheet").close();
     const tab = t.closest("[data-set-tab]");
-    if (tab && !tab.classList.contains("on")) { if (tab.dataset.setTab === "account") openPlayerSheet(); else if (!openStyleSheet()) toast("Add a faction in Library to set its colours."); }
+    if (tab && !tab.classList.contains("on")) { if (tab.dataset.setTab === "account") openPlayerSheet(); else openStyleSheet(); }
     const go = t.closest("[data-go]");
     if (go) showView(go.dataset.go);
   });
@@ -157,4 +157,4 @@ if (document.getElementById("view-lists")) (async function init() {
 })();
 
 
-export { renderAll };
+export { renderAll, showView };

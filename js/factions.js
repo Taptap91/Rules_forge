@@ -1,15 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=8.99";
-import { armyData } from "./army.js?v=8.99";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=8.99";
-import { factionMatches } from "./search.js?v=8.99";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=8.99";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=8.99";
-import { sectionCount, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=8.99";
-import { ruleKey, rulesBannerHTML, rulesLeftHTML, rulesRightHTML, sectionsGrouped } from "./rules-viewer.js?v=8.99";
-import { libraryHTML } from "./library.js?v=8.99";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.10";
+import { armyData } from "./army.js?v=9.10";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.10";
+import { factionMatches } from "./search.js?v=9.10";
+import { packById } from "./games.js?v=9.10";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.10";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.10";
+import { sectionCount, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.10";
+import { ruleKey, rulesBannerHTML, rulesLeftHTML, rulesRightHTML, sectionsGrouped } from "./rules-viewer.js?v=9.10";
+import { libraryHTML } from "./library.js?v=9.10";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -162,9 +163,9 @@ const KILL_TEAM_GROUPS = [
 const GROUP_NAMES = ["Imperium", "Chaos", "Xenos"];
 const groupOfDoc = (d, groups) => GROUP_NAMES.includes(d.group) ? d.group : (groups.find(([, list]) => list && list.some(x => normName(x) === normName(d.faction || d.title))) || groups[groups.length - 1])[0];
 
-/** The Game Pack's sections screen: Core Rules at the top (its own section, boxed like a faction/codex),
- *  then Mission Packs, then Factions (A–Z, filterable by an All/Imperium/Chaos/Xenos toggle) — each laid
- *  out like the Library's own boxes. */
+/** Pack Contents: one layout for every game, in the site map's order. Core Rules, Battle Flow, Scenarios / Missions,
+ *  Updates & FAQs, Tournament / Event Rules, then other reference (each under its own section's name), with Factions /
+ *  Teams below them. A section a pack has nothing for isn't shown. */
 function bundleSectionsHTML(bundleId) {
   const docs = bundleDocs(bundleId);
   const title = docs[0]?.pack?.bundleTitle || bundleId;
@@ -216,44 +217,45 @@ function bundleSectionsHTML(bundleId) {
   };
   // One titled column of boxes. Wide screens lay the columns side by side (see .bs-cols in styles.css).
   const column = (cls, label, cards) => cards ? `<div class="fp-sgrp bs-col ${cls}"><div class="group-title">${esc(label)}</div><div class="lib-cards">${cards}</div></div>` : "";
-  const facToggle = `<div class="set-tabs fp-facgroup-tabs" role="tablist" aria-label="Faction group">
+  // Imperium / Chaos / Xenos only means something where the pack actually has factions in the first two.
+  const facToggle = !teamList.some(d => groupFor(d) !== "Xenos") ? "" : `<div class="set-tabs fp-facgroup-tabs" role="tablist" aria-label="Faction group">
       ${["All", ...groups.map(([g]) => g)].map(g => `<button type="button" role="tab" class="set-tab${facGroup === g ? " on" : ""}" aria-selected="${facGroup === g}" data-fp-facgroup="${esc(g)}">${esc(g)}</button>`).join("")}
     </div>`;
-
-  const teamCard = d => companionCard(d, "users");
-  if (isKT) {
-    const faqs = updates.filter(d => /faq/i.test(d.title)), others = updates.filter(d => !/faq/i.test(d.title));
-    const expansions = [...missions.map(missionCard), ...comps.map(d => companionCard(d))].join("");
-    return `<div class="fp-banner"><div class="fp-banner-text">${HOME_LINK}<div class="fp-banner-kicker">Game Pack</div><div class="fp-banner-name">${esc(title)}</div></div></div>${searchBarHTML("this Game Pack")}
-    <div class="fp-bundle-sections">
-      <div class="bs-cols bs-kt">
-        ${column("bs-core", "Core Rules", core ? coreCard(core) : "")}
-        ${column("bs-upd", "Updates", others.map(updateCard).join(""))}
-        ${column("bs-faq", "FAQs", faqs.map(updateCard).join(""))}
-        ${column("bs-mis", "Expansions", expansions)}
-      </div>
-      ${teamList.length ? `<div class="fp-sgrp"><div class="group-title">Kill Teams</div>${facToggle}<div class="lib-cards fp-faccards">${facs.length ? facs.map(teamCard).join("") : `<p class="fp-empty">No Kill Teams in ${esc(facGroup)}.</p>`}</div></div>` : ""}
-      <p class="fp-empty fp-search-none" hidden>Nothing in this Game Pack matches your search.</p>
-    </div>`;
-  }
-  return `<div class="fp-banner"><div class="fp-banner-text">${HOME_LINK}<div class="fp-banner-kicker">Game Pack</div><div class="fp-banner-name">${esc(title)}</div></div></div>${searchBarHTML("this Game Pack")}
+  const flowCard = `<div class="lib-card" role="button" tabindex="0" data-flow-open="${esc(bundleId)}" data-search="battle flow setup turn phases">
+      <div class="lib-icon">${icon("arrow-right")}</div>
+      <div class="lib-text"><div class="lib-name">Setup &amp; turn order</div></div></div>`;
+  const teamCard = d => (d.kind === "faction" ? facCard(d) : companionCard(d, "users"));
+  // A Kill Team's extra chapters are expansions to play, not event rules.
+  const scenarios = [...missions.map(missionCard), ...(isKT ? comps : dominatus).map(d => companionCard(d, "flag"))].join("");
+  return `<div class="fp-banner"><div class="fp-banner-text">${HOME_LINK}<div class="fp-banner-kicker">Pack Contents</div><div class="fp-banner-name">${esc(title)}</div></div></div>${searchBarHTML("this Game Pack")}
     <div class="fp-bundle-sections">
       <div class="bs-cols">
-        ${column("bs-core", "Core Rules", (core ? coreCard(core) : "") + updates.map(updateCard).join(""))}
-        ${column("bs-mis", "Mission Packs", missions.map(missionCard).join("") + dominatus.map(d => companionCard(d, "flag")).join(""))}
-        ${column("bs-comp", "Event Companions", events.map(d => companionCard(d)).join(""))}
-        ${[...collections].map(([label, ds]) => column("bs-ref", label, ds.map(d => companionCard(d, "book")).join(""))).join("")}
+        ${column("bs-core", "Core Rules", core ? coreCard(core) : "")}
+        ${column("bs-ref", "Battle Flow", flowCard)}
+        ${column("bs-mis", "Scenarios / Missions", scenarios)}
+        ${column("bs-upd", "Updates & FAQs", updates.map(updateCard).join(""))}
+        ${column("bs-comp", "Tournament / Event Rules", isKT ? "" : events.map(d => companionCard(d)).join(""))}
+        ${[...collections].filter(([label]) => !(isKT && label === "Kill Teams")).map(([label, ds]) => column("bs-ref", label, ds.map(d => companionCard(d, "book")).join(""))).join("")}
       </div>
-      ${allFacs.length ? `<div class="fp-sgrp"><div class="group-title">Factions</div>${facToggle}<div class="lib-cards fp-faccards">${facs.length ? facs.map(facCard).join("") : `<p class="fp-empty">No factions in ${esc(facGroup)}.</p>`}</div></div>` : ""}
+      ${teamList.length ? `<div class="fp-sgrp"><div class="group-title">Factions / Teams</div>${facToggle}<div class="lib-cards fp-faccards">${facs.length ? facs.map(teamCard).join("") : `<p class="fp-empty">Nothing in ${esc(facGroup)}.</p>`}</div></div>` : ""}
       <p class="fp-empty fp-search-none" hidden>Nothing in this Game Pack matches your search.</p>
     </div>`;
+}
+/** Battle Flow: the pack's setup steps and turn, as New Battle and the tracker will run them. */
+function openFlowSheet(bundleId) {
+  const p = packById(bundleId)?.profile;
+  if (!p) return;
+  const list = items => `<div class="list">${items.map((t, i) => `<div class="list-row"><span class="main"><span class="title">${i + 1}. ${esc(t)}</span></span></div>`).join("")}</div>`;
+  openSheet(`<div class="sheet-head"><h2>Battle Flow</h2><p>${p.tracker.rounds} battle rounds. New Battle and the tracker follow this.</p></div>
+    <div class="sheet-body"><div class="group-title">Setup</div>${list(["Select Game", ...p.battle.steps.map(([, t]) => t)])}<div class="group-title">Each turn</div>${list(p.tracker.phases.map(([t]) => t))}</div>
+    <div class="sheet-foot"><button class="btn primary" type="button" data-close>Done</button></div>`);
 }
 /** The header above the page content: just the title (in index.html) and this one download button —
  *  whatever's downloaded or not, and wherever you are in the page, the header never shows anything else.
  *  Browsing (factions, mission packs, rules, a Game Pack's own sections) all happens in the content area. */
 function renderFactionBar() {
   const tools = $("#factionsToolbar");
-  tools.innerHTML = `<button type="button" class="btn primary fp-packs" data-lib-packs title="Game Packs" aria-label="Download a Game Pack">${icon("download")}<span>Game Packs</span></button>`;
+  tools.innerHTML = `<button type="button" class="btn primary fp-packs" data-lib-packs title="Download Game Pack" aria-label="Download a Game Pack">${icon("download")}<span>Download Game Pack</span></button>`;
 }
 
 /* ---------- The faction banner (full width, above both columns, always in view) ---------- */
@@ -282,12 +284,13 @@ function bannerHTML(f, c) {
 
 /** A sheet for choosing the faction's symbol (an image of your own) and its two colours. */
 function openStyleSheet(f = fUI.faction || factionNames()[0]) {
-  if (!f) return false;
+  if (!f) return openDefaultColours();
   const draw = () => {
     const st = factionStyle(f);
     const d = openSheet(`
       ${settingsTabsHTML("colours")}<div class="sheet-head"><h2>${esc(f)}: symbol, banner and colours</h2><p>Shown on the faction's button when it's selected. The symbol comes from the faction's PDF (the icon beside its name in the Books table), or you can choose your own image (PNG, JPG, SVG or WebP); Your own image, banner and colours are kept only in this browser; everyone who adds the same faction pack starts from the same symbol and colours.</p></div>
       <div class="sheet-body fp-stylebody">
+        ${factionNames().length > 1 ? `<div class="field"><label for="fsFaction">Faction / Team</label><select class="select" id="fsFaction">${factionNames().map(n => `<option ${n === f ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>` : ""}
         <div class="fp-stylepreview">${factionButton(f, true)}</div>
         <div class="field"><label>Symbol</label><div class="fp-stylerow">
           <button class="btn" type="button" id="fsPick">${st.img ? "Change image…" : "Choose image…"}</button>
@@ -299,8 +302,8 @@ function openStyleSheet(f = fUI.faction || factionNames()[0]) {
           <input type="file" id="fsArtFile" accept="image/png,image/jpeg,image/webp" hidden></div>
           <span class="hint">A wide picture works best (about 1600 × 300). It fills the right side of the banner and fades into the faction's colours behind the name.</span></div>
         <div class="field"><label>Accent colours</label><div class="fp-stylerow" role="radiogroup">
-          <label class="fp-colour"><input type="radio" name="fsAcc" value="faction" ${useFactionAccents() ? "checked" : ""}> Faction colours</label>
-          <label class="fp-colour"><input type="radio" name="fsAcc" value="app" ${useFactionAccents() ? "" : "checked"}> App default colours</label></div>
+          <label class="fp-colour"><input type="radio" name="fsAcc" value="faction" ${useFactionAccents() ? "checked" : ""}> Faction Colours</label>
+          <label class="fp-colour"><input type="radio" name="fsAcc" value="app" ${useFactionAccents() ? "" : "checked"}> Default Colours</label></div>
           <span class="hint">Used for weapon keywords, checkboxes and selected weapons, here and in list building (every faction).</span></div>
         <div class="fp-stylerow">
           <label class="fp-colour">First colour <input type="color" id="fsC1" value="${st.c1}"></label>
@@ -329,6 +332,7 @@ function openStyleSheet(f = fUI.faction || factionNames()[0]) {
       repaint(); draw();
     };
     d.querySelectorAll("input[name=fsAcc]").forEach(i => i.onchange = () => { store.set("rf.accent", i.value); repaint(); });
+    if ($("#fsFaction")) $("#fsFaction").onchange = e => openStyleSheet(e.target.value);
     $("#fsArt").onclick = () => $("#fsArtFile").click();
     if ($("#fsNoArt")) $("#fsNoArt").onclick = () => setArt(null);
     $("#fsArtFile").onchange = async e => {
@@ -341,6 +345,16 @@ function openStyleSheet(f = fUI.faction || factionNames()[0]) {
   };
   const repaint = () => { $("#factionsToolbar").dataset.key = ""; renderFactionBar(factionNames()); renderFactionsPage(); };
   draw();
+  return true;
+}
+/** Settings → Colours before any faction is downloaded: there's only the choice between Default and Faction Colours. */
+function openDefaultColours() {
+  const d = openSheet(`${settingsTabsHTML("colours")}<div class="sheet-head"><h2>Colours</h2><p>Faction Colours come from a Game Pack. Download one to change a faction's symbol, banner and colours.</p></div>
+    <div class="sheet-body"><div class="field"><div class="fp-stylerow" role="radiogroup">
+      <label class="fp-colour"><input type="radio" name="fsAcc" value="app" ${useFactionAccents() ? "" : "checked"}> Default Colours</label>
+      <label class="fp-colour"><input type="radio" name="fsAcc" value="faction" ${useFactionAccents() ? "checked" : ""}> Faction Colours</label></div></div></div>
+    <div class="sheet-foot"><button class="btn primary" type="button" data-close>Done</button></div>`);
+  d.querySelectorAll("input[name=fsAcc]").forEach(i => i.onchange = () => store.set("rf.accent", i.value));
   return true;
 }
 /** Scales an image down (96×96 for symbols, 1800×600 for banners) so it stays small enough to keep in the browser. */
@@ -629,6 +643,8 @@ function wireFactionsPage() {
     if (missionOpen) return openMissionFromLibrary(missionOpen.dataset.missionOpen);
     const bundleOpen = !e.target.closest(".lib-kebab") && e.target.closest("[data-bundle-open]");
     if (bundleOpen) return openBundleFromLibrary(bundleOpen.dataset.bundleOpen);
+    const flow = e.target.closest("[data-flow-open]");
+    if (flow) return openFlowSheet(flow.dataset.flowOpen);
     const rulesOpen = !e.target.closest(".lib-kebab") && e.target.closest("[data-rules-open]");
     if (rulesOpen) return openRulesFromLibrary(rulesOpen.dataset.rulesOpen);
     const ms = e.target.closest("[data-fp-mission]");
@@ -717,6 +733,7 @@ function wireFactionsPage() {
     if (e.target.matches?.("[data-lib-open]")) { e.preventDefault(); openFactionFromLibrary(e.target.dataset.libOpen); }
     else if (e.target.matches?.("[data-mission-open]")) { e.preventDefault(); openMissionFromLibrary(e.target.dataset.missionOpen); }
     else if (e.target.matches?.("[data-bundle-open]")) { e.preventDefault(); openBundleFromLibrary(e.target.dataset.bundleOpen); }
+    else if (e.target.matches?.("[data-flow-open]")) { e.preventDefault(); openFlowSheet(e.target.dataset.flowOpen); }
     else if (e.target.matches?.("[data-rules-open]")) { e.preventDefault(); openRulesFromLibrary(e.target.dataset.rulesOpen); }
   });
   view.addEventListener("input", e => { if (e.target.matches("[data-fp-search]")) { fUI.search = e.target.value; applyCurrentSearch(); } });
@@ -726,4 +743,4 @@ function wireFactionsPage() {
   }, true);
 }
 
-export { applyAccent, factionStyle, goHome, onSwipeRight, openStyleSheet, renderFactionsPage, wireFactionsPage };
+export { applyAccent, factionStyle, goHome, onSwipeRight, openBundleFromLibrary, openStyleSheet, renderFactionsPage, wireFactionsPage };

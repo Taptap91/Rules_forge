@@ -6,13 +6,13 @@
  * The app's menu bar is hidden here; instead two buttons along the bottom open each player's army (yours to the left,
  * your opponent's to the right; swipe to move between them). Tapping a unit shows its datasheet as it's equipped.
  */
-import { $, esc, missionPack, openSheet, state, store } from "../js/core.js?v=8.99";
-import { factionStyle } from "../js/factions.js?v=8.99";
-import { armyData, evaluateList } from "../js/army.js?v=8.99";
-import { armyRuleParts, datasheetDetailsHTML, factionArmyRules, modStat, panelHTML } from "../js/datasheets.js?v=8.99";
-import { effectiveRules } from "../js/rules-doc.js?v=8.99";
-import { buffsFor, loadoutOf, weaponBase } from "../js/loadout.js?v=8.99";
-import { capWords, keywordList, richHTML } from "../js/text.js?v=8.99";
+import { $, esc, missionPack, openSheet, state, store } from "../js/core.js?v=9.10";
+import { factionStyle } from "../js/factions.js?v=9.10";
+import { armyData, evaluateList } from "../js/army.js?v=9.10";
+import { armyRuleParts, datasheetDetailsHTML, factionArmyRules, modStat, panelHTML } from "../js/datasheets.js?v=9.10";
+import { effectiveRules } from "../js/rules-doc.js?v=9.10";
+import { buffsFor, loadoutOf, weaponBase } from "../js/loadout.js?v=9.10";
+import { capWords, keywordList, richHTML } from "../js/text.js?v=9.10";
 
 const PHASES = [["Command", "CMD"], ["Movement", "MOVE"], ["Shooting", "SHO"], ["Charge", "CHG"], ["Fight", "FGT"], ["End", "END"]];
 const MAX = 45;
@@ -28,9 +28,9 @@ const save = () => store.set("rf.currentBattle", B);
 const saveArmies = () => { try { localStorage.setItem("rf.battleArmies", JSON.stringify(A)); } catch { /* the opponent's rules stay in memory only */ } };
 
 /** A new battle from the finished setup. */
-function newBattle({ me, them, firstTurn }) {
+function newBattle({ me, them, firstTurn, game, tracker, notes }) {
   const player = p => ({ name: p.name || "", faction: p.faction || "", battleReady: !!p.battleReady, primary: 0, secondary: 0, cp: 0, army: p.army || "", priMission: p.mission || "", priScores: [], secs: [] });
-  B = { active: true, started: Date.now(), updated: Date.now(), round: 1, phase: 0, turn: firstTurn === "opponent" ? "opponent" : "you", first: firstTurn === "opponent" ? "opponent" : "you", secondariesStyle: me.secondariesStyle || "tactical", me: player(me), them: player(them), events: [] };
+  B = { game: game || "", tracker: tracker || null, notes: notes || {}, active: true, started: Date.now(), updated: Date.now(), round: 1, phase: 0, turn: firstTurn === "opponent" ? "opponent" : "you", first: firstTurn === "opponent" ? "opponent" : "you", secondariesStyle: me.secondariesStyle || "tactical", me: player(me), them: player(them), events: [] };
   pane = "tracker"; sheet = null;
   grantPhaseCP(B);
   save();
@@ -39,7 +39,12 @@ function newBattle({ me, them, firstTurn }) {
 /** The same battle seen from the other phone: "me" and "them" swap, and so does whose turn it is. */
 const mirror = b => b && { ...b, me: b.them, them: b.me, turn: FLIP[b.turn], first: FLIP[b.first], events: (b.events || []).map(e => ({ ...e, by: FLIP[e.by] || e.by })) };
 
-const score = p => (p.battleReady ? 10 : 0) + (+p.primary || 0) + (+p.secondary || 0);
+const score = p => (p.battleReady ? 10 : 0) + (+p.primary || 0) + (+p.secondary || 0) + (+p.manual || 0);
+/* The pack sets the tracker (js/games.js). A battle without a note of it was begun when there was only Warhammer 40,000,
+   which is also the only game with Command Points, missions and stratagems here; other games keep a plain score. */
+const wh40k = () => !B?.tracker || B.tracker.rules === "wh40k";
+const phases = () => B?.tracker?.phases || PHASES;
+const roundCount = () => B?.tracker?.rounds || 5;
 const pad = n => String(n).padStart(2, "0");
 /* A faction's brighter colour, so a very dark faction (Black Templars) still shows its score clearly. */
 const lum = hex => { const v = parseInt(String(hex).slice(1), 16) || 0; return ((v >> 16) & 255) * .299 + ((v >> 8) & 255) * .587 + (v & 255) * .114; };
@@ -50,7 +55,8 @@ const bright = st => lum(st.c1) >= lum(st.c2) || lum(st.c1) > 90 ? st.c1 : st.c2
 function undoEffect(b, ev) {
   const u = ev.undo; if (!u) return;
   const p = b[ev.by === "you" ? "me" : "them"]; if (!p) return;
-  if (u.t === "cp") {
+  if (u.t === "vp") p.manual = (p.manual || 0) - u.d;
+  else if (u.t === "cp") {
     p.cp = Math.max(0, p.cp - u.d);
     if (u.key && p.used?.sig === u.sig) p.used.keys = p.used.keys.filter(k => k !== u.key);
     if (u.key && u.forever && p.usedForever) p.usedForever = p.usedForever.filter(k => k !== u.key);
@@ -173,6 +179,10 @@ function strategyList(side, army) {
 /* ---------- the tracker ---------- */
 function column(p, who, fallback) {
   const st = factionStyle(p.faction || "");
+  if (!wh40k()) return `<div class="bt-col" style="--fc:${bright(st)};--c1:${st.c1};--c2:${st.c2}">
+    <div class="bt-card"><div class="bt-pname">${esc(p.name || fallback)}</div><div class="bt-vp"><b>${pad(score(p))}</b><span>VP</span></div></div>
+    <div class="bt-cpbtns"><button type="button" class="bt-cpbtn" data-bt-vp="${who}" data-d="-1" aria-label="One fewer point for ${esc(p.name || fallback)}" ${score(p) <= 0 ? "disabled" : ""}>−</button><button type="button" class="bt-cpbtn" data-bt-vp="${who}" data-d="1" aria-label="One more point for ${esc(p.name || fallback)}">+</button></div>
+  </div>`;
   return `<div class="bt-col" style="--fc:${bright(st)};--c1:${st.c1};--c2:${st.c2}">
     <div class="bt-card">
       <div class="bt-pname">${esc(p.name || fallback)}</div>
@@ -469,7 +479,7 @@ function stickHTML(compact) {
   const whose = B.turn === "you" ? (B.me.name ? `${B.me.name}’s` : "Your") : `${B.them.name || "Opponent"}’s`;
   return `<div class="bt-stick${compact ? " compact" : ""}">
     <div class="bt-turn">${esc(whose)} turn</div>
-    <div class="bt-phases" style="--c1:${st.c1};--c2:${st.c2}" role="tablist" aria-label="Phase">${PHASES.map(([full, short], i) => `<button type="button" role="tab" aria-selected="${i === B.phase}" class="${i === B.phase ? "on" : ""}" data-bt-phase="${i}" title="${full} phase"><span class="full">${full}</span><span class="short">${short}</span></button>`).join("")}</div>
+    <div class="bt-phases" style="--c1:${st.c1};--c2:${st.c2}" role="tablist" aria-label="Phase">${phases().map(([full, short], i) => `<button type="button" role="tab" aria-selected="${i === B.phase}" class="${i === B.phase ? "on" : ""}" data-bt-phase="${i}" title="${full} phase"><span class="full">${full}</span><span class="short">${short}</span></button>`).join("")}</div>
   </div>`;
 }
 /** Two screens: the first (Next Phase and the two columns) and the second (the boxes), with a small gap between. */
@@ -480,7 +490,7 @@ function trackerHTML(armies) {
       <div class="bt-cols">${column(B.me, "me", "You")}${column(B.them, "them", "Opponent")}</div>
     </section>
     <div class="bt-gap" aria-hidden="true"></div>
-    <section class="bt-s2"><button type="button" class="bt-nextphase bt-nextphase2" data-bt-next>Next Phase <span aria-hidden="true">→</span></button>${missionsHTML()}${boxesHTML(armies)}</section>
+    <section class="bt-s2"><button type="button" class="bt-nextphase bt-nextphase2" data-bt-next>Next Phase <span aria-hidden="true">→</span></button>${wh40k() ? missionsHTML() + boxesHTML(armies) : notesHTML()}</section>
     <div class="bt-gap" aria-hidden="true"></div>
     <section class="bt-s3">${logHTML()}</section>
   </div>`;
@@ -520,6 +530,11 @@ function missionsHTML() {
       ${rows || `<p class="bt-hint">No Secondary Missions yet.</p>`}
       <button type="button" class="btn bt-addsec" data-bt-secadd>Add Secondary Mission</button>`;
   return `<div class="bt-mpair">${head("pri", "Primary", `${me.primary} VP`, 1)}${head("sec", "Secondary", `${me.secs.length}`, 2)}${body("pri", priBody)}${body("sec", secBody)}</div>`;
+}
+/** Under the scores for other games: the scenario noted in setup, and your own hidden choices (from this phone only). */
+function notesHTML() {
+  const rows = [["Mission", B.notes?.mission], ["Map", B.notes?.map], ["Terrain", B.notes?.terrain], ["Your hidden choices", store.get("rf.battleHidden", "")]].filter(([, v]) => v);
+  return `<div class="bt-boxes">${rows.map(([k, v]) => `<div class="bt-rule"><b>${k}</b><div class="fv-rich">${esc(v)}</div></div>`).join("")}</div>`;
 }
 /** The Event Log, newest first. End Battle sits at its bottom: it isn't a snap stop, and it scrolls with the log. */
 function logHTML() {
@@ -787,7 +802,7 @@ function renderTracker(host) {
   const title = document.querySelector("#view-battle h1");
   if (title) {
     const act = B.turn === "you" ? B.me : B.them, rst = factionStyle(act.faction || "");
-    title.innerHTML = `<button type="button" class="bt-round" data-bt-round style="--c1:${rst.c1};--c2:${rst.c2}" aria-haspopup="dialog"><span class="bt-rn">Round ${B.round}</span><span class="bt-rph">${esc(PHASES[B.phase][0])}</span></button>`;
+    title.innerHTML = `<button type="button" class="bt-round" data-bt-round style="--c1:${rst.c1};--c2:${rst.c2}" aria-haspopup="dialog"><span class="bt-rn">Round ${B.round}</span><span class="bt-rph">${esc(phases()[B.phase]?.[0] || "")}</span></button>`;
   }
   // Compact once the scroll is past the middle of the way to the second screen (decided from where the pane was left).
   const tp = host.querySelector('.bt-pane[data-pane="tracker"]');
@@ -806,6 +821,7 @@ function renderTracker(host) {
   host.querySelectorAll(".bt-pane").forEach((el, k) => { if (keep[k] != null) el.scrollTop = keep[k]; });
   // C2 and X2 are pop-ups that appear on their own, whichever pane/section is on screen, rather than a box
   // that has to be scrolled to. Checked last, after the pane is drawn, and only one at a time.
+  if (!wh40k()) return;
   maybeOpenArmyChoicePrompt(host);
   maybeOpenShockPrompt(host);
   maybeOpenReminderPrompt(host);
@@ -819,7 +835,7 @@ function openRoundPicker(host) {
   el.innerHTML = `<div class="bt-rscrim" data-rclose></div>
     <div class="bt-rpanel" role="dialog" aria-modal="true" aria-label="Choose the round">
       <h3>Round</h3>
-      <div class="bt-rlist">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="bt-rbox${n === B.round ? " on" : ""}" data-round="${n}">Round ${n}</button>`).join("")}</div>
+      <div class="bt-rlist">${Array.from({ length: roundCount() }, (_, i) => i + 1).map(n => `<button type="button" class="bt-rbox${n === B.round ? " on" : ""}" data-round="${n}">Round ${n}</button>`).join("")}</div>
       <button type="button" class="bt-rcancel" data-rclose>Cancel</button>
     </div>`;
   const close = () => { el.remove(); document.removeEventListener("keydown", onKey); };
@@ -845,7 +861,7 @@ function change(fn, host) {
   sendToPeer({ battle: B });   // sent as seen from this phone; the other phone flips it
 }
 function nextPhase(b) {
-  if (b.phase < PHASES.length - 1) { b.phase++; }
+  if (b.phase < phases().length - 1) { b.phase++; }
   else {
     // End phase done: the other player's turn; once both have had a turn, the next battle round.
     b.phase = 0;
@@ -872,6 +888,7 @@ function warlordAbilityText(side) {
   return (x?.unit?.ds?.abilities || []).map(a => `${a.text || ""} ${a.rich || ""}`).join(" \n ");
 }
 function grantPhaseCP(b) {
+  if (b.tracker && b.tracker.rules !== "wh40k") return;
   // C1: both players gain 1 CP every Command phase, including the very first one.
   if (b.phase === 0) {
     const sig = `${b.round}.${b.turn === b.first ? 0 : 1}`;
@@ -1011,6 +1028,7 @@ function openScorePopup(host, { timing, only } = {}) {
 }
 /** Next Phase: on your own turn, a scoring nudge appears first at the end of the Command phase and the end of your turn. */
 function advancePhase(host) {
+  if (!wh40k()) { change(nextPhase, host); return; }
   if (B.turn === "you" && B.phase === 0) { openScorePopup(host, { timing: "command" }); return; }
   if (B.turn === "you" && B.phase === PHASES.length - 1) { openScorePopup(host, { timing: "turn" }); return; }
   change(nextPhase, host);
@@ -1072,6 +1090,12 @@ function handleTrackerClick(e, host) {
   if (t.closest("[data-bt-round]")) { openRoundPicker(host); return true; }
   const ph = t.closest("[data-bt-phase]");
   if (ph) { change(b => { b.phase = +ph.dataset.btPhase; grantPhaseCP(b); }, host); return true; }
+  const vp = t.closest("[data-bt-vp]");
+  if (vp && !vp.disabled) {
+    const who = vp.dataset.btVp, d = +vp.dataset.d;
+    change(b => { const p = b[who]; p.manual = (p.manual || 0) + d; logEv(b, who === "me" ? "you" : "opponent", { badge: `${d > 0 ? "+" : ""}${d} VP`, tone: "vp", text: p.name || (who === "me" ? "You" : "Opponent"), undo: { t: "vp", d } }); }, host);
+    return true;
+  }
   const cp = t.closest("[data-bt-cp]");
   if (cp && !cp.disabled) {
     const who = cp.dataset.btCp, d = +cp.dataset.d, name = who === "me" ? B.me.name || "You" : B.them.name || "Opponent";
@@ -1310,7 +1334,7 @@ const FLIP_RESULT = { you: "opponent", opponent: "you", none: "none" };
 function finishBattle(result) {
   if (!B?.active) return null;
   const side = p => ({ name: p.name || "", faction: p.faction || "", score: score(p) });
-  const rec = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: Date.now(), started: B.started || Date.now(), round: B.round, result, you: side(B.me), opponent: side(B.them) };
+  const rec = { game: B.game || "", id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: Date.now(), started: B.started || Date.now(), round: B.round, result, you: side(B.me), opponent: side(B.them) };
   store.set(RECORDS_KEY, [rec, ...store.get(RECORDS_KEY, [])]);
   sendToPeer({ ended: rec });
   endTracker();

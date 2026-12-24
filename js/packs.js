@@ -8,9 +8,10 @@
  * entry added to packs/index.json. This module only handles the browsing/downloading side, once a bundle
  * is already published there.
  */
-import { $, DB, esc, icon, openSheet, state, toast } from "./core.js?v=8.99";
-import { importWorkbookBuffer } from "./library.js?v=8.99";
-import { renderAll } from "./main.js?v=8.99";
+import { $, DB, esc, icon, openSheet, state, toast } from "./core.js?v=9.10";
+import { importWorkbookBuffer } from "./library.js?v=9.10";
+import { renderAll, showView } from "./main.js?v=9.10";
+import { openBundleFromLibrary } from "./factions.js?v=9.10";
 
 /** Where the catalog and its files live: the repo's own local packs/ folder when running from a local dev
  *  server or opened straight from disk, otherwise this branch's own packs/ folder on GitHub - pinned to
@@ -120,7 +121,8 @@ function bundleBlock(bundle) {
   return `<div data-pk-bundle="${esc(bundle.id)}">${packRow(bundle)}</div>`;
 }
 
-function groupedHTML(bundles) {
+/** Choose a game, then a pack: the catalog's games first, then the chosen game's packs. */
+function groupedHTML(bundles, game = "") {
   if (!bundles.length) return `<p class="bt-hint">No packs in the catalog yet.</p>`;
   const groups = new Map();
   for (const b of bundles) {
@@ -128,16 +130,19 @@ function groupedHTML(bundles) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(b);
   }
-  return [...groups.entries()].map(([title, list]) => `
-    <div class="pk-group">
-      <h3>${esc(title)}</h3>
-      ${list.map(bundleBlock).join("")}
+  if (groups.has(game)) return `<button type="button" class="btn plain" data-pk-back>‹ Games</button>
+    <div class="pk-group"><h3>${esc(game)}</h3>${groups.get(game).map(bundleBlock).join("")}</div>`;
+  return [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([title, list]) => `
+    <div class="pk-row" role="button" tabindex="0" data-pk-game="${esc(title)}">
+      <div class="pk-head"><div class="pk-icon">${icon("book")}</div>
+        <div class="pk-text"><div class="pk-name">${esc(title)}</div><div class="pk-meta">${list.length} pack${list.length === 1 ? "" : "s"}</div></div>
+        <div class="pk-get" aria-hidden="true">Choose</div></div>
     </div>`).join("");
 }
 
 async function openPacksSheet() {
   const d = openSheet(`
-    <div class="sheet-head"><h2>Game Packs</h2><p>Ready-made rules and faction data, made by volunteers. Download one to add everything — Core Rules, updates, mission packs and every faction — straight to your Library.</p></div>
+    <div class="sheet-head"><h2>Download Game Pack</h2><p>Ready-made rules and faction data, made by volunteers. Download one to add everything — Core Rules, updates, mission packs and every faction — straight to your Library.</p></div>
     <div class="sheet-body" id="packsBody"><p class="bt-hint">Loading the catalog…</p></div>
     <div class="sheet-foot"><button class="btn" type="button" data-close>Cancel</button></div>`, true, "pk-pop");
   const body = $("#packsBody");
@@ -162,11 +167,20 @@ async function openPacksSheet() {
     if (comp) { showInstallFailures(bundle, await downloadPack(bundle, row, body, mode, [comp])); return; }
     const failures = await downloadPack(bundle, row, body, mode);
     d.close();
+    // A downloaded pack leads straight into its Pack Contents.
+    if (state.docs.some(x => x.pack?.bundleId === bundle.id)) { showView("factions"); openBundleFromLibrary(bundle.id); }
     showInstallFailures(bundle, failures);   // after closing: the report uses the same pop-up
   };
-  d.onclick = e => { const row = e.target.closest("[data-pk-get]"); if (row) activate(row); };
+  const pick = e => {
+    const game = e.target.closest("[data-pk-game]");
+    if (game) { body.innerHTML = groupedHTML(bundles, game.dataset.pkGame); return true; }
+    if (e.target.closest("[data-pk-back]")) { body.innerHTML = groupedHTML(bundles); return true; }
+    return false;
+  };
+  d.onclick = e => { if (pick(e)) return; const row = e.target.closest("[data-pk-get]"); if (row) activate(row); };
   d.addEventListener("keydown", e => {
     if (e.key !== "Enter" && e.key !== " ") return;
+    if (e.target.closest("[data-pk-game]")) { e.preventDefault(); pick(e); return; }
     const row = e.target.closest("[data-pk-get]");
     if (!row) return;
     e.preventDefault();
@@ -233,7 +247,7 @@ async function downloadPack(bundle, row, body, mode = "update", only = null) {
         kind: c.kind,
         group: c.group || "",
         faction: c.kind === "faction" ? (c.faction || c.title) : "",
-        pack: { bundleId: bundle.id, bundleTitle: bundle.title, componentKey: componentKey(c), version: c.version || "", game: bundle.game || "", editionTag: bundle.editionTag || "", section: c.section || "", docDir: c.file.includes("/") ? c.file.slice(bundle.id.length + 1, c.file.lastIndexOf("/")) : "" },
+        pack: { bundleId: bundle.id, bundleTitle: bundle.title, componentKey: componentKey(c), version: c.version || "", game: bundle.game || "", editionTag: bundle.editionTag || "", profile: bundle.profile || null, section: c.section || "", docDir: c.file.includes("/") ? c.file.slice(bundle.id.length + 1, c.file.lastIndexOf("/")) : "" },
       });
     } catch (err) {
       // Reported, not handled differently: the file simply isn't installed, exactly as before, and anything

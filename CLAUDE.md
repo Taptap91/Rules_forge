@@ -16,6 +16,8 @@ Edits to `.js`/`.css`/`.html` take effect immediately on page reload.
   - `main.js` — bootstraps the app and owns manual view routing (`showView()`); no router library.
   - `text.js` / `search.js` / `rules-doc.js` — text formatting, faction-name matching
     (`factionMatches`), and rules-document helpers.
+  - `games.js` — per-game profiles. Each pack's `packs/<pack>/game.json` says which list and battle
+    steps its game has; screens read that through this module rather than testing a game's name.
   - `library.js`, `packs.js`, `collections.js`, `factions.js`, `list-editor.js` — one file per
     major feature area (Library/Game Packs, Collections, Factions/Army, List Builder).
 - `battle/` — the Battle Tracker, a semi-separate module that imports shared helpers from
@@ -31,7 +33,7 @@ Edits to `.js`/`.css`/`.html` take effect immediately on page reload.
 
 ## Conventions
 
-- Every import uses a `?v=8.99`-style cache-busting query string. When bumping the version, update
+- Every import uses a `?v=9.10`-style cache-busting query string. When bumping the version, update
   it everywhere alongside `APP_VERSION` in `core.js` and the version shown in the UI together.
 - `state` (from `core.js`) is the single source of in-memory truth; `DB` persists to IndexedDB.
   Don't introduce a second store.

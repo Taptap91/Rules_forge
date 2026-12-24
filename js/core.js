@@ -106,8 +106,13 @@ function openSheet(html, wide = false, extraClass = "") {
   return d;
 }
 
-/** Phones and tablets: the settings pop-up has two screens (faction colours and the account), switched with this toggle. */
-const settingsTabsHTML = active => `<div class="set-tabs" role="tablist" aria-label="Settings">${[["colours", "Colours"], ["account", "Account"]].map(([k, l]) => `<button type="button" role="tab" class="set-tab${k === active ? " on" : ""}" aria-selected="${k === active}" data-set-tab="${k}">${l}</button>`).join("")}</div>`;
+/** "All games | one game" toggle, shared by Saved Lists and battle Records. `attr` is the data- attribute the
+ *  caller listens for; its value is the game picked ("" for all). Uses the settings tabs' look. */
+const gameFilterHTML = (games, current, attr) => `<div class="set-tabs fp-facgroup-tabs" role="tablist" aria-label="Filter by game">${["", ...games].map(g =>
+  `<button type="button" role="tab" class="set-tab${g === current ? " on" : ""}" aria-selected="${g === current}" ${attr}="${esc(g)}">${esc(g || "All games")}</button>`).join("")}</div>`;
+
+/** The Settings pop-up has two screens (Account Name and Colours), switched with this toggle. */
+const settingsTabsHTML = active => `<div class="set-tabs" role="tablist" aria-label="Settings">${[["account", "Account"], ["colours", "Colours"]].map(([k, l]) => `<button type="button" role="tab" class="set-tab${k === active ? " on" : ""}" aria-selected="${k === active}" data-set-tab="${k}">${l}</button>`).join("")}</div>`;
 
 /* A small pop-up menu beside a ⋮ button (army lists, units, library). Tapping the same button again, or anywhere else, closes it. */
 let popMenu = null;
@@ -154,6 +159,6 @@ function askText(title, label, value) {
 }
 
 /** Must match <meta name="rf-version"> in index.html; a mismatch means some files on the site are out of date. */
-const APP_VERSION = "8.99";
+const APP_VERSION = "9.10";
 
-export { $, $$, APP_VERSION, askText, confirmSheet, DB, esc, icon, isPhone, kebabIcon, KINDS, KNOWN_FACTIONS, missionPack, openSheet, openPopMenu, closePopMenu, settingsTabsHTML, state, store, toast, uid };
+export { $, $$, APP_VERSION, askText, confirmSheet, DB, esc, gameFilterHTML, icon, isPhone, kebabIcon, KINDS, KNOWN_FACTIONS, missionPack, openSheet, openPopMenu, closePopMenu, settingsTabsHTML, state, store, toast, uid };

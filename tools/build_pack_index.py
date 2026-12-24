@@ -12,6 +12,8 @@ its components. The folder a workbook sits in sets its kind:
 Each component's version is a short hash of its file, so changing a workbook is all it takes for the app to
 pick it up - nothing is bumped by hand. Its size is taken from the file.
 
+A pack folder's game.json, if it has one, is copied into its entry as "profile".
+
 Anything typed into index.json by hand is kept: a component's title, faction, description and section, a
 bundle's title, game and editionTag, and the order of entries. Entries whose file no longer exists are
 dropped, and new files get sensible defaults. Run with no arguments from anywhere in the repository:
@@ -123,6 +125,13 @@ def build() -> dict:
             item["sizeKB"] = max(1, round(path.stat().st_size / 1024))
             components.append(item)
         if components:
+            # The pack's own game.json says which steps the app's screens have for this game (see js/games.js).
+            # It's re-read every time, so removing the file removes the profile from the catalog too.
+            profile = bundle_dir / "game.json"
+            if profile.exists():
+                bundle["profile"] = json.loads(profile.read_text(encoding="utf-8"))
+            else:
+                bundle.pop("profile", None)
             bundle["components"] = components
             bundles.append(bundle)
     return {"_readme": README, "packs": bundles}

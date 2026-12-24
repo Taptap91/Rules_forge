@@ -1,15 +1,18 @@
 /* RulesForge · list-editor.js
- * Army Lists pages: the lists home, the generate form and the three-column list editor.
+ * Army Lists pages: the saved lists, the New List page and the three-column list editor.
  */
-import { armyData, attachedGroup, canAttach, canTakeEnhancement, charSlot, detachmentsBudgetOK, enhLimit, evaluateList, generateList, listToText, pointSizes, saveList, sizeRules, unitMax } from "./army.js?v=8.99";
-import { $, $$, askText, closePopMenu, confirmSheet, DB, esc, isPhone, kebabIcon, openPopMenu, openSheet, state, store, toast, uid } from "./core.js?v=8.99";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, factionArmyRules, panelHTML, statsHTML, wargearOptionsHTML, weaponGridHTML } from "./datasheets.js?v=8.99";
-import { buffsFor, reconcileModels, setWeapon, weaponBase } from "./loadout.js?v=8.99";
-import { applyAccent, factionStyle, onSwipeRight } from "./factions.js?v=8.99";
-import { capWords, keywordList, normName, richHTML } from "./text.js?v=8.99";
+import { armyData, attachedGroup, canAttach, canTakeEnhancement, charSlot, detachmentsBudgetOK, enhLimit, evaluateList, listToText, pointSizes, saveList, sizeRules, unitMax } from "./army.js?v=9.10";
+import { $, $$, askText, closePopMenu, confirmSheet, DB, esc, gameFilterHTML, isPhone, kebabIcon, openPopMenu, openSheet, state, store, toast, uid } from "./core.js?v=9.10";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, factionArmyRules, panelHTML, statsHTML, wargearOptionsHTML, weaponGridHTML } from "./datasheets.js?v=9.10";
+import { buffsFor, reconcileModels, setWeapon, weaponBase } from "./loadout.js?v=9.10";
+import { applyAccent, factionStyle, onSwipeRight } from "./factions.js?v=9.10";
+import { capWords, keywordList, normName, richHTML } from "./text.js?v=9.10";
+import { gameOfList, installedGames, installedPacks, listDocs, packById, profileOfList } from "./games.js?v=9.10";
 
-function renderSaved() { renderListsPage(); }const listUI = { mode: "home", id: null, gen: null, sel: null, pane: "unit", filter: "", openWeapons: new Set(), collapsed: new Set() };
-const structuredFactions = () => [...new Set(state.docs.filter(d => d.structured?.datasheets && d.faction).map(d => d.faction))].sort();
+function renderSaved() { renderListsPage(); }const listUI = { mode: "home", id: null, draft: null, game: store.get("rf.listGame", ""), sel: null, pane: "unit", filter: "", openWeapons: new Set(), collapsed: new Set() };
+/** A list's units and detachments: from its own pack when it noted one (see listDocs). */
+const listData = list => armyData(list.faction, listDocs(list));
+const unitWord = list => profileOfList(list).limit?.unit || "pts";
 
 function renderListsPage() {
   const host = $("#listsHost"), tools = $("#listsToolbar"), title = $("#listsTitle");
@@ -21,18 +24,22 @@ function renderListsPage() {
     if (list?.version === 2) return renderListEditor(list);
     listUI.mode = "home";
   }
-  if (listUI.mode === "generate") return renderGenerateForm();
+  if (listUI.mode === "new") return renderNewList();
   title.textContent = "Army Lists";
-  const factions = structuredFactions();
-  tools.innerHTML = `<button class="btn" type="button" data-lb="create" ${factions.length ? "" : "disabled"}>Create list</button>
-    <button class="btn primary" type="button" data-lb="generate" ${factions.length ? "" : "disabled"}>Generate list</button>`;
-  const lists = [...state.lists].sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
+  const ready = installedPacks().some(p => p.factions.length);
+  tools.innerHTML = `<button class="btn primary" type="button" data-lb="new" ${ready ? "" : "disabled"}>New List</button>`;
+  // Saved Lists can be narrowed to one game; games come from the lists themselves as well as the installed packs.
+  const games = [...new Set([...installedGames(), ...state.lists.map(gameOfList).filter(Boolean)])].sort();
+  if (!games.includes(listUI.game)) listUI.game = "";
+  const lists = state.lists.filter(l => !listUI.game || gameOfList(l) === listUI.game)
+    .sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
   host.innerHTML = `
-    ${factions.length ? "" : `<div class="card"><h2>Download a faction first</h2><p>Lists are built from a faction's Game Pack. Download one, then come back here.</p><button class="btn primary" type="button" data-lib-packs>Game Packs</button></div>`}
+    ${ready ? "" : `<div class="card"><h2>Download a Game Pack first</h2><p>Lists are built from a Game Pack. Download one, then come back here.</p><button class="btn primary" type="button" data-lib-packs>Game Packs</button></div>`}
+    ${state.lists.length && games.length ? gameFilterHTML(games, listUI.game, "data-lb-game") : ""}
     ${lists.length ? `<div class="list">${lists.map(l => {
       if (l.version !== 2) return `<div class="list-row"><div class="main"><div class="title">${esc(l.title || "Saved list")}</div><div class="meta">Older list · ${l.points || ""} pts</div></div>
         <button class="btn plain" type="button" data-lb-copy-old="${esc(l.id)}">Copy</button><button class="btn plain danger" type="button" data-lb-delete="${esc(l.id)}">Delete</button></div>`;
-      const r = evaluateList(l), st = factionStyle(l.faction);
+      const r = evaluateList(l), st = factionStyle(l.faction), limit = profileOfList(l).limit;
       // A box per list in its faction's colours and symbol; swipe left (touch) or the trash (desktop) to delete.
       return `<div class="lb-listswipe">
         <div role="button" tabindex="0" class="lb-listcard${st.img ? " has-mark" : ""}" data-lb-open="${esc(l.id)}" style="--c1:${st.c1};--c2:${st.c2}">
@@ -40,50 +47,64 @@ function renderListsPage() {
             <div class="lb-lc-name">${esc(l.name)}</div>
             <div class="lb-lc-fac">${esc(l.faction)}</div>
             ${l.detachments.length ? `<div class="lb-lc-dets">${l.detachments.map(d => `<div>${esc(d)}</div>`).join("")}</div>` : ""}
-            <div class="lb-lc-pts"><b>${r.total.toLocaleString()}</b> / ${l.points.toLocaleString()} pts${r.issues.length ? ` <span class="lb-warn lb-hazard" title="${r.issues.length} to fix" aria-label="${r.issues.length} to fix"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 3 2 20.5h20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.2" fill="currentColor"/></svg>${r.issues.length}</span>` : ""}</div>
+            <div class="lb-lc-pts"><b>${r.total.toLocaleString()}</b>${limit ? ` / ${l.points.toLocaleString()}` : ""} ${esc(unitWord(l))}${r.issues.length ? ` <span class="lb-warn lb-hazard" title="${r.issues.length} to fix" aria-label="${r.issues.length} to fix"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 3 2 20.5h20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.2" fill="currentColor"/></svg>${r.issues.length}</span>` : ""}</div>
           </div>
           ${st.img ? `<img class="lb-lc-mark" src="${esc(st.img)}" alt="">` : ""}
           <button type="button" class="kebab-btn lb-lc-kebab" data-lb-listmenu="${esc(l.id)}" data-menu-key="l:${esc(l.id)}" title="More" aria-label="More options for ${esc(l.name)}" aria-haspopup="menu">${kebabIcon()}</button>
         </div></div>`;
-    }).join("")}</div>` : factions.length ? `<div class="empty">No lists yet. Create one yourself, or let the app generate one from a description.</div>` : ""}`;
+    }).join("")}</div>` : ready ? `<div class="empty">No lists yet. Start one with New List.</div>` : ""}`;
 }
 
-function renderGenerateForm() {
-  const g = listUI.gen ||= { faction: structuredFactions()[0] || "", points: (p => pointSizes().includes(p) ? p : pointSizes().at(-1))(store.get("rf.points", 2000)), vibe: "", pick: true, chosen: [] };
-  $("#listsTitle").textContent = "Generate List";
+/** New List: the choices in the order the site map gives them (Game, Edition / Format, Faction / Team, List Limit),
+ *  then List Options and Add Units in the editor. A step a game's pack doesn't have simply isn't shown. */
+function draftChoices() {
+  const d = listUI.draft ||= {};
+  const packs = installedPacks().filter(p => p.factions.length);
+  const games = [...new Set(packs.map(p => p.game))];
+  if (!games.includes(d.game)) d.game = games.includes(listUI.game) ? listUI.game : games[0];
+  const editions = packs.filter(p => p.game === d.game);
+  const pack = editions.find(p => p.bundleId === d.bundleId) || editions.at(-1);
+  d.bundleId = pack?.bundleId;
+  if (!pack) return { d, games, editions, pack };
+  if (!pack.factions.includes(d.faction)) d.faction = pack.factions[0];
+  const { profile } = pack;
+  if (!profile.formats.includes(d.format)) d.format = profile.formats[0] || "";
+  // Warhammer 40,000's sizes come from its Core Rules, so an update that changes them is picked up.
+  const sizes = !profile.limit ? [] : profile.listRules === "wh40k" ? pointSizes() : profile.limit.sizes;
+  if (!sizes.includes(d.points)) d.points = sizes.includes(store.get("rf.points", 2000)) ? store.get("rf.points", 2000) : sizes.at(-1) || 0;
+  return { d, games, editions, pack, sizes };
+}
+function renderNewList() {
+  const { d, games, editions, pack, sizes } = draftChoices();
+  if (!pack) { listUI.mode = "home"; return renderListsPage(); }
+  const { profile } = pack;
+  $("#listsTitle").textContent = "New List";
   $("#listsToolbar").innerHTML = `<button class="btn" type="button" data-lb="home">Cancel</button>`;
-  const data = armyData(g.faction);
-  const rules = sizeRules(g.points);
-  const chosen = data.detachments.filter(d => g.chosen.includes(d.name));
-  const dpUsed = chosen.reduce((s, d) => s + d.dp, 0);
-  const takenTags = new Set(chosen.map(d => d.unique).filter(Boolean));
+  const select = (id, label, options, value) => `<div class="field"><label for="${id}">${esc(label)}</label>
+    <select class="select" id="${id}" data-new style="width:100%">${options.map(([v, t]) => `<option value="${esc(v)}" ${v === value ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>`;
+  const rules = profile.listRules === "wh40k" ? sizeRules(d.points) : null;
   $("#listsHost").innerHTML = `
     <div class="card stack">
-      <div class="row">
-        <div class="field"><label for="genFaction">Faction</label>
-          <select class="select" id="genFaction" style="width:100%">${structuredFactions().map(f => `<option ${f === g.faction ? "selected" : ""}>${esc(f)}</option>`).join("")}</select></div>
-        <div class="field"><label>Points</label>
-          <div class="segmented" id="genPoints">${pointSizes().map(p => `<button type="button" data-v="${p}" aria-pressed="${p === g.points}">${p}</button>`).join("")}</div>
-          <span class="hint">${rules.name}: ${rules.dp} detachment points, up to ${rules.enh} enhancements, ${rules.dup} copies of a unit (Battleline ${rules.dup * 2}).</span></div>
-      </div>
-      <div class="field"><label for="genVibe">What should the army feel like?</label>
-        <textarea class="input" id="genVibe" placeholder="e.g. Deathwing Terminators teleporting onto objectives, a few Ravenwing bikes for speed, no tanks">${esc(g.vibe)}</textarea>
-        <span class="hint">Mention playstyle, units you want, models you own, or things to avoid.</span></div>
-      <div class="field"><label>Detachments</label>
-        <div class="segmented" id="genPick"><button type="button" data-v="pick" aria-pressed="${g.pick}">Pick for me</button><button type="button" data-v="choose" aria-pressed="${!g.pick}">Let me choose</button></div>
-        ${g.pick ? "" : `<div class="hint">${dpUsed} of ${rules.dp} DP used${rules.name === "Incursion" ? " (a single 3 DP detachment is also allowed)" : ""}</div>
-          <div class="list lb-detpick">${data.detachments.slice().sort((a, b) => a.name.localeCompare(b.name)).map(d => {
-            const on = g.chosen.includes(d.name);
-            const blocked = !on && ((d.unique && takenTags.has(d.unique)) || !detachmentsBudgetOK([...chosen, d], rules));
-            return `<label class="list-row ${blocked ? "lb-blocked" : ""}"><input type="checkbox" data-gen-det="${esc(d.name)}" ${on ? "checked" : ""} ${blocked ? "disabled" : ""}>
-              <span class="main"><span class="title">${esc(d.name)}</span><span class="meta" style="display:block">${d.dp} DP${d.unique ? ` · Unique: ${esc(d.unique)}` : ""}</span></span></label>`;
-          }).join("")}</div>`}
-      </div>
-      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-        <button class="btn primary large" type="button" id="genGo">Generate list</button>
-        <span class="check problem hidden" id="genError"></span>
-      </div>
+      ${select("newGame", "Game", games.map(g => [g, g]), d.game)}
+      ${select("newEdition", "Edition", editions.map(p => [p.bundleId, p.edition]), d.bundleId)}
+      ${profile.formats.length ? select("newFormat", "Format", profile.formats.map(f => [f, f]), d.format) : ""}
+      ${select("newFaction", profile.teamLabel, pack.factions.map(f => [f, f]), d.faction)}
+      ${sizes.length ? `<div class="field"><label>${esc(profile.limit.label)} limit</label>
+        <div class="segmented" id="newPoints">${sizes.map(p => `<button type="button" data-v="${p}" aria-pressed="${p === d.points}">${p}</button>`).join("")}</div>
+        ${rules ? `<span class="hint">${rules.name}: ${rules.dp} detachment points, up to ${rules.enh} enhancements, ${rules.dup} copies of a unit (Battleline ${rules.dup * 2}).</span>` : ""}</div>` : ""}
+      <div class="field"><label for="newName">List name</label><input class="input" id="newName" maxlength="60" placeholder="${esc(`${d.faction} list`)}" value="${esc(d.name || "")}" autocomplete="off"></div>
+      <div><button class="btn primary large" type="button" id="newGo">${profile.listOptions === "detachments" ? "Choose detachments" : "Add units"}</button></div>
     </div>`;
+}
+async function createList() {
+  const { d, pack } = draftChoices();
+  if (!pack) return;
+  const list = { id: uid(), version: 2, name: d.name?.trim() || `${d.faction} list`, game: pack.game, bundleId: pack.bundleId, format: d.format, faction: d.faction, points: d.points, detachments: [], units: [], createdAt: Date.now(), updatedAt: Date.now() };
+  if (d.points) store.set("rf.points", d.points);
+  await saveList(list, true);
+  listUI.draft = null; listUI.mode = "edit"; listUI.id = list.id; listUI.sel = null; listUI.pane = isPhone() ? "list" : "unit";
+  renderListsPage();
+  if (pack.profile.listOptions === "detachments") openDetachmentPicker(list);
 }
 
 /** One weapon area per model type: tick what they carry, with how many of them carry it. */
@@ -208,7 +229,7 @@ function lbEquipEnh(list, id, slot, name, from) {
 
 /** "Equip to this unit?" — moves it straight over, or asks which unit gives it up when several have it. */
 function lbMoveEnh(list, d) {
-  const data = armyData(list.faction), r = evaluateList(list, data);
+  const data = listData(list), r = evaluateList(list, data);
   if (d.from) return lbEquipEnh(list, d.lbEnhmove, d.slot, d.name);   // a partner in the same attached unit gives up theirs
   const holders = r.entries.filter(o => o.id !== d.lbEnhmove && (o.enh === d.name || o.upg === d.name));
   if (holders.length <= 1) return lbEquipEnh(list, d.lbEnhmove, d.slot, d.name, holders[0]?.id);
@@ -238,7 +259,9 @@ function lbInspector(list, r, data) {
     : `<span class="lb-subtle">${x.models} model${x.models === 1 ? "" : "s"}</span>`;
 
   let attach = "";
-  if (u.character) {
+  const wh40k = profileOfList(list).listRules === "wh40k";
+  if (!wh40k) attach = "";   // attaching characters is a Warhammer 40,000 rule
+  else if (u.character) {
     const slot = charSlot(u);
     const hosts = r.entries.filter(h => h.unit && !h.unit.character && canAttach(u, h.unit, slot) && (h.id === x.attachTo || !r.entries.some(o => o.attachTo === h.id && (o.slot || charSlot(o.unit)) === slot)));
     // Attaching can't give one unit two enhancements (Core Rules 25.04).
@@ -270,10 +293,10 @@ function lbInspector(list, r, data) {
   const enhHTML = lbEnhChecklist(x, r, false) + lbEnhChecklist(x, r, true);
   return `
     <div class="lb-insp-head">
-      <div class="lb-insp-title"><h2>${esc(unitLabel(list, x) || u.name)}<button class="lb-pencil" type="button" data-lb-unitname="${x.id}" title="Rename unit" aria-label="Rename unit">${PENCIL_SVG}</button></h2><div class="lb-insp-cost">${x.total}<span> pts</span></div></div>${unitLabel(list, x) ? `<div class="lb-insp-orig">${esc(u.name)}</div>` : ""}
+      <div class="lb-insp-title"><h2>${esc(unitLabel(list, x) || u.name)}<button class="lb-pencil" type="button" data-lb-unitname="${x.id}" title="Rename unit" aria-label="Rename unit">${PENCIL_SVG}</button></h2><div class="lb-insp-cost">${x.total}<span> ${esc(unitWord(list))}</span></div></div>${unitLabel(list, x) ? `<div class="lb-insp-orig">${esc(u.name)}</div>` : ""}
       <div class="lb-insp-bar">${size}
-        ${u.character ? `<button class="btn${x.warlord ? " lb-on" : ""}" type="button" data-lb-warlord="${x.id}">${x.warlord ? "★ Warlord" : "☆ Make Warlord"}</button>` : ""}
-        ${reserveButtons(x)}
+        ${u.character && profileOfList(list).listRules === "wh40k" ? `<button class="btn${x.warlord ? " lb-on" : ""}" type="button" data-lb-warlord="${x.id}">${x.warlord ? "★ Warlord" : "☆ Make Warlord"}</button>` : ""}
+        ${profileOfList(list).listRules === "wh40k" ? reserveButtons(x) : ""}
         <span class="lb-insp-acts"><button class="btn lb-iconbtn" type="button" data-lb-dup="${x.id}" ${data && lbAtMax(u, r) ? "disabled" : ""} title="Duplicate" aria-label="Duplicate">${DUP_SVG}<span class="lb-btntext">Duplicate</span></button>
         <button class="btn danger lb-iconbtn" type="button" data-lb-remove="${x.id}" title="Remove" aria-label="Remove">${TRASH_MID}<span class="lb-btntext">Remove</span></button></span></div>
     </div>
@@ -307,6 +330,24 @@ const reserveCap = (list, kind) => Math.floor(list.points * (kind === "deepstrik
 function reserveButtons(x) {
   const opts = [["", "Not in Reserves"], ...RESERVE_KINDS];
   return `<div class="lb-reserve" role="group" aria-label="Reserves">${opts.map(([v, label]) => `<button type="button" class="btn${(x.reserve || "") === v ? " lb-on" : ""}" data-lb-reserve="${x.id}" data-v="${v}">${esc(label)}</button>`).join("")}</div>`;
+}
+
+/** Export is the optional last step: copy the list as text, or keep it as a .txt file. */
+function openExportSheet(list) {
+  const text = listToText(list);
+  const d = openSheet(`
+    <div class="sheet-head"><h2>Export</h2><p>${esc(list.name)}</p></div>
+    <div class="sheet-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn" type="button" id="expFile">Download file</button><button class="btn primary" type="button" id="expCopy">Copy as text</button></div>`);
+  d.querySelector("#expCopy").onclick = async () => {
+    d.close();
+    try { await navigator.clipboard.writeText(text); toast("List copied"); } catch { toast("Couldn't copy here"); }
+  };
+  d.querySelector("#expFile").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+    a.download = `${String(list.name).replace(/[^\w\- ]+/g, "").trim() || "army-list"}.txt`;
+    a.click(); URL.revokeObjectURL(a.href); d.close();
+  };
 }
 
 function lbGroupOf(u) { return DATASHEET_GROUPS.findIndex(([, test]) => test(u.kws)); }
@@ -357,11 +398,12 @@ function lbListColumn(list, r) {
     const note = kind === "strategic" && dsPts ? ` (includes ${dsPts} pts going to Deep Strike)` : "";
     return `<div class="lb-grp lb-reservegrp"><div class="lb-grp-title">${esc(title)} · ${items.length}<span class="lb-reservepts ${over ? "over" : ""}">${pts} / ${cap} pts${note}</span></div>${items.map(card).join("")}</div>`;
   }).join("");
-  const pct = Math.min(100, Math.round(r.total / list.points * 100));
+  const profile = profileOfList(list), unit = unitWord(list), wh40k = profile.listRules === "wh40k";
+  const pct = list.points ? Math.min(100, Math.round(r.total / list.points * 100)) : 0;
   const enhCount = r.enhCount;
   const st = factionStyle(list.faction);
   // Each chosen detachment on its own line, in the faction's colours, right above the units.
-  const dets = `<div class="lb-detbox" style="--c1:${st.c1};--c2:${st.c2}">
+  const dets = profile.listOptions !== "detachments" ? "" : `<div class="lb-detbox" style="--c1:${st.c1};--c2:${st.c2}">
       ${list.detachments.map(d => { const dd = r.dets.find(x => x.name === d);
         return `<div class="lb-detline"><span class="lb-detname">${esc(d)}</span>${dd?.unique ? `<span class="lb-detuq" title="Unique: ${esc(dd.unique)}">◆ ${esc(dd.unique)}</span>` : ""}${dd ? `<span class="lb-detdp">${dd.dp} DP</span>` : ""}</div>`; }).join("")
         || `<div class="lb-subtle">No detachment chosen</div>`}
@@ -369,13 +411,13 @@ function lbListColumn(list, r) {
     </div>`;
   return `
     <div class="lb-listhead">
-      <div class="lb-actions"><button class="btn" type="button" data-lb="copy">Copy as text</button><button class="btn danger" type="button" data-lb-delete="${list.id}">Delete list</button></div>
+      <div class="lb-actions"><button class="btn primary" type="button" data-lb="check">Check &amp; Save</button><button class="btn" type="button" data-lb="export">Export</button><button class="btn danger" type="button" data-lb-delete="${list.id}">Delete list</button></div>
       <div class="lb-namebar"><h2>${esc(list.name)}</h2><button class="lb-pencil" type="button" data-lb-rename="${list.id}" title="Rename list" aria-label="Rename list">${PENCIL_SVG}</button></div>
-      <div class="lb-meta">${esc(list.faction)} · ${r.rules.name}</div>
-      <div class="lb-pts"><b class="${r.left < 0 ? "over" : ""}">${r.total.toLocaleString()}</b> / ${list.points.toLocaleString()} pts · ${r.entries.length} unit${r.entries.length === 1 ? "" : "s"}</div>
-      <div class="lb-bar"><span class="${r.left < 0 ? "over" : ""}" style="width:${pct}%"></span></div>
-      <div class="lb-meta">${r.dpUsed} of ${r.rules.dp} DP · ${enhCount} of ${r.rules.enh} enhancements</div>
-      ${r.issues.length ? `<div class="lb-issues">${r.issues.map(i => `<div>⚠︎ ${esc(i)}</div>`).join("")}</div>` : `<div class="lb-ok">✓ Legal for ${r.rules.name}</div>`}
+      <div class="lb-meta">${esc([gameOfList(list), list.format, list.faction, wh40k ? r.rules.name : ""].filter(Boolean).join(" · "))}</div>
+      <div class="lb-pts"><b class="${list.points && r.left < 0 ? "over" : ""}">${r.total.toLocaleString()}</b>${list.points ? ` / ${list.points.toLocaleString()}` : ""} ${esc(unit)} · ${r.entries.length} unit${r.entries.length === 1 ? "" : "s"}</div>
+      ${list.points ? `<div class="lb-bar"><span class="${r.left < 0 ? "over" : ""}" style="width:${pct}%"></span></div>` : ""}
+      ${wh40k ? `<div class="lb-meta">${r.dpUsed} of ${r.rules.dp} DP · ${enhCount} of ${r.rules.enh} enhancements</div>` : ""}
+      ${r.issues.length ? `<div class="lb-issues">${r.issues.map(i => `<div>⚠︎ ${esc(i)}</div>`).join("")}</div>` : `<div class="lb-ok">✓ ${wh40k ? `Legal for ${r.rules.name}` : "Within the pack's limits"}</div>`}
       ${list.generated?.notes?.length ? `<details class="more"><summary>Why this list</summary><ul class="lb-notes">${list.generated.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>` : ""}
       ${dets}
     </div>
@@ -387,19 +429,19 @@ function lbAddColumn(list, r, data) {
   const groups = DATASHEET_GROUPS.map(([title]) => ({ title, items: [] }));
   for (const u of data.units) groups[lbGroupOf(u)].items.push(u);
   return `
-    <div class="lb-addhead"><div class="lb-addtitle">Add units <span class="lb-subtle">· ${Math.max(0, r.left)} pts left</span></div>
+    <div class="lb-addhead"><div class="lb-addtitle">Add units ${list.points ? `<span class="lb-subtle">· ${Math.max(0, r.left)} ${esc(unitWord(list))} left</span>` : ""}</div>
       <input class="input" id="lbAddFilter" placeholder="Search units…" value="${esc(listUI.filter || "")}" autocomplete="off"></div>
     ${groups.filter(g => g.items.length).map(g => `<details class="lb-grp lb-addgrp" data-addgrp="${esc(g.title)}" ${listUI.collapsed.has(g.title) ? "" : "open"}><summary class="lb-grp-title">${esc(g.title)} · ${g.items.length}</summary>
       ${g.items.sort((a, b) => a.name.localeCompare(b.name)).map(u => {
         const n = r.entries.filter(e => e.key === u.key).length, max = unitMax(u, r.rules), full = lbAtMax(u, r);
         return `<button type="button" class="lb-addrow${full ? " full" : ""}" data-lb-addunit="${esc(u.key)}" data-name="${esc(normName(u.name))}" ${full ? 'disabled aria-disabled="true"' : ""}>
-          <span class="lb-plus">+</span><span class="lb-aname">${esc(u.name)}<span class="lb-subtle">${n ? `${n} in list · ` : ""}max ${max}</span></span>
+          <span class="lb-plus">+</span><span class="lb-aname">${esc(u.name)}<span class="lb-subtle">${n ? `${n} in list` : ""}${Number.isFinite(max) ? `${n ? " · " : ""}max ${max}` : ""}</span></span>
           <span class="lb-ccost">${u.options[0].points}</span></button>`;
       }).join("")}</details>`).join("")}`;
 }
 
 function renderListEditor(list) {
-  const data = armyData(list.faction);
+  const data = listData(list);
   // Upgrades live in their own slot; older lists kept them with enhancements.
   const pool = data.detachments.flatMap(d => d.enhancements);
   for (const e of list.units) {
@@ -416,7 +458,7 @@ function renderListEditor(list) {
     ? `<button class="btn lb-titleback" type="button" data-lb-pane="list">‹ <span>${esc(list.name || "List")}</span></button>`
     : `<button class="btn lb-titleback" type="button" data-lb="home">‹ Lists</button>`;
   $("#listsToolbar").innerHTML = `
-    <div class="lb-left ${r.left < 0 ? "over" : ""}"><span>${Math.abs(r.left).toLocaleString()}</span> <i class="lb-w">points</i> ${r.left < 0 ? "over" : "left"}</div>`;
+    <div class="lb-left ${list.points && r.left < 0 ? "over" : ""}"><span>${Math.abs(list.points ? r.left : r.total).toLocaleString()}</span> <i class="lb-w">${esc(unitWord(list) === "pts" ? "points" : unitWord(list))}</i> ${!list.points ? "total" : r.left < 0 ? "over" : "left"}</div>`;
   const host = $("#listsHost");
   const keep = {};
   for (const c of host.querySelectorAll(".lb-col")) keep[c.dataset.col] = c.scrollTop;
@@ -444,7 +486,7 @@ function lbApplyFilter() {
 /** Adds or removes a weapon for one model type; swaps happen automatically where the datasheet says what it replaces. */
 function lbChangeWeapon(list, d, how) {
   const e = list.units.find(u => u.id === d.entry);
-  const data = armyData(list.faction);
+  const data = listData(list);
   const x = evaluateList(list, data).entries.find(o => o.id === d.entry);
   const gr = x?.loadout?.find(g => g.name === d.group);
   if (!e || !gr) return;
@@ -467,7 +509,7 @@ function lbJumpTo(list, id) {
 }
 
 function openDetachmentPicker(list) {
-  const data = armyData(list.faction);
+  const data = listData(list);
   const rules = sizeRules(list.points);
   const draw = () => {
     const chosen = data.detachments.filter(d => list.detachments.includes(d.name));
@@ -493,29 +535,6 @@ function openDetachmentPicker(list) {
     });
   };
   draw();
-}
-
-function openCreateSheet() {
-  const factions = structuredFactions();
-  const d = openSheet(`
-    <div class="sheet-head"><h2>Create list</h2><p>Build it yourself, unit by unit.</p></div>
-    <div class="sheet-body">
-      <div class="field"><label for="newName">Name</label><input class="input" id="newName" placeholder="My army"></div>
-      <div class="field"><label for="newFaction">Faction</label><select class="select" id="newFaction" style="width:100%">${factions.map(f => `<option>${esc(f)}</option>`).join("")}</select></div>
-      <div class="field"><label>Points</label><div class="segmented" id="newPoints">${pointSizes().map(p => `<button type="button" data-v="${p}" aria-pressed="${p === 2000}">${p}</button>`).join("")}</div></div>
-    </div>
-    <div class="sheet-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" id="newGo">Create</button></div>`);
-  let pts = 2000;
-  $$("#newPoints button").forEach(b => b.onclick = () => { pts = +b.dataset.v; $$("#newPoints button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
-  $("#newGo").onclick = () => {
-    const faction = $("#newFaction").value;
-    const list = { id: uid(), version: 2, name: $("#newName").value.trim() || `${faction} ${pts}`, faction, points: pts, detachments: [], units: [], createdAt: Date.now(), updatedAt: Date.now() };
-    saveList(list, true);
-    d.close();
-    listUI.mode = "edit"; listUI.id = list.id; listUI.sel = null; listUI.pane = isPhone() ? "list" : "unit";
-    renderListsPage();
-    openDetachmentPicker(list);
-  };
 }
 
 /* The ⋮ menu on an army list's box or a unit's box: Duplicate and Delete. */
@@ -552,15 +571,18 @@ function wireListBuilder() {
     const act = t.closest("[data-lb]")?.dataset.lb;
     const list = state.lists.find(l => l.id === listUI.id);
     if (act === "home") { listUI.mode = "home"; return renderListsPage(); }
-    if (act === "generate") { listUI.mode = "generate"; return renderListsPage(); }
-    if (act === "create") return openCreateSheet();
+    if (act === "new") { listUI.mode = "new"; listUI.draft = null; return renderListsPage(); }
+    const gf = t.closest("[data-lb-game]");
+    if (gf) { listUI.game = gf.dataset.lbGame; store.set("rf.listGame", listUI.game); return renderListsPage(); }
     if (act === "add" && list) { listUI.pane = "add"; return renderListEditor(list); }
     if (act === "detachments" && list) return openDetachmentPicker(list);
-    if (act === "copy" && list) {
-      const text = listToText(list);
-      try { await navigator.clipboard.writeText(text); toast("List copied"); } catch { toast("Couldn't copy here"); }
-      return;
+    if (act === "check" && list) {
+      // Lists save themselves as you go; this writes it now and says where it stands against the pack's rules.
+      await saveList(list, true);
+      const n = evaluateList(list).issues.length;
+      return toast(n ? `Saved, with ${n} thing${n === 1 ? "" : "s"} to fix` : "Saved: the list passes its checks");
     }
+    if (act === "export" && list) return openExportSheet(list);
     const open = !t.closest("[data-lb-delete], [data-lb-listmenu], .lb-menu") && t.closest("[data-lb-open]");
     if (open) { listUI.mode = "edit"; listUI.id = open.dataset.lbOpen; listUI.sel = null; listUI.pane = isPhone() ? "list" : "unit"; return renderListsPage(); }
     const uren = t.closest("[data-lb-unitname]");
@@ -607,21 +629,9 @@ function wireListBuilder() {
     }
     const old = t.closest("[data-lb-copy-old]");
     if (old) { try { await navigator.clipboard.writeText(state.lists.find(l => l.id === old.dataset.lbCopyOld)?.text || ""); toast("Copied"); } catch {} return; }
-    if (t.id === "genGo") {
-      const g = listUI.gen;
-      g.vibe = $("#genVibe").value;
-      try {
-        const made = generateList({ faction: g.faction, points: g.points, vibe: g.vibe, detachments: g.pick ? null : g.chosen });
-        await saveList(made, true);
-        listUI.mode = "edit"; listUI.id = made.id; listUI.sel = null; listUI.pane = isPhone() ? "list" : "unit";
-        renderListsPage();
-        toast("List generated");
-      } catch (err) { const box = $("#genError"); box.textContent = err.message; box.classList.remove("hidden"); }
-    }
-    const pb = t.closest("#genPoints button");
-    if (pb) { listUI.gen.vibe = $("#genVibe").value; listUI.gen.points = +pb.dataset.v; store.set("rf.points", listUI.gen.points); listUI.gen.chosen = []; return renderGenerateForm(); }
-    const pk = t.closest("#genPick button");
-    if (pk) { listUI.gen.vibe = $("#genVibe").value; listUI.gen.pick = pk.dataset.v === "pick"; return renderGenerateForm(); }
+    if (t.id === "newGo") return createList();
+    const pb = t.closest("#newPoints button");
+    if (pb) { listUI.draft.points = +pb.dataset.v; return renderNewList(); }
     if (!list) return;
     // Delete from the trash icon on a unit card (checked before the card's own click).
     const um = t.closest("[data-lb-unitmenu]");
@@ -662,11 +672,11 @@ function wireListBuilder() {
     const addu = t.closest("[data-lb-addunit]");
     if (addu) {
       if (addu.disabled) return;
-      const data = armyData(list.faction);
+      const data = listData(list);
       const u = data.units.find(x => x.key === addu.dataset.lbAddunit);
       if (!u || lbAtMax(u, evaluateList(list, data))) return;
       const e = { id: uid(), key: u.key, models: u.options[0].models, enh: null, upg: null, attachTo: null, slot: null, warlord: false, gear: {} };
-      if (u.character && !list.units.some(x => x.warlord)) e.warlord = true;
+      if (u.character && profileOfList(list).listRules === "wh40k" && !list.units.some(x => x.warlord)) e.warlord = true;
       list.units.push(e);
       if (!isPhone()) listUI.sel = e.id;
       saveList(list); renderListEditor(list);
@@ -679,7 +689,7 @@ function wireListBuilder() {
       if (!c || lead.disabled) return;
       if (c.attachTo === host) { c.attachTo = null; c.slot = null; }
       else {
-        const data = armyData(list.faction);
+        const data = listData(list);
         // One leader (and one support character) per unit: the one already there steps off.
         const before = list.units.filter(o => o.id !== c.id && o.attachTo === host && (o.slot || charSlot(data.units.find(z => z.key === o.key) || {})) === slot);
         for (const o of before) { o.attachTo = null; o.slot = null; }
@@ -691,7 +701,7 @@ function wireListBuilder() {
     const at = t.closest("[data-lb-attachto]");
     if (at) {
       const c = list.units.find(u => u.id === listUI.sel);
-      const u = c && armyData(list.faction).units.find(x => x.key === c.key);
+      const u = c && listData(list).units.find(x => x.key === c.key);
       if (!c || !u) return;
       c.attachTo = at.dataset.lbAttachto || null; c.slot = c.attachTo ? charSlot(u) : null;
       saveList(list); return renderListEditor(list);
@@ -721,12 +731,9 @@ function wireListBuilder() {
   });
   view.addEventListener("change", e => {
     const t = e.target;
-    if (t.id === "genFaction") { listUI.gen.vibe = $("#genVibe").value; listUI.gen.faction = t.value; listUI.gen.chosen = []; return renderGenerateForm(); }
-    if (t.dataset.genDet) {
-      listUI.gen.vibe = $("#genVibe").value;
-      const g = listUI.gen;
-      g.chosen = t.checked ? [...g.chosen, t.dataset.genDet] : g.chosen.filter(n => n !== t.dataset.genDet);
-      return renderGenerateForm();
+    if (t.matches("[data-new]")) {
+      listUI.draft[{ newGame: "game", newEdition: "bundleId", newFormat: "format", newFaction: "faction" }[t.id]] = t.value;
+      return renderNewList();
     }
     const list = state.lists.find(l => l.id === listUI.id);
     if (!list) return;
@@ -737,14 +744,14 @@ function wireListBuilder() {
     }
     else if (t.matches("[data-lb-attach]")) {
       const c = entry(t.dataset.lbAttach);
-      const u = armyData(list.faction).units.find(x => x.key === c.key);
+      const u = listData(list).units.find(x => x.key === c.key);
       c.attachTo = t.value || null; c.slot = t.value ? charSlot(u) : null;
     } else return;
     saveList(list);
     renderListEditor(list);
   });
   view.addEventListener("input", e => {
-    if (e.target.id === "genVibe" && listUI.gen) listUI.gen.vibe = e.target.value;
+    if (e.target.id === "newName" && listUI.draft) listUI.draft.name = e.target.value;
     if (e.target.id === "lbAddFilter") { listUI.filter = e.target.value; lbApplyFilter(); }
   });
   // Remember which weapon bars are open, so they stay open after changes.

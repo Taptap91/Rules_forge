@@ -3,10 +3,11 @@
  * A record keeps both players' names as they were when the battle was played: your player name (Settings → Player)
  * and, when two devices are synced, your opponent's. Without a name, "You" and "Opponent" are shown.
  */
-import { $, esc, openSheet, settingsTabsHTML, store, toast } from "../js/core.js?v=8.99";
-import { factionStyle } from "../js/factions.js?v=8.99";
-import { renderSetup, resumeSetup, wireSetup } from "./setup.js?v=8.99";
-import { pausedBattles } from "./tracker.js?v=8.99";
+import { $, esc, gameFilterHTML, openSheet, settingsTabsHTML, store, toast } from "../js/core.js?v=9.10";
+import { gameOfFaction, installedGames } from "../js/games.js?v=9.10";
+import { factionStyle } from "../js/factions.js?v=9.10";
+import { renderSetup, resumeSetup, wireSetup } from "./setup.js?v=9.10";
+import { pausedBattles } from "./tracker.js?v=9.10";
 
 /* A battle record:
    { id, date: ms, you: { name, faction, score }, opponent: { name, faction, score }, ...more to come with the battle itself } */
@@ -67,11 +68,18 @@ function renderBattlePage() {
   const host = $("#battleHost");
   if (!host) return;
   if (host.classList.contains("bs-on") || resumeSetup()) return renderSetup();   // setting up a battle
-  const list = battles();
+  // Records can be narrowed to one game. Battles saved before games were noted are placed by your faction.
+  const all = battles(), gameOf = b => b.game || gameOfFaction(b.you?.faction);
+  const games = [...new Set([...installedGames(), ...all.map(gameOf).filter(Boolean)])].sort();
+  let game = store.get("rf.recordGame", "");
+  if (!games.includes(game)) game = "";
+  const list = all.filter(b => !game || gameOf(b) === game);
   const paused = pausedBattles();
   host.innerHTML = `<button type="button" class="bt-start" data-bt-start>${SWORDS}New Battle</button>
-    ${paused.length ? `<div class="bt-label">In progress · ${paused.length}</div>${paused.map(pausedHTML).join("")}` : ""}
-    ${list.length ? `<div class="bt-label">Previous battles · ${list.length}</div>${list.map(recordHTML).join("")}` : ""}
+    ${paused.length ? `<div class="bt-label">Resume Battle · ${paused.length}</div>${paused.map(pausedHTML).join("")}` : ""}
+    <div class="bt-label">Records · ${list.length}</div>
+    ${all.length && games.length ? gameFilterHTML(games, game, "data-bt-game") : ""}
+    ${list.map(recordHTML).join("")}
     ${statsHTML(list)}`;
 }
 
@@ -93,6 +101,10 @@ function openPlayerSheet(first = false) {
 const askForAccountOnce = () => { if (!store.get("rf.accountAsked", false) && !playerName()) openPlayerSheet(true); };
 
 function wireBattlePage() {
+  $("#view-battle").addEventListener("click", e => {
+    const g = e.target.closest("[data-bt-game]");
+    if (g) { store.set("rf.recordGame", g.dataset.btGame); renderBattlePage(); }
+  });
   wireSetup(renderBattlePage);
 }
 

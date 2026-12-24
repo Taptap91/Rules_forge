@@ -1,13 +1,13 @@
 /* RulesForge · library.js
  * Library page: the document list — everything in it comes from a downloaded Game Pack (packs.js).
  */
-import { DB, esc, icon, kebabIcon, KINDS, KNOWN_FACTIONS, openPopMenu, state, toast, uid } from "./core.js?v=8.99";
-import { factionStyle } from "./factions.js?v=8.99";
-import { structuredToLibrary } from "./datasheets.js?v=8.99";
-import { readXlsx, structuredFromWorkbook, coreRulesFromWorkbook } from "./excel.js?v=8.99";
-import { editionLabel, effectiveRules, isReferenceDoc, isRulesDoc } from "./rules-doc.js?v=8.99";
-import { factionMatches } from "./search.js?v=8.99";
-import { packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=8.99";
+import { DB, esc, icon, kebabIcon, KINDS, KNOWN_FACTIONS, openPopMenu, state, toast, uid } from "./core.js?v=9.10";
+import { factionStyle } from "./factions.js?v=9.10";
+import { structuredToLibrary } from "./datasheets.js?v=9.10";
+import { readXlsx, structuredFromWorkbook, coreRulesFromWorkbook } from "./excel.js?v=9.10";
+import { editionLabel, effectiveRules, isReferenceDoc, isRulesDoc } from "./rules-doc.js?v=9.10";
+import { factionMatches } from "./search.js?v=9.10";
+import { packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=9.10";
 
 /** Imports one Game Pack workbook - every Game Pack download (packs.js) goes through this. A "core" component
  *  (the Core Rules workbook) is read by coreRulesFromWorkbook; every other workbook is a faction, read by
@@ -53,7 +53,9 @@ async function storeDoc(doc, replaced) {
 
 /** Stores converted faction data, replacing any earlier data for the same faction so the newest import is the one used. */
 async function replaceFaction(doc, label = doc.title) {
-  const same = state.docs.filter(d => d.structured?.datasheets && doc.faction && factionMatches(d.faction, doc.faction));
+  // Only within the same game: two games may well have factions that share a name.
+  const same = state.docs.filter(d => d.structured?.datasheets && doc.faction && factionMatches(d.faction, doc.faction)
+    && (!doc.pack?.game || !d.pack?.game || d.pack.game === doc.pack.game));
   // Adding the faction again keeps the PDF's icon (when the new file has none) and your banner image.
   if (!doc.icon) { const old = same.find(d => d.icon); if (old) doc.icon = old.icon; }
   if (!doc.banner) { const old = same.find(d => d.banner); if (old) doc.banner = old.banner; }
@@ -106,8 +108,7 @@ function libraryHTML() {
     if (!bundleGroups.has(id)) bundleGroups.set(id, { title: d.pack.bundleTitle || id, docs: [] });
     bundleGroups.get(id).docs.push(d);
   }
-  // No group-title label here — the page's own header already says "Game Packs".
-  const bundlesHTML = bundleGroups.size ? `<div class="lib-cards">${[...bundleGroups.entries()].sort((a, b) => a[1].title.localeCompare(b[1].title)).map(([id, g]) => bundleCard(id, g.title, g.docs)).join("")}</div>` : "";
+  const bundlesHTML = bundleGroups.size ? `<div class="group-title">Downloaded Games</div><div class="lib-cards">${[...bundleGroups.entries()].sort((a, b) => a[1].title.localeCompare(b[1].title)).map(([id, g]) => bundleCard(id, g.title, g.docs)).join("")}</div>` : "";
 
   const newest = (a, b) => b.importedAt - a.importedAt;
   const facs = unbundled.filter(d => d.kind === "faction").sort((a, b) => String(a.faction || a.title).localeCompare(String(b.faction || b.title)) || newest(a, b));

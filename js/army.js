@@ -1,12 +1,13 @@
 /* RulesForge · army.js
- * Army rules and list legality (battle sizes, detachments, enhancements, attachments), and the list generator.
+ * Army rules and list legality (battle sizes, detachments, enhancements, attachments).
  */
-import { DB, state, toast, uid } from "./core.js?v=8.99";
-import { detUnique, keywordGrants, tidyDatasheet, viewerDatasheet } from "./datasheets.js?v=8.99";
-import { attackBuffs, loadoutIssues, loadoutOf, loadoutProblem, weaponSummary } from "./loadout.js?v=8.99";
-import { factionMatches } from "./search.js?v=8.99";
-import { keywordList, normName, stripRich, titleCase } from "./text.js?v=8.99";
-import { battleSizes, compareEditions } from "./rules-doc.js?v=8.99";
+import { DB, state, toast } from "./core.js?v=9.10";
+import { gameOfList, listDocs, profileOfList } from "./games.js?v=9.10";
+import { detUnique, keywordGrants, tidyDatasheet, viewerDatasheet } from "./datasheets.js?v=9.10";
+import { attackBuffs, loadoutIssues, loadoutOf, loadoutProblem, weaponSummary } from "./loadout.js?v=9.10";
+import { factionMatches } from "./search.js?v=9.10";
+import { keywordList, normName, stripRich, } from "./text.js?v=9.10";
+import { battleSizes, compareEditions } from "./rules-doc.js?v=9.10";
 
 /* Lists are built from the structured faction data (converted faction workbooks).
    Battle sizes (points, detachment points, enhancement and unit limits) come from the Core Rules in the Library,
@@ -20,26 +21,6 @@ function sizeRules(pts) {
 }
 /** Points totals offered when creating a list: one per battle size. */
 const pointSizes = () => battleSizes().map(b => b.points);
-/* Keywords too common to say anything about a unit's role. */
-const GENERIC_KW = new Set(["ADEPTUS ASTARTES", "IMPERIUM", "DARK ANGELS", "EXPLOSIVES", "CHARACTER", "EPIC HERO", "SMOKE", "GRENADES"]);
-
-/** Rough per-model strength from stats and weapons, used to rank units. */
-function unitPower(ds) {
-  const p = ds.profiles?.[0] || {};
-  const num = x => parseFloat(String(x ?? "").replace(/[^\d.]/g, "")) || 0;
-  const avg = x => {
-    const m = String(x ?? "").toUpperCase().match(/^(\d*)D(\d+)(?:\+(\d+))?$/);
-    return m ? (num(m[1]) || 1) * (+m[2] + 1) / 2 + (+m[3] || 0) : num(x);
-  };
-  const weapon = w => avg(w.A) * (7 - Math.min(6, num(w.skill) || 4)) / 6 * Math.max(1, num(w.S)) * Math.max(1, avg(w.D)) * (1 + Math.abs(num(w.AP)) * 0.3) / 10;
-  const best = type => Math.max(0, ...(ds.weapons || []).filter(w => w.type === type).map(weapon));
-  const save = num(p.SV) || 5;
-  return {
-    durability: Math.max(1, num(p.W)) * Math.max(3, num(p.T)) * (8 - save) / 12 * (ds.invuln ? 1.25 : 1),
-    ranged: best("Ranged"), melee: best("Melee"),
-  };
-}
-
 /** "Adeptus Astartes Infantry / Mounted model only" → who an enhancement or upgrade can go on. */
 function parseRestriction(text) {
   const plain = stripRich(text || "").replace(/\s+/g, " ");
@@ -109,7 +90,7 @@ function armyData(faction, docsGiven = null) {
         character: kws.includes("CHARACTER") || kws.includes("EPIC HERO"), epic: kws.includes("EPIC HERO"),
         battleline: kws.includes("BATTLELINE"), transport: kws.includes("DEDICATED TRANSPORT"),
         core: (ds.coreAbilities || []).map(c => c.toUpperCase()),
-        leads: [], supports: [], ledBy: [], supportedBy: [], power: unitPower(ds), buffs: attackBuffs(v.abilities, ds.name),
+        leads: [], supports: [], ledBy: [], supportedBy: [], buffs: attackBuffs(v.abilities, ds.name),
         supreme: ds.sections.some(x => /SUPREME COMMANDER/i.test(x.heading) || /^Supreme Commander:/i.test(x.text)) || (ds.abilities || []).some(a => /Supreme Commander/i.test(a.name)),
       };
       for (const l of v.leader) {
@@ -199,8 +180,29 @@ function detachmentsBudgetOK(dets, rules) {
   return dp <= rules.dp;
 }
 
+/** Totals and the only checks every game shares: the list limit, and units still being in the library. */
+function evaluatePlain(list, data) {
+  const limit = profileOfList(list).limit;
+  const byKey = new Map(data.units.map(u => [u.key, u]));
+  const entries = list.units.map(e => {
+    const unit = byKey.get(e.key);
+    if (!unit) return { ...e, unit: null, cost: 0, enhCost: 0, total: 0, picks: [], problems: [] };
+    const opt = unit.options.find(o => o.models === e.models) || unit.options[0];
+    return { ...e, unit, opt, copy: 1, cost: opt.points, enhCost: 0, total: opt.points, picks: [], problems: [], loadout: loadoutOf({ ...e, unit }), loadoutProblems: {} };
+  });
+  const total = entries.reduce((s, x) => s + x.total, 0);
+  const issues = [];
+  if (limit && list.points && total > list.points) issues.push(`${total - list.points} ${limit.unit} over the ${list.points} limit.`);
+  for (const e of entries.filter(x => !x.unit)) issues.push(`“${e.name || e.key}” isn't in your library any more.`);
+  const rules = { name: "the pack's rules", points: list.points, dp: 0, enh: 0, dup: Infinity, over: false };
+  return { entries, total, left: (list.points || 0) - total, issues, rules, dets: [], enhPool: [], dpUsed: 0, enhCount: 0 };
+}
+
 /** Prices, attachments and rule checks for a list. */
-function evaluateList(list, data = armyData(list.faction)) {
+function evaluateList(list, data = armyData(list.faction, listDocs(list))) {
+  // Detachments, enhancements, Warlords and unit limits are Warhammer 40,000's; other games only get what's
+  // true of any of them until their packs can describe more.
+  if (profileOfList(list).listRules !== "wh40k") return evaluatePlain(list, data);
   const rules = sizeRules(list.points);
   const byKey = new Map(data.units.map(u => [u.key, u]));
   const dets = list.detachments.map(n => data.detachments.find(d => d.name === n)).filter(Boolean);
@@ -293,237 +295,21 @@ function evaluateList(list, data = armyData(list.faction)) {
   else if (chars.length && entries.filter(x => x.warlord).length !== 1) issues.push("Choose one Character as your Warlord.");
 
   return { entries, total, left: list.points - total, issues, rules, dets, enhPool, dpUsed, enhCount: counted };
-}const VIBE_GROUPS = [
-  [/terminator|deathwing|elite|first company/, ["TERMINATOR", "DEATHWING"]],
-  [/ravenwing|bikes?\b|biker|fast|speed|mobile|speeders?/, ["MOUNTED", "RAVENWING", "FLY"]],
-  [/tanks?\b|vehicles?|armou?red|land raiders?|gladiators?/, ["VEHICLE"]],
-  [/dread(nought)?s?|walkers?/, ["DREADNOUGHT", "WALKER"]],
-  [/infantry|horde|lots of (models|bodies|marines)|boots|troops/, ["INFANTRY", "BATTLELINE"]],
-  [/objectives?|hold(ing)?\b|board control|sticky/, ["BATTLELINE"]],
-  [/phobos|stealth|sneaky|infiltrat|scouts?/, ["PHOBOS"]],
-  [/gravis|durable|tanky/, ["GRAVIS"]],
-  [/jump ?packs?|deep strike|drop pods?/, ["JUMP PACK", "FLY"]],
-  [/psykers?|librarians?|psychic/, ["PSYKER"]],
-  [/aircraft|flyers?|planes?/, ["AIRCRAFT"]],
-  [/tacticus/, ["TACTICUS"]],
-  [/daemon engines?|engines|daemons?\b/, ["DAEMON", "VEHICLE"]],
-];
-
-function parseVibe(text, data) {
-  const t = ` ${String(text || "").toLowerCase()} `;
-  const want = new Map(), avoid = new Set();
-  for (const [re, kws] of VIBE_GROUPS) {
-    const neg = new RegExp(`\\b(no|without|avoid|not|don'?t want|exclude|skip)\\s+(\\w+\\s+){0,2}?(${re.source})`).test(t);
-    if (neg) kws.forEach(k => avoid.add(k));
-    else if (re.test(t)) kws.forEach(k => want.set(k, (want.get(k) || 0) + 1));
-  }
-  const style = /melee|close combat|choppy|charge|assault|fight/.test(t) ? "melee" : /shoot|ranged|gunline|firepower|guns/.test(t) ? "ranged" : "";
-  const names = new Set(data.units.filter(u => {
-    const n = normName(u.name).replace(/ squad$/, "");
-    return n.length > 3 && normName(t).includes(n);
-  }).map(u => u.key));
-  return { want, avoid, style, names, horde: /horde|lots of|many models|big units|max size|full size/.test(t), elite: /elite|small units|few/.test(t) };
-}
-
-/** Best detachment combination for the vibe within the DP budget, respecting Unique tags. */
-function pickDetachments(data, prefs, rules) {
-  const words = [...prefs.want.keys()];
-  const detScore = d => {
-    let s = 0;
-    for (const k of words) s += (d.text.match(new RegExp(`\\b${k}\\b`, "g")) || []).length * prefs.want.get(k);
-    if (prefs.style === "melee") s += (d.text.match(/\bMELEE\b|\bFIGHT\b|\bCHARGE\b/g) || []).length * 0.5;
-    if (prefs.style === "ranged") s += (d.text.match(/\bRANGED\b|\bSHOOT/g) || []).length * 0.5;
-    for (const k of prefs.avoid) s -= (d.text.match(new RegExp(`\\b${k}\\b`, "g")) || []).length;
-    return s;
-  };
-  const scored = data.detachments.map(d => ({ d, s: detScore(d) }));
-  let best = null;
-  const consider = combo => {
-    if (!combo.length || !detachmentsBudgetOK(combo.map(c => c.d), rules)) return;
-    const tags = combo.map(c => c.d.unique).filter(Boolean);
-    if (new Set(tags).size !== tags.length) return;
-    const dp = combo.reduce((s, c) => s + c.d.dp, 0);
-    const score = combo.reduce((s, c) => s + c.s, 0) + dp * 0.4 + Math.random() * 0.6;
-    if (!best || score > best.score) best = { combo, score };
-  };
-  const n = scored.length;
-  for (let i = 0; i < n; i++) {
-    consider([scored[i]]);
-    for (let j = i + 1; j < n; j++) {
-      consider([scored[i], scored[j]]);
-      for (let k = j + 1; k < n; k++) consider([scored[i], scored[j], scored[k]]);
-    }
-  }
-  return best ? best.combo.map(c => c.d) : [];
-}
-
-function generateList({ faction, points, vibe, detachments }) {
-  const data = armyData(faction);
-  if (!data.units.length) throw new Error(`No converted faction data for ${faction || "this faction"}. Add the faction workbook in Get Data first.`);
-  const rules = sizeRules(points);
-  const prefs = parseVibe(vibe, data);
-  const dets = detachments?.length ? detachments.map(n => data.detachments.find(d => d.name === n)).filter(Boolean) : pickDetachments(data, prefs, rules);
-  const detText = dets.map(d => d.text).join(" ");
-  const notes = [];
-
-  const weights = prefs.style === "melee" ? [0.7, 1.6] : prefs.style === "ranged" ? [1.6, 0.7] : [1, 1];
-  const synergy = u => u.kws.filter(k => !GENERIC_KW.has(k) && new RegExp(`\\b${k}\\b`).test(detText)).length;
-  const vibeMatch = u => u.kws.reduce((s, k) => s + (prefs.want.get(k) || 0), 0);
-  const avoided = u => u.kws.some(k => prefs.avoid.has(k));
-  const jitter = new Map(data.units.map(u => [u.key, 0.85 + Math.random() * 0.3]));
-  const score = (u, opt) => {
-    const per = u.power.durability * (prefs.style ? 0.6 : 1) + u.power.ranged * weights[0] + u.power.melee * weights[1];
-    const value = (per * opt.models) / Math.max(1, opt.points);
-    // Variety: each copy already taken makes another one less attractive.
-    const variety = Math.pow(0.75, list.units.filter(e => e.key === u.key).length);
-    const named = prefs.names.has(u.key) && !list.units.some(e => e.key === u.key) ? 3 : prefs.names.has(u.key) ? 1.3 : 1;
-    return value * (1 + 0.6 * vibeMatch(u) + 0.35 * Math.min(3, synergy(u))) * named * jitter.get(u.key) * variety;
-  };
-
-  const list = { id: uid(), version: 2, name: "", faction, points, detachments: dets.map(d => d.name), units: [], createdAt: Date.now(), updatedAt: Date.now() };
-  const ev = () => evaluateList(list, data);
-  const count = key => list.units.filter(e => e.key === key).length;
-  const maxCopies = u => unitMax(u, rules);
-  const nextCost = (u, opt) => (count(u.key) + 1 >= 3 && opt.later ? opt.later : opt.points);
-  const fits = (u, opt) => count(u.key) < maxCopies(u) && nextCost(u, opt) <= ev().left;
-  const add = (u, opt) => { const e = { id: uid(), key: u.key, models: opt.models, enh: null, attachTo: null, slot: null, warlord: false }; list.units.push(e); return e; };
-  const sizeFor = u => {
-    const opts = u.options;
-    if (prefs.horde) return opts[opts.length - 1];
-    return opts[0];
-  };
-  const wantsTransports = /transport|rhino|impulsor|repulsor|land raider|mechani[sz]ed|drop pod/i.test(vibe || "");
-  const pool = data.units.filter(u => !avoided(u) && (!u.transport || wantsTransports || prefs.names.has(u.key)));
-
-  // 1. Units the player named
-  for (const key of prefs.names) {
-    const u = pool.find(x => x.key === key);
-    if (u && fits(u, sizeFor(u))) add(u, sizeFor(u));
-  }
-  // 2. Characters, preferring those who can lead strong bodyguards
-  const bodyguards = pool.filter(u => !u.character && !u.transport);
-  const charTarget = rules.name === "Incursion" ? 1 : points <= 2000 ? 2 : 3;
-  const charScore = c => {
-    const guards = bodyguards.filter(b => canAttach(c, b));
-    const guardBest = Math.max(0, ...guards.map(b => score(b, b.options[0])));
-    return (guards.length ? 1 + guardBest : 0.2) * (1 + 0.6 * vibeMatch(c) + 0.35 * synergy(c)) * jitter.get(c.key) * (prefs.names.has(c.key) ? 3 : 1);
-  };
-  const charsSorted = pool.filter(u => u.character).sort((a, b) => charScore(b) - charScore(a));
-  for (const c of charsSorted) {
-    if (list.units.filter(e => data.units.find(x => x.key === e.key)?.character).length >= charTarget) break;
-    if (c.epic && list.units.some(e => data.units.find(x => x.key === e.key)?.epic) && !prefs.names.has(c.key)) continue;
-    if (fits(c, c.options[0]) && c.options[0].points <= points * 0.3) add(c, c.options[0]);
-  }
-  // 3. A bodyguard for each character
-  for (const ce of list.units.filter(e => data.units.find(x => x.key === e.key)?.character)) {
-    const c = data.units.find(x => x.key === ce.key);
-    const hasHost = list.units.some(e => { const u = data.units.find(x => x.key === e.key); return !u.character && canAttach(c, u); });
-    if (hasHost) continue;
-    const options = bodyguards.filter(b => canAttach(c, b)).map(b => ({ b, opt: sizeFor(b) })).filter(o => fits(o.b, o.opt)).sort((x, y) => score(y.b, y.opt) - score(x.b, x.opt));
-    if (options[0]) add(options[0].b, options[0].opt);
-  }
-  // 4. Battleline to hold objectives
-  const blTarget = rules.name === "Incursion" ? 1 : 2;
-  for (const b of pool.filter(u => u.battleline && !u.character).sort((x, y) => score(y, sizeFor(y)) - score(x, sizeFor(x)))) {
-    if (list.units.filter(e => data.units.find(x => x.key === e.key)?.battleline).length >= blTarget) break;
-    if (fits(b, sizeFor(b))) add(b, sizeFor(b));
-  }
-  // 5. Fill with the best remaining units (a small reserve is kept for enhancements)
-  const reserve = Math.min(rules.enh * 15, Math.round(points * 0.03));
-  const fill = (minReserve) => {
-    for (let guard = 0; guard < 60; guard++) {
-      const left = ev().left - minReserve;
-      const cands = pool.filter(u => !u.character || list.units.filter(e => data.units.find(x => x.key === e.key)?.character).length < charTarget + 1)
-        .map(u => ({ u, opt: sizeFor(u) })).filter(o => fits(o.u, o.opt) && nextCost(o.u, o.opt) <= left && !(o.u.epic && count(o.u.key)));
-      if (!cands.length) break;
-      cands.sort((a, b) => score(b.u, b.opt) * (b.u.character ? 0.5 : 1) - score(a.u, a.opt) * (a.u.character ? 0.5 : 1));
-      add(cands[0].u, cands[0].opt);
-    }
-  };
-  fill(reserve);
-
-  // 6. Attach characters where they help most
-  const attachAll = () => {
-    for (const ce of list.units.filter(e => !e.attachTo && data.units.find(x => x.key === e.key)?.character)) {
-      const c = data.units.find(x => x.key === ce.key), slot = charSlot(c);
-      const hosts = list.units.filter(e => {
-        const u = data.units.find(x => x.key === e.key);
-        return !u.character && canAttach(c, u, slot) && !list.units.some(o => o.attachTo === e.id && (o.slot || "leader") === slot);
-      }).map(e => ({ e, u: data.units.find(x => x.key === e.key) }));
-      hosts.sort((a, b) => (b.u.kws.filter(k => c.kws.includes(k) && !GENERIC_KW.has(k)).length + b.e.models / 10) - (a.u.kws.filter(k => c.kws.includes(k) && !GENERIC_KW.has(k)).length + a.e.models / 10));
-      if (hosts[0]) { ce.attachTo = hosts[0].e.id; ce.slot = slot; }
-    }
-  };
-  attachAll();
-
-  // 7. Enhancements and upgrades
-  const enhPool = dets.flatMap(d => d.enhancements).filter(e => e.points > 0 || e.points === 0);
-  const enhScore = (e, u) => (1 + (e.text.toUpperCase().match(new RegExp(`\\b(${[...prefs.want.keys()].join("|") || "Ω"})\\b`, "g")) || []).length * 0.5) * (u.character ? 1.3 : 1) * (0.9 + Math.random() * 0.2);
-  // One per attached unit, at most the battle size's limit, Upgrades up to their copy limit.
-  for (let i = 0; i < rules.enh + 6; i++) {
-    const r0 = ev();
-    const used = new Map();
-    for (const x of r0.entries) for (const p of x.picks || []) used.set(p.name, (used.get(p.name) || 0) + 1);
-    const options = [];
-    for (const x of r0.entries.filter(x => x.unit)) {
-      if (attachedGroup(r0.entries, x).some(o => o.enh || o.upg)) continue;
-      for (const en of enhPool) {
-        if ((used.get(en.name) || 0) >= enhLimit(en) || !canTakeEnhancement(x.unit, en) || en.points > r0.left) continue;
-        if (!(en.upgrade && used.has(en.name)) && r0.enhCount >= rules.enh) continue;
-        options.push({ e: list.units.find(o => o.id === x.id), en, s: enhScore(en, x.unit) });
-      }
-    }
-    if (!options.length) break;
-    options.sort((a, b) => b.s - a.s);
-    options[0].e[options[0].en.upgrade ? "upg" : "enh"] = options[0].en.name;
-  }
-
-  // 8. Spend what's left: bigger units first, then anything that fits
-  for (let guard = 0; guard < 20; guard++) {
-    const left = ev().left;
-    const ups = list.units.map(e => {
-      const u = data.units.find(x => x.key === e.key);
-      const idx = u.options.findIndex(o => o.models === e.models);
-      const next = u.options[idx + 1];
-      return next ? { e, u, next, diff: next.points - u.options[idx].points } : null;
-    }).filter(x => x && x.diff <= left && !prefs.elite).sort((a, b) => score(b.u, b.next) - score(a.u, a.next));
-    if (!ups.length) break;
-    ups[0].e.models = ups[0].next.models;
-  }
-  fill(0);
-  attachAll();
-
-  // Warlord: a Supreme Commander if present, otherwise the most expensive character
-  const chars = list.units.filter(e => data.units.find(x => x.key === e.key)?.character);
-  const lord = chars.find(e => data.units.find(x => x.key === e.key).supreme) || chars.sort((a, b) => (data.units.find(x => x.key === b.key).options[0].points) - (data.units.find(x => x.key === a.key).options[0].points))[0];
-  if (lord) lord.warlord = true;
-
-  // Notes for the player
-  const r = ev();
-  const matched = [...prefs.want.keys()].map(k => titleCase(k)).slice(0, 4);
-  notes.push(`Detachments: ${dets.map(d => `${d.name} (${d.dp} DP)`).join(", ")}${detachments?.length ? "" : matched.length ? ` — picked to suit ${matched.join(", ")}` : " — picked for a balanced force"}.`);
-  for (const e of r.entries.filter(x => x.attachTo)) {
-    const host = r.entries.find(h => h.id === e.attachTo);
-    notes.push(`${e.unit.name} ${e.slot === "support" ? "supports" : "leads"} ${host.unit.name}.`);
-  }
-  const syn = r.entries.filter(x => x.unit && synergy(x.unit) > 0 && !x.unit.character).map(x => x.unit.name);
-  if (syn.length) notes.push(`Units the detachment rules call out: ${[...new Set(syn)].slice(0, 6).join(", ")}.`);
-  list.generated = { vibe, notes };
-  list.name = `${faction} – ${dets[0]?.name || "Army"} (${points})`;
-  return list;
-}
-
-/** Plain-text army list for copying. */
+}/** Plain-text army list for copying or saving as a file. */
 function listToText(list) {
-  const r = evaluateList(list);
-  const lines = [`${list.name}`, `${list.faction} · ${r.rules.name} · ${r.total} / ${list.points} points`, `Detachments: ${list.detachments.join(", ") || "none"}`, ""];
-  const line = (x, indent = "") => `${indent}${x.warlord ? "★ " : ""}${x.unit?.name || x.key} (${x.models} model${x.models === 1 ? "" : "s"}) — ${x.cost} pts${(x.picks || []).map(p => `\n${indent}   • ${p.name} (+${p.points} pts)`).join("")}${weaponSummary(x) ? `\n${indent}   ${weaponSummary(x)}` : ""}`;
+  const r = evaluateList(list), p = profileOfList(list), unit = p.limit?.unit || "pts";
+  const size = p.limit ? `${r.total} / ${list.points} ${unit}` : `${r.total} ${unit}`;
+  const lines = [`${list.name}`, [gameOfList(list), list.format, list.faction, size].filter(Boolean).join(" · ")];
+  if (p.listOptions === "detachments") lines.push(`Detachments: ${list.detachments.join(", ") || "none"}`);
+  lines.push("");
+  const line = (x, indent = "") => `${indent}${x.warlord ? "★ " : ""}${x.unit?.name || x.key} (${x.models} model${x.models === 1 ? "" : "s"}) — ${x.cost} ${unit}${(x.picks || []).map(q => `\n${indent}   • ${q.name} (+${q.points} ${unit})`).join("")}${weaponSummary(x) ? `\n${indent}   ${weaponSummary(x)}` : ""}`;
   for (const x of r.entries.filter(x => !x.attachTo)) {
     lines.push(line(x));
     for (const c of r.entries.filter(c => c.attachTo === x.id)) lines.push(line(c, "   ↳ "));
   }
   return lines.join("\n");
-}let listSaveTimer = null;
+}
+let listSaveTimer = null;
 function saveList(list, now = false) {
   list.updatedAt = Date.now();
   const i = state.lists.findIndex(l => l.id === list.id);
@@ -538,4 +324,4 @@ function saveList(list, now = false) {
 /** Copies of one datasheet allowed: doubled for Battleline and Dedicated Transports, one for an Epic Hero (Core Rules 25.03). */
 const unitMax = (u, rules) => (u.epic ? 1 : u.battleline || u.transport ? rules.dup * 2 : rules.dup);
 
-export { attachedGroup, enhLimit, pointSizes, armyData, canAttach, canTakeEnhancement, charSlot, detachmentsBudgetOK, evaluateList, generateList, listToText, saveList, sizeRules, unitMax };
+export { attachedGroup, enhLimit, pointSizes, armyData, canAttach, canTakeEnhancement, charSlot, detachmentsBudgetOK, evaluateList, listToText, saveList, sizeRules, unitMax };
