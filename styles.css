@@ -539,7 +539,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-grp { margin-top: 10px; }
 /* Baseline look for every .fp-grp dropdown (bordered box). Overridden just below for top-level chapters
    (plain row + dividing line instead of a box), so this baseline now really only paints the nested
-   .rv-subchapter groups and anything else that isn't a direct child of .fp-left - as well as the
+   nested groups and anything else that isn't a direct child of .fp-left - as well as the
    .fp-grp .fp-grp case, if that nesting is ever reintroduced. */
 .fp-grp > summary {
   list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px;
@@ -553,7 +553,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-grp:not([open]) > summary::before { transform: rotate(-90deg); }
 /* Top-level chapters only - Core Rules/Companion/Collection chapters, and a faction's own Army
    Rules/Detachments/Units headings (the ones rendered as direct children of .fp-left, never a
-   nested .rv-subchapter) - drop the bordered box and read instead as a plain row with a dividing
+   nested group) - drop the bordered box and read instead as a plain row with a dividing
    line underneath. The line alone is enough to mark where a chapter ends, whether what comes next
    is the next chapter's own heading (collapsed) or this chapter's first subchapter/item (open),
    so the margin below it is the same either way - the app's standard rhythm, not a tight 4px. */
@@ -569,29 +569,6 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-grp .fp-grp { margin-left: 14px; margin-top: 8px; }
 .fp-grp .fp-grp > summary { padding: 3px 0 5px; }
 .fp-grp .fp-grp .lb-grp-title { font-weight: 600; font-size: .95em; opacity: .85; }
-/* A subchapter nested inside a Core Rules/Companion/Collection chapter (Attack Sequence Examples, say) keeps its
-   own small bordered box, set further in from the chapter's own left edge than a plain nested group, leaving
-   room in that indent for the corner-arrow icon (rules-viewer.js's sectioned()) that shows it branches off the
-   chapter above rather than being another chapter of its own. Its own title stays .lb-grp-title's own size (see
-   the two rules above), just smaller (13px) and quieter, same as before. Scoped to .rv-subchapter alone (not to
-   a .rv-chapter ancestor, which no longer exists) so it never touches the plain nested .fp-grp .fp-grp groups
-   used for Army Rules/datasheet sections on the per-faction screen. */
-.fp-grp.rv-subchapter { position: relative; margin-left: 80px; margin-top: 8px; }
-.fp-grp.rv-subchapter > summary {
-  padding: 7px 10px; margin-bottom: 2px;
-  border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel-2);
-}
-.fp-grp.rv-subchapter > summary:hover { border-color: var(--border-strong); }
-.fp-grp.rv-subchapter > summary .lb-grp-title { font-weight: 600; font-size: 13px; opacity: .85; }
-.fp-grp.rv-subchapter > summary::before { font-size: 18px; }
-.fp-grp.rv-subchapter > svg { position: absolute; left: -48px; top: 7px; width: 20px; height: 20px; color: var(--text-3); }
-/* A subchapter with no items of its own beneath its heading (sectioned() in rules-viewer.js) has nothing to
-   expand, so it's rendered as a plain clickable rule item rather than a <details> - but still gets the same
-   indent, box and corner arrow as a real .rv-subchapter, so it reads the same way at a glance. */
-.rv-subchapter-solo { position: relative; margin-left: 80px; margin-top: 8px; }
-.rv-subchapter-solo > .fp-item { font-size: 13px; }
-.rv-subchapter-solo > .fp-item .fp-iname { font-weight: 600; opacity: .85; }
-.rv-subchapter-solo > svg { position: absolute; left: -48px; top: 9px; width: 20px; height: 20px; color: var(--text-3); }
 /* Under a selected detachment: the arrow is indented 20px from its name box, and every gap in this block is 10px. */
 .fp-subs { display: flex; flex-direction: column; gap: 10px; padding: 6px 0 4px 20px; }
 .fp-subrow { display: flex; align-items: center; gap: 10px; }
@@ -864,10 +841,6 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
   .fp-left > .fp-grp[open] > summary { margin-bottom: 10px; }
   /* A narrower screen can't spare 80px for a subchapter's own indent (see the desktop rule above); its
      corner-arrow icon moves in to match. */
-  .fp-grp.rv-subchapter { margin-left: 40px; }
-  .fp-grp.rv-subchapter > svg { left: -28px; }
-  .rv-subchapter-solo { margin-left: 40px; }
-  .rv-subchapter-solo > svg { left: -28px; }
 }
 @media (max-width: 1279px), (pointer: coarse) and (max-width: 1400px) {
   /* Leader / Led By / Support lists: bordered buttons instead of bullet-point links. */
@@ -1433,17 +1406,8 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
   .fp-text .rf-qa .rf-q, .fp-text .rf-qa .rf-a { padding: 10px 14px; }
 }
 @media (max-width: 1279px) {
-  /* tablets: the rules banner becomes one slim row so the rules get the screen */
-  .fp-rulesbanner { min-height: 0; padding: 8px 20px 8px max(20px, env(safe-area-inset-left, 0px)); }
-  .fp-rulesbanner .fp-banner-text { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
-  .fp-rulesbanner .fp-banner-name { font-size: 22px; }
-  .fp-rulesbanner .fp-homelink { margin-right: 4px; }
+  /* tablets: a little less room around the search box */
   .fp-search-wrap { padding: 10px 20px 8px; }
-}
-@media (max-width: 760px) {
-  .fp-rulesbanner .fp-banner-kicker { display: none; }   /* the search box below already says "Search Core Rules" */
-  .fp-rulesbanner .fp-banner-text { flex-wrap: nowrap; }
-  .fp-rulesbanner .fp-banner-name { font-size: 22px; min-width: 0; }
 }
 /* tablets and phones: the token / icon pictures that sit beside text are 40% smaller */
 @media (max-width: 1279px) {
@@ -1578,3 +1542,62 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 @media (max-width: 520px) { .rf-aw-wr { grid-template-columns: 38% repeat(5, 1fr); } }
 
 .fp-text .rf-aw .rf-ab { --aos: inherit; --aos-hi: inherit; }
+
+/* ---------- A rules document (Core Rules, updates, companions): chapter list, reading area, linked-rule panel ----------
+   Flex rather than the faction screen's grid, so the panel can grow from nothing and narrow the reading area. */
+.rv-toolbar h1 { white-space: nowrap; }
+.rv-toolbar h1 ~ .rv-game { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; color: var(--text-2); }
+.fp-shell.rv-shell { display: flex; position: relative; overflow: hidden; }
+.fp-left.rv-list { flex: 0 0 290px; padding: 0 0 40px; gap: 0; }
+.rv-list .fp-search-wrap { position: sticky; top: 0; z-index: 1; flex: none; padding: 12px 12px 8px; background: var(--bg); border: 0; }
+.rv-chapters { display: flex; flex-direction: column; padding: 0 8px; }
+.rv-chbtn, .rv-item { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-radius: var(--radius); background: none; color: var(--text); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.rv-chbtn { min-height: 36px; padding: 8px 10px; font-weight: 600; }
+.rv-chbtn:hover, .rv-item:hover { background: var(--panel-2); }
+.rv-ch.open > .rv-chbtn, .rv-chbtn.on { background: var(--accent-soft); }
+.rv-chnum { flex: none; min-width: 20px; color: var(--orange); font-variant-numeric: tabular-nums; }
+.rv-chnum:empty { display: none; }
+.rv-name { flex: 1; min-width: 0; }
+.rv-chev { flex: none; font-size: 17px; color: var(--text-3); transition: transform .2s ease; }
+.rv-ch.open .rv-chev { transform: rotate(90deg); }
+/* the fold: a one-row grid whose row grows from 0 to its content's height */
+.rv-fold { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows .3s ease, opacity .3s ease, visibility 0s .3s; }
+.rv-ch.open > .rv-fold, .rv-chapters.searching .rv-fold { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition: grid-template-rows .3s ease, opacity .3s ease; }
+.rv-foldin { overflow: hidden; min-height: 0; padding-left: 18px; }
+.rv-item { padding: 6px 10px; }
+.rv-item.on { background: var(--control); }
+.rv-item[hidden], .rv-part[hidden] { display: none; }
+.rv-num { flex: none; font-size: 11px; font-weight: 700; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.rv-part { padding: 8px 10px 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.rv-shell .fp-right.rv-read { flex: 1 1 0; padding: 24px 32px 48px; }
+.rv-read > * { width: 100%; max-width: 760px; }
+/* the chapter above a rule's title is a quiet breadcrumb, not a second heading */
+.rv-shell .fp-head .fp-sub { font-size: 15px; font-weight: 400; color: var(--text-3); }
+/* a mention of another rule, as a link in the running text */
+.rv-link { display: inline; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rv-link.on { background: var(--accent-soft); }
+.rv-side { flex: none; width: 0; overflow: hidden; visibility: hidden; background: var(--sidebar); transition: width .35s ease, visibility 0s .35s; }
+.rv-side.open { width: 480px; visibility: visible; border-left: 1px solid var(--border-strong); transition: width .35s ease; }
+/* the inside keeps its full width while the panel opens, so the text doesn't re-wrap on the way */
+.rv-sidein { display: flex; flex-direction: column; width: 480px; max-width: 100%; height: 100%; }
+.rv-sidehead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px; border-bottom: 1px solid var(--border); }
+.rv-sidelabel { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.rv-sidebody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 18px 18px 32px; }
+.rv-sidebody > * { flex: none; min-width: 0; }
+.rv-open { align-self: flex-start; margin-top: 10px; }
+.rv-chbtn:focus-visible, .rv-item:focus-visible, .rv-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* phones and tablets have no room for a third column: the panel slides over the rules instead */
+@media (max-width: 1279px), (pointer: coarse) and (max-width: 1400px) {
+  .rv-chbtn, .rv-item { min-height: 44px; }
+  .rv-side, .rv-side.open { position: absolute; top: 0; bottom: 0; right: 0; z-index: 2; width: min(480px, 100%); }
+  .rv-side { transform: translateX(100%); transition: transform .35s ease, visibility 0s .35s; }
+  .rv-side.open { transform: none; transition: transform .35s ease; }
+  .rv-sidein { width: 100%; }
+}
+@media (max-width: 760px) {
+  .fp-left.rv-list { flex: 1 1 0; }
+  .rv-shell .fp-right.rv-read { padding: 16px 18px calc(48px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-fold, .rv-chev, .rv-side, .rv-side.open, .rv-ch.open > .rv-fold, .rv-chapters.searching .rv-fold { transition: none; }
+}

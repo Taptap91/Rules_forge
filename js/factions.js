@@ -9,7 +9,7 @@ import { packById } from "./games.js?v=9.10";
 import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.10";
 import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.10";
 import { sectionCount, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.10";
-import { ruleKey, rulesBannerHTML, rulesLeftHTML, rulesRightHTML, sectionsGrouped } from "./rules-viewer.js?v=9.10";
+import { linkIndex, linkRules, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.10";
 import { libraryHTML } from "./library.js?v=9.10";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
@@ -52,7 +52,7 @@ function applyCurrentSearch() {
   const root = fUI.bundle ? document.querySelector("#factionsHost .fp-bundle-sections")
     : (fUI.rulesDoc || fUI.faction) ? document.querySelector("#factionsHost .fp-left")
     : null;
-  applySearch(root, fUI.search);
+  if (fUI.rulesDoc) searchRules(root, fUI.search); else applySearch(root, fUI.search);
 }
 
 // Army Rules and Detachments start open; the unit groups below them start collapsed.
@@ -139,7 +139,7 @@ function openBundleFromLibrary(bundleId) {
 /** A Rules box (Core Rules or an Update) inside a Game Pack's sections opens its own full-page view:
  *  numbered rules on the left, the selected one's text on the right. */
 function openRulesFromLibrary(docId) {
-  fUI.back = fUI.bundle; fUI.rulesDoc = docId; fUI.ruleSel = null; fUI.chOpen = null; fUI.subClosed = new Set(); fUI.bundle = null; fUI.mission = null; fUI.open = false; fUI.home = false; fUI.search = "";
+  fUI.back = fUI.bundle; fUI.rulesDoc = docId; fUI.ruleSel = null; fUI.rvOpen = undefined; fUI.rvSide = null; fUI.bundle = null; fUI.mission = null; fUI.open = false; fUI.home = false; fUI.search = "";
   renderFactionsPage();
 }
 const bundleDocs = bundleId => state.docs.filter(d => d.pack?.bundleId === bundleId);
@@ -428,18 +428,26 @@ function renderFactionsPage() {
     const flat = sectionsGrouped(doc).flatMap(g => g.items);
     if (!fUI.ruleSel || !flat.some(s => ruleKey(s) === fUI.ruleSel)) fUI.ruleSel = flat[0] ? ruleKey(flat[0]) : null;
     const sel = flat.find(s => ruleKey(s) === fUI.ruleSel);
-    // On a phone, an open rule gets the whole screen: the big banner and search bar give way to a slim bar with a way back to the list.
-    const phoneRead = fUI.open && isPhone();
-    const top = phoneRead
-      ? `<div class="fp-readbar"><button type="button" class="btn plain fp-readback" data-fp-back>‹ Rules</button><span class="fp-readname">${esc(doc.kind === "companion" || doc.kind === "collection" ? doc.title : (doc.pack?.game || doc.title))}</span></div>`
-      : `${rulesBannerHTML(doc)}${searchBarHTML(doc.kind === "companion" || doc.kind === "collection" ? doc.title : "Core Rules")}`;
-    host.innerHTML = `${top}<div class="fp-shell${fUI.open ? " show-detail" : ""}">
-        <div class="fp-left">${rulesLeftHTML(doc, fUI.ruleSel, fUI.chOpen, fUI.subClosed)}</div>
-        <div class="fp-right" id="fpRight">${rulesRightHTML(sel, doc)}</div>
+    if (fUI.rvOpen === undefined) fUI.rvOpen = sel?.chapter || null;
+    const side = flat.find(s => ruleKey(s) === fUI.rvSide);
+    const named = doc.kind === "companion" || doc.kind === "collection";   // named for itself, not for the game
+    const title = named ? doc.title : doc.kind === "core" ? "Core Rules" : "Update";
+    const game = named ? "" : [doc.pack?.game || doc.title, doc.pack?.editionTag].filter(Boolean).join(" · ");
+    // On a phone, an open rule gets the whole screen: the toolbar gives way to a slim bar with a way back to the list.
+    const top = fUI.open && isPhone()
+      ? `<div class="fp-readbar"><button type="button" class="btn plain fp-readback" data-fp-back>‹ Rules</button><span class="fp-readname">${esc(named ? doc.title : (doc.pack?.game || doc.title))}</span></div>`
+      : `<header class="toolbar rv-toolbar"><button type="button" class="btn plain" data-fp-home>‹ Back</button><h1>${esc(title)}</h1><span class="rv-game">${esc(game)}</span></header>`;
+    host.innerHTML = `${top}<div class="fp-shell rv-shell${fUI.open ? " show-detail" : ""}">
+        <div class="fp-left rv-list">${searchBarHTML("the rules")}${rulesLeftHTML(doc, fUI.ruleSel, fUI.rvOpen)}</div>
+        <div class="fp-right rv-read" id="fpRight">${rulesRightHTML(sel, doc)}</div>
+        <aside class="rv-side${side ? " open" : ""}" aria-label="Linked rule"><div class="rv-sidein">${side ? rulesSideHTML(side, doc) : ""}</div></aside>
       </div>`;
     host.classList.add("fp-has-wide");
     applyAccent(host, "");
     applyCurrentSearch();
+    rvIndex = linkIndex(doc);
+    linkRules(host.querySelector(".rv-read"), rvIndex, fUI.ruleSel);
+    if (side) linkRules(host.querySelector(".rv-side"), rvIndex, fUI.rvSide);
     return;
   }
   if (fUI.mission) {
@@ -622,9 +630,75 @@ function animateBack(mutate) {
     h.addEventListener("animationend", () => h.classList.remove("fp-entering"), { once: true });
   }, 150);
 }
+/* ---------- A rules document's own clicks. They change the page in place instead of re-rendering it, so the chapter
+   fold and the slide-out panel can animate and neither column loses its scroll position. ---------- */
+let rvIndex = null;
+const rvDoc = () => state.docs.find(d => d.id === fUI.rulesDoc);
+const rvRule = key => rvDoc()?.structured.sections.find(s => ruleKey(s) === key);
+
+function rvUnfold(view, chapter) {
+  fUI.rvOpen = chapter;
+  for (const el of view.querySelectorAll(".rv-ch[data-chapter]")) {
+    const on = el.dataset.chapter === chapter;
+    el.classList.toggle("open", on);
+    el.querySelector(".rv-chbtn").setAttribute("aria-expanded", on);
+  }
+}
+function rvShowSide(view, key) {
+  const panel = view.querySelector(".rv-side"), rule = key && rvRule(key);
+  if (!panel) return;
+  fUI.rvSide = rule ? key : null;
+  panel.classList.toggle("open", !!rule);
+  view.querySelectorAll(".rv-read .rv-link").forEach(b => b.classList.toggle("on", b.dataset.rvLink === fUI.rvSide));
+  if (!rule) return;   // the old text stays put while the panel slides shut
+  const inner = panel.querySelector(".rv-sidein");
+  inner.innerHTML = rulesSideHTML(rule, rvDoc());
+  linkRules(inner, rvIndex, key);
+  inner.querySelector(".rv-sidebody").scrollTop = 0;
+}
+function rvSelect(view, key) {
+  const rule = rvRule(key);
+  if (!rule) return;
+  fUI.ruleSel = key; fUI.rvSide = null;
+  if (rule.chapter && view.querySelector(`.rv-ch[data-chapter="${CSS.escape(rule.chapter)}"]`)) fUI.rvOpen = rule.chapter;
+  fUI.open = isPhone();
+  if (fUI.open) {   // the phone swaps the whole screen, so draw it afresh
+    const keep = view.querySelector(".rv-list")?.scrollTop;
+    renderFactionsPage();
+    view.querySelector(".rv-list").scrollTop = keep || 0;
+    view.querySelector(".rv-read").scrollTop = 0;
+    return;
+  }
+  rvUnfold(view, fUI.rvOpen);
+  view.querySelectorAll("[data-rv-rule]").forEach(b => b.classList.toggle("on", b.dataset.rvRule === key));
+  const read = view.querySelector(".rv-read");
+  read.innerHTML = rulesRightHTML(rule, rvDoc());
+  linkRules(read, rvIndex, key);
+  read.scrollTop = 0;
+  rvShowSide(view, null);
+  view.querySelector(".rv-item.on")?.scrollIntoView({ block: "nearest" });
+}
+/** True when the click belonged to the rules document and has been dealt with. */
+function rvClick(view, e) {
+  const link = e.target.closest("[data-rv-link]");
+  if (link) { rvShowSide(view, link.dataset.rvLink); return true; }
+  if (e.target.closest("[data-rv-close]")) { rvShowSide(view, null); return true; }
+  const chapter = e.target.closest("[data-rv-ch]");
+  if (chapter) {
+    const name = chapter.closest(".rv-ch").dataset.chapter;
+    rvUnfold(view, fUI.rvOpen === name ? null : name);
+    return true;
+  }
+  const rule = e.target.closest("[data-rv-open], [data-rv-rule], .rv-read [data-fp-rule]");
+  if (rule) { rvSelect(view, rule.dataset.rvOpen || rule.dataset.rvRule || rule.dataset.fpRule); return true; }
+  return false;
+}
+
 function wireFactionsPage() {
   const view = $("#view-factions");
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && fUI.rulesDoc && fUI.rvSide) rvShowSide(view, null); });
   view.addEventListener("click", e => {
+    if (fUI.rulesDoc && rvClick(view, e)) return;
     const it = e.target.closest("[data-fp]");
     if (it) {
       // Clicking a detachment that's already open closes it; anything else selects as before.
@@ -672,49 +746,6 @@ function wireFactionsPage() {
       pop.className = "rf-wr-pop";
       pop.innerHTML = `<b>${esc(raw)}</b><div>${found ? richHTML(found.rich || found.text || "") : "No explanation for this weapon rule is in the loaded rules yet."}</div>`;
       wrEl.closest(".rf-dc, .rf-aw")?.appendChild(pop);
-      return;
-    }
-        const subsect = e.target.closest("[data-fp-subsect-part]");
-    if (subsect) {
-      // A subchapter heading opens or closes only that subchapter, independent of its siblings and of the
-      // chapter around it; it starts expanded and stays that way until collapsed here. Chapter and part come
-      // from two separate attributes and are joined here, in script, into the same \u0000-separated key that
-      // rulesLeftHTML computes at render time - a single attribute holding the already-joined string would
-      // come back from the DOM with its NUL byte replaced by U+FFFD, so it would never match and the
-      // subchapter could never be marked closed.
-      e.preventDefault();
-      const key = `${subsect.dataset.fpSubsectCh}\u0000${subsect.dataset.fpSubsectPart}`;
-      if (fUI.subClosed.has(key)) fUI.subClosed.delete(key); else fUI.subClosed.add(key);
-      const left = view.querySelector(".fp-left"), keep = left?.scrollTop;
-      renderFactionsPage();
-      if (left) view.querySelector(".fp-left").scrollTop = keep;
-      return;
-    }
-    const sect = e.target.closest("[data-fp-sect]");
-    if (sect) {
-      // A section header only opens or closes its dropdown; the list stays where it is.
-      e.preventDefault();
-      if (!fUI.chOpen) { const on = view.querySelector(".fp-left [data-fp-chapter].on"); fUI.chOpen = new Set([on?.dataset.fpChapter, on?.dataset.fpPart].filter(Boolean)); }
-      const ch = sect.dataset.fpSect;
-      if (fUI.chOpen.has(ch)) fUI.chOpen.delete(ch); else fUI.chOpen.add(ch);
-      const left = view.querySelector(".fp-left"), keep = left?.scrollTop;
-      renderFactionsPage();
-      if (left) view.querySelector(".fp-left").scrollTop = keep;
-      return;
-    }
-    const rl = e.target.closest("[data-fp-rule]");
-    if (rl) {
-      // A section header opens its dropdown (and shows its own text); clicking it again closes it. Picking a rule keeps its section, and its subchapter, open.
-      if (!fUI.chOpen) { const on = view.querySelector(".fp-left [data-fp-chapter].on, .fp-left .fp-grp-click.on"); fUI.chOpen = new Set([on?.dataset.fpChapter, on?.dataset.fpPart].filter(Boolean)); }
-      const ch = rl.dataset.fpChapter, pt = rl.dataset.fpPart;
-      if (ch) fUI.chOpen.add(ch);
-      if (pt) fUI.subClosed.delete(`${ch}||${pt}`);
-      fUI.ruleSel = rl.dataset.fpRule;
-      fUI.open = isPhone();
-      const left = view.querySelector(".fp-left"), keep = left?.scrollTop;
-      renderFactionsPage();
-      if (left) view.querySelector(".fp-left").scrollTop = keep;
-      view.querySelector(".fp-right").scrollTop = 0;
       return;
     }
     if (e.target.closest("[data-fp-back]")) { animateBack(() => { if (!isPhone() && unitMode()) fUI.sel = null; fUI.open = false; renderFactionsPage(); }); return; }

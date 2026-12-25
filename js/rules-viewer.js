@@ -1,7 +1,7 @@
 /* RulesForge · rules-viewer.js
- * Builds the content for a Core Rules or Updates document opened on its own: its numbered rules
- * grouped by chapter on the left, the selected one's full text on the right — the same left-list/
- * right-detail shell a faction or mission pack uses (factions.js calls into this).
+ * Builds the content for a Core Rules or Updates document opened on its own: its chapters in a
+ * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
+ * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
 import { esc, icon } from "./core.js?v=9.10";
 import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.10";
@@ -44,18 +44,6 @@ function sectionsGrouped(doc) {
   return groups;
 }
 
-/** The banner's big title is the Game Pack's own game name (kept large, so it's easy to tell which
- *  screen you're on at a glance) with its edition as a small line underneath, matching the kicker's
- *  style — both come from the pack's own metadata rather than the document's title text, which may
- *  be phrased however the PDF it was converted from happened to be titled. A document opened outside
- *  a Game Pack (so with no pack metadata) falls back to showing its own title instead. */
-function rulesBannerHTML(doc) {
-  const game = doc.kind === "companion" || doc.kind === "collection" ? doc.title : doc.pack?.game || doc.title;   // a companion is named for itself, not the game
-  const edition = doc.pack?.game ? doc.pack.editionTag : "";
-  return `<div class="fp-banner fp-rulesbanner"><div class="fp-banner-text"><button type="button" class="btn plain fp-homelink" data-fp-home>‹ Back</button><div class="fp-banner-kicker">${doc.kind === "core" ? "Core Rules" : doc.kind === "companion" ? "Event Companion" : doc.kind === "collection" ? doc.section || "Reference" : "Update"}</div>
-    <div class="fp-banner-name">${esc(game)}</div>${edition ? `<div class="fp-banner-kicker">${esc(edition)}</div>` : ""}</div></div>`;
-}
-
 /** A section's own row (its heading repeated as a rule) carries the text that sits between the heading and its first sub-rule. */
 const isChapterRow = s => !!s.chapter && s.title === s.chapter && !s.num;
 
@@ -63,66 +51,123 @@ const isChapterRow = s => !!s.chapter && s.title === s.chapter && !s.num;
  *  sits between the subchapter's heading and its first item. */
 const isPartRow = s => !!s.part && s.title === s.part && !s.num;
 
-/** openCh: the chapters whose dropdown is open (null = just the one holding the selected rule).
- *  closedSub: subchapters the reader has explicitly collapsed, keyed "<chapter>\u0000<part>" - unlike
- *  chapters, subchapters are expanded by default, so this is a set of exceptions, not a set of what's open.
- *  A section with sub-rules is a dropdown whose header is itself clickable (it shows the section's own
- *  text); one without is a plain item. */
-function rulesLeftHTML(doc, selKey, openCh = null, closedSub = null) {
-  const groups = sectionsGrouped(doc);
-  const closed = closedSub || new Set();
-  // data-search covers the rule's full text, not just its title, so a search finds a word buried in
-  // the body even when the heading itself doesn't mention it.
-  const item = s => `<button type="button" class="fp-item${ruleKey(s) === selKey ? " on" : ""}" data-fp-rule="${esc(ruleKey(s))}" data-fp-chapter="${esc(s.chapter || "")}" data-fp-part="${esc(s.part || "")}" data-search="${esc(ruleSearchText(s))}">
-    <span class="fp-iname">${esc(softenCaps(displayTitle(s)))}</span></button>`;
-  // A chapter's own items, nested one subchapter deeper wherever they carry more than one distinct "part"
-  // (a kill team's Faction Rules and Datacards, say, or a Core Rules sheet whose own Part column was filled
-  // in by hand) - a single shared part (usually none at all) renders exactly as before, flat. Each
-  // subchapter opens and closes on its own (data-fp-subsect, handled in factions.js), independent of
-  // its siblings and of the chapter around it, and starts expanded until the reader collapses it.
-  const sectioned = (items, chapterKey) => {
-    const byPart = new Map(), order = [];
-    for (const s of items) { const key = s.part || ""; if (!byPart.has(key)) { byPart.set(key, []); order.push(key); } byPart.get(key).push(s); }
-    if (order.length <= 1) return `<div class="fp-items">${items.map(item).join("")}</div>`;
-    return order.map(key => {
-      const partItems = byPart.get(key);
-      if (!key) return `<div class="fp-items">${partItems.map(item).join("")}</div>`;
-      const phead = partItems.find(isPartRow), pkids = partItems.filter(s => s !== phead);
-      // A subchapter with nothing under its own heading has no dropdown to open or close, so it stays
-      // the plain rule button (data-fp-rule) that opens its own text/images in the right pane - the
-      // same behaviour any other rule item has - rather than becoming a <details> whose click only
-      // toggles open/closed (see data-fp-subsect-part in factions.js) and would leave it unreadable.
-      // It still gets the same indent, box and corner arrow as a full subchapter, via .rv-subchapter-solo.
-      if (phead && !pkids.length) return `<div class="rv-subchapter-solo">${icon("corner-down-right")}${item(phead)}</div>`;
-           const subKey = `${chapterKey}\u0000${key}`;
-      const popen = !closed.has(subKey);
-      const ptitle = `<span class="lb-grp-title">${esc(softenCaps(key))}</span>`;
-      // Every subchapter heading is clickable and wired to data-fp-subsect-ch/-part - its chapter and its
-      // own part name, kept as two separate attributes and joined back into the same \u0000-separated key
-      // in factions.js. A literal NUL character does not survive a round trip through innerHTML (the parser
-      // replaces it with U+FFFD), so it can never be stored directly in one attribute's value - whether or
-      // not a subchapter has its own intro text to show (a native <summary> toggles on click regardless,
-      // but without this attribute the next re-render would forget the reader's choice and snap back to
-      // its default state).
-      const summary = phead
-        ? `<summary class="fp-grp-click" data-fp-subsect-ch="${esc(chapterKey)}" data-fp-subsect-part="${esc(key)}" data-search="${esc(ruleSearchText(phead))}">${ptitle}</summary>`
-        : `<summary class="fp-grp-click" data-fp-subsect-ch="${esc(chapterKey)}" data-fp-subsect-part="${esc(key)}">${ptitle}</summary>`;
-      // The corner arrow sits in the indent to its left (see .rv-subchapter in styles.css), showing it
-      // branches off the chapter above rather than being another chapter of its own.
-      return `<details class="fp-grp rv-subchapter"${popen ? " open" : ""}>${icon("corner-down-right")}${summary}<div class="fp-items">${pkids.map(item).join("")}</div></details>`;
+/** A chapter's sheet is named "01 Core Concepts": the number gets its own column in the list, so it is split off here. */
+const chapterParts = c => { const m = /^(\d+)\s+(.*)$/.exec(c); return m ? { num: m[1], name: m[2] } : { num: "", name: c }; };
+
+/** A numbered chapter's own heading row ("Core Concepts" inside "01 Core Concepts") holds the chapter's opening text.
+ *  Listed under its own name it reads as a duplicate of the chapter, so the list calls it "Overview". */
+const isOverview = s => !s.num && !!s.chapter && s.title === chapterParts(s.chapter).name && s.title !== s.chapter;
+
+/** The chapter list. Each chapter's rules fold out under its own name (one chapter at a time), so the list stays one
+ *  narrow column and the reading area gets the rest of the screen. openCh is the unfolded chapter. Opening and closing
+ *  only toggles a class (see factions.js), never a re-render, so the fold can animate. */
+function rulesLeftHTML(doc, selKey, openCh) {
+  // data-search covers the rule's full text, not just its title, so a search finds a word buried in the body.
+  const item = s => `<button type="button" class="rv-item${ruleKey(s) === selKey ? " on" : ""}" data-rv-rule="${esc(ruleKey(s))}" data-search="${esc(ruleSearchText(s))}">
+    <span class="rv-name">${esc(isOverview(s) ? "Overview" : softenCaps(displayTitle(s)))}</span><span class="rv-num">${esc(s.num || "")}</span></button>`;
+  // Rows carrying a "part" (a subchapter) sit under a small label naming it.
+  const list = items => {
+    let part = "";
+    return items.map(s => {
+      const label = s.part && s.part !== part && !isPartRow(s) ? `<div class="rv-part">${esc(softenCaps(s.part))}</div>` : "";
+      part = s.part || "";
+      return label + item(s);
     }).join("");
   };
-  return groups.map(g => {
+  const chapters = sectionsGrouped(doc).map(g => {
     const head = g.items.find(isChapterRow), kids = g.items.filter(s => s !== head);
-    if (!g.chapter) return sectioned(g.items, "");
-    if (head && !kids.length) return `<div class="fp-items">${item(head)}</div>`;
-    const open = openCh ? openCh.has(g.chapter) : g.items.some(s => ruleKey(s) === selKey);
-    const title = `<span class="lb-grp-title">${esc(softenCaps(g.chapter))}</span>`;
-    const summary = head
-      ? `<summary class="fp-grp-click" data-fp-sect="${esc(g.chapter)}" data-search="${esc(ruleSearchText(head))}">${title}</summary>`
-      : `<summary>${title}</summary>`;
-    return `<details class="fp-grp"${open ? " open" : ""}>${summary}${sectioned(kids, g.chapter)}</details>`;
-  }).join("") + `<div class="fp-empty fp-search-none" hidden>Nothing matches your search.</div>`;
+    if (!g.chapter) return list(g.items);
+    const { num, name } = chapterParts(g.chapter);
+    const label = `<span class="rv-chnum">${esc(num)}</span><span class="rv-name">${esc(softenCaps(name))}</span>`;
+    // A chapter that is only its own text has nothing to unfold: its row opens that text.
+    if (head && !kids.length) return `<div class="rv-ch"><button type="button" class="rv-chbtn${ruleKey(head) === selKey ? " on" : ""}" data-rv-rule="${esc(ruleKey(head))}" data-search="${esc(ruleSearchText(head))}">${label}</button></div>`;
+    const open = g.chapter === openCh;
+    return `<div class="rv-ch${open ? " open" : ""}" data-chapter="${esc(g.chapter)}">
+      <button type="button" class="rv-chbtn" data-rv-ch aria-expanded="${open}" data-head="${esc(`${g.chapter.toLowerCase()} ${head ? ruleSearchText(head) : ""}`)}">${label}<span class="rv-chev" aria-hidden="true">›</span></button>
+      <div class="rv-fold"><div class="rv-foldin">${list(kids)}</div></div></div>`;
+  }).join("");
+  return `<div class="rv-chapters">${chapters}<div class="fp-empty fp-search-none" hidden>No rules match. Try another word.</div></div>`;
+}
+
+/** The search box's filter for the chapter list. While there is a query every chapter with a match shows unfolded
+ *  (class "searching"); clearing it leaves whichever chapter was open before as it was. */
+function searchRules(root, query) {
+  const q = query.trim().toLowerCase();
+  const box = root?.querySelector(".rv-chapters");
+  if (!box) return;
+  box.classList.toggle("searching", !!q);
+  let shown = 0;
+  for (const el of box.children) {
+    if (el.classList.contains("fp-search-none")) continue;
+    if (el.classList.contains("rv-item")) { el.hidden = !!q && !el.dataset.search.includes(q); if (!el.hidden) shown++; continue; }
+    if (!el.classList.contains("rv-ch")) continue;
+    const head = el.querySelector(".rv-chbtn");
+    const headHit = !q || (head.dataset.head || head.dataset.search || "").includes(q);
+    let any = headHit;
+    for (const it of el.querySelectorAll(".rv-item")) {
+      // a match on the chapter itself keeps all of its rules, so it never unfolds to nothing
+      it.hidden = !headHit && !it.dataset.search.includes(q);
+      if (!it.hidden) any = true;
+    }
+    for (const label of el.querySelectorAll(".rv-part")) label.hidden = !!q;
+    el.hidden = !any;
+    if (any) shown++;
+  }
+  box.querySelector(".fp-search-none").hidden = shown > 0;
+}
+
+/** What rules text can link to, built from the document's own headings and numbers (packs carry no hyperlinks):
+ *  a rule's number ("01.07"), a chapter's number in brackets ("(15)") and a rule's name. Only names of two or more
+ *  words, or one long game word ("Coherency"), are linked: short ones ("Light", "Dice") are everyday words. */
+function linkIndex(doc) {
+  const nums = new Map(), chapters = new Map(), names = new Map();
+  for (const g of sectionsGrouped(doc)) {
+    const rules = g.items.filter(s => !isChapterRow(s) && !/\((FAQ|Errata|FAQ\/Errata)\)$/.test(s.title));
+    const { num } = chapterParts(g.chapter);
+    if (num && rules[0]) chapters.set(num, ruleKey(rules[0]));
+    for (const s of rules) {
+      if (s.num && !nums.has(s.num)) nums.set(s.num, ruleKey(s));
+      const name = displayTitle(s).replace(/^\d+\.\s*/, "").trim().toLowerCase();
+      if (!name || name === "see also" || !(/\s/.test(name) || name.length >= 8)) continue;
+      const stem = name.replace(/s$/, "");
+      if (!names.has(stem)) names.set(stem, ruleKey(s));
+    }
+  }
+  const words = [...names.keys()].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const re = new RegExp(`\\((\\d\\d)\\)|\\b(\\d\\d\\.\\d\\d(?:\\.\\d\\d)?)\\b${words.length ? `|(?<![\\w-])((?:${words.join("|")})s?)(?![\\w-])` : ""}`, "gi");
+  return { nums, chapters, names, re };
+}
+
+/** Turns mentions of other rules inside `root`'s rules text into buttons. It works on the drawn text nodes, so
+ *  markup is never touched. A name links the first time only; a number always does, since it is an explicit reference. */
+function linkRules(root, index, selfKey) {
+  for (const box of root.querySelectorAll(".fp-text")) {
+    const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => n.parentElement.closest("button, a, h1, h2, h3, .rf-dc, .rf-act-bar, .rf-ploy-bar") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    const seen = new Set();
+    for (const node of nodes) {
+      const text = node.nodeValue, out = [];
+      let at = 0;
+      for (const m of text.matchAll(index.re)) {
+        const [all, chap, num, name] = m;
+        const key = chap ? index.chapters.get(chap) : num ? index.nums.get(num) : index.names.get(name.toLowerCase().replace(/s$/, "")) || index.names.get(name.toLowerCase());
+        if (!key || key === selfKey || (name && seen.has(key))) continue;
+        // a lone word followed by a capitalised one is part of a longer term ("Objective Control"), not that rule
+        if (name && !/\s/.test(name) && /^ [A-Z]/.test(text.slice(m.index + all.length))) continue;
+        if (name) seen.add(key);
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "rv-link"; btn.dataset.rvLink = key;
+        btn.textContent = chap || num || name;
+        const start = m.index + (chap ? 1 : 0);
+        out.push(text.slice(at, start), btn);
+        at = start + btn.textContent.length;
+      }
+      if (out.length) node.replaceWith(...out, text.slice(at));
+    }
+  }
 }
 
 /** A run of consecutive "sequence" rows (see seqRowOf in text.js), drawn as Wahapedia's own step-by-step box:
@@ -305,4 +350,12 @@ function rulesRightHTML(section, doc) {
     <div class="fv-rich fp-text">${bodyHTML(section.rich || section.text, doc?.pack?.bundleId, !!doc?.pack?.game && !/warhammer 40/i.test(doc.pack.game), displayTitle(section), doc?.pack?.docDir)}</div>${pagerHTML(section, doc)}`;
 }
 
-export { ruleKey, sectionsGrouped, rulesBannerHTML, rulesLeftHTML, rulesRightHTML };
+/** The slide-out panel's content: the linked rule, read beside the one that mentions it. */
+function rulesSideHTML(section, doc) {
+  return `<div class="rv-sidehead"><span class="rv-sidelabel">Linked Rule</span><button type="button" class="btn" data-rv-close>Close</button></div>
+    <div class="rv-sidebody"><div class="fp-head"><h2>${ruleLabelHTML(section)}</h2>${section.chapter && !isChapterRow(section) ? `<div class="fp-sub">${esc(section.chapter)}</div>` : ""}</div>
+    <div class="fv-rich fp-text">${bodyHTML(section.rich || section.text, doc?.pack?.bundleId, !!doc?.pack?.game && !/warhammer 40/i.test(doc.pack.game), displayTitle(section), doc?.pack?.docDir)}</div>
+    <button type="button" class="btn primary rv-open" data-rv-open="${esc(ruleKey(section))}">Open This Rule</button></div>`;
+}
+
+export { linkIndex, linkRules, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped };
