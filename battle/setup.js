@@ -108,7 +108,7 @@ const stepNo = id => steps().findIndex(([k]) => k === id) + 1;
 const whoOptions = () => [["you", esc(username() || "You")], ["opponent", esc(opponent?.name || S.oppName || "Opponent")]];
 
 function armyBox(list, who) {
-  if (!list) return `<button type="button" class="bs-army empty" data-bs-pick>${who === "me" ? battleSizes().length ? `Choose your ${S.size} ${esc(profile().limit?.unit || "pts")} army list` : "Choose your list" : ""}<span class="bs-caret">▾</span></button>`;
+  if (!list) return `<button type="button" class="bs-army empty" data-bs-pick>${who === "me" ? battleSizes().length ? `Choose Your ${S.size} ${esc(profile().limit?.unit || "pts")} Army List` : "Choose Your List" : ""}<span class="bs-caret">▾</span></button>`;
   const st = factionStyle(list.faction), r = state.lists.includes(list) ? evaluateList(list) : null;
   return `<button type="button" class="bs-army" data-bs-pick style="--c1:${st.c1};--c2:${st.c2}">
     ${st.img ? `<img src="${esc(st.img)}" alt="">` : ""}<span class="bs-army-t"><b>${esc(list.name)}</b><span>${esc(list.faction)}${r ? ` · ${r.total}${list.points ? ` / ${list.points}` : ""} ${esc(profile().limit?.unit || "pts")}` : ""}</span></span><span class="bs-caret">▾</span></button>`;
@@ -147,7 +147,7 @@ function syncScreen() {
         <div class="bs-user">${esc(opp.name || "Opponent")}</div>${opp.list ? armyBoxStatic(opp.list) : ""}
         ${opp.list?.detachments?.length ? `<div class="bs-dets">${opp.list.detachments.map(d => `<span>${esc(d)}</span>`).join("")}</div>` : ""}
         <div class="bs-hint">${profile().battle.scenario !== "missionPack" ? "Synced." : opp.disposition ? `Force Disposition: <b>${esc(opp.disposition)}</b>` : "Hasn't chosen a Force Disposition yet."}${opp.battleReady ? " · Battle Ready" : ""}</div></div>
-        <button type="button" class="btn bs-sync-again" data-bs-sync>Sync again</button>`
+        <button type="button" class="btn bs-sync-again" data-bs-sync>Sync Again</button>`
       : `<button type="button" class="bs-syncbtn" data-bs-sync>Sync with Opponent</button>
         <div class="bs-hint">Optional. Or carry on without syncing and track the battle on this phone.</div>
         <input class="input" data-bs-text="oppName" maxlength="24" placeholder="Opponent's name" value="${esc(S.oppName)}" autocomplete="off">
@@ -198,7 +198,7 @@ function scenarioScreen() {
     + (lays ? section("Battlefield", `${toggle("layout", LAYOUTS.map(k => [k, `Layout ${k}`]), S.layout)}
         <div class="bs-mapwin"><div class="bs-maptrack" style="transform:translateX(${-LAYOUTS.indexOf(S.layout) * 100}%)">${LAYOUTS.map(k => { const l = lays[k]; return `<div class="bs-mapslide">${l ? `<figure class="bs-map"><div class="map-frame"><img data-board-crop src="battle/maps/${esc(l.image)}" alt="Layout ${k} terrain map"></div><figcaption>${esc(l.deployment)} · Layout ${k}</figcaption></figure>` : `<div class="bs-hint">No map for this layout.</div>`}</div>`; }).join("")}</div></div>`) : "")
     + section("Twist <small>(Optional)</small>", `<div class="bs-twistrow"><button type="button" class="btn" data-bs-twist-random>Draw Randomly</button>
-        <select class="select bs-twistsel" data-bs-twist><option value="">No twist</option>${pack.twists.map(t => `<option ${t.name === S.twist ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></div>
+        <select class="select bs-twistsel" data-bs-twist><option value="">No Twist</option>${pack.twists.map(t => `<option ${t.name === S.twist ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select></div>
         ${twist ? `<article class="mc mc-twist"><header><h3>${esc(twist.name)}</h3><span>Twist</span></header>${twist.flavour ? `<p class="mc-flavour">${esc(twist.flavour)}</p>` : ""}${twist.text.split("\n").map(p => `<p>${esc(p)}</p>`).join("")}${twist.note ? `<p class="mc-note"><b>Designer’s note:</b> ${esc(twist.note)}</p>` : ""}</article>` : ""}`)
     + nextBtn();
 }
@@ -305,7 +305,7 @@ function closeSyncSheet(now) {
 function pickList() {
   const lists = listsForSize();
   const size = battleSizes().length ? `${S.size.toLocaleString()} ${profile().limit?.unit || "pts"} ` : "";
-  const d = openSheet(`<div class="sheet-head"><h2>Your ${size}army</h2><p>${lists.length ? "Choose the army list you're playing." : `No ${size}lists for this game yet. Make one in Army Lists, or change the battle size on step 1.`}</p></div>
+  const d = openSheet(`<div class="sheet-head"><h2>Your ${size}Army</h2><p>${lists.length ? "Choose the army list you're playing." : `No ${size}lists for this game yet. Make one in Army Lists, or change the battle size on step 1.`}</p></div>
     <div class="sheet-body bs-picklist">${lists.map(l => { const st = factionStyle(l.faction); return `<button type="button" class="bs-army${l.id === S.listId ? " sel" : ""}" data-list="${l.id}" style="--c1:${st.c1};--c2:${st.c2}">${st.img ? `<img src="${esc(st.img)}" alt="">` : ""}<span class="bs-army-t"><b>${esc(l.name)}</b><span>${esc(l.faction)}</span></span></button>`; }).join("")}</div>
     <div class="sheet-foot"><button class="btn" type="button" data-close>Close</button></div>`);
   d.querySelector(".bs-picklist").onclick = e => { const b = e.target.closest("[data-list]"); if (!b) return; d.close(); set({ listId: b.dataset.list, disposition: "" }); };
@@ -321,7 +321,7 @@ function tools() {
   if (!el) return;
   const lost = !!S.peerCode && link !== "connected";
   // A rounded box with a light: green when synced with your opponent, red when not (tap it to reconnect when the link has dropped).
-  const status = lost ? `<button type="button" class="bs-sync off" data-bs-reconnect title="Reconnect"><i></i>Not synced</button>` : S.peerCode ? `<span class="bs-sync on" title="Connected to ${esc(opponent?.name || "your opponent")}"><i></i>Synced</span>` : `<span class="bs-sync off"><i></i>Not synced</span>`;
+  const status = lost ? `<button type="button" class="bs-sync off" data-bs-reconnect title="Reconnect"><i></i>Not Synced</button>` : S.peerCode ? `<span class="bs-sync on" title="Connected to ${esc(opponent?.name || "your opponent")}"><i></i>Synced</span>` : `<span class="bs-sync off"><i></i>Not Synced</span>`;
   el.innerHTML = status;
 }
 const STATUS_TEXT = { waiting: "Waiting for your opponent…", connecting: "Connecting…", connected: "Connected — swapping armies…", "not-found": "No one is waiting with that code.", offline: "Can't reach the internet: only another copy of RulesForge in this browser can pair.", lost: "Connection lost." };

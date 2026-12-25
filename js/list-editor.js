@@ -34,7 +34,7 @@ function renderListsPage() {
   const lists = state.lists.filter(l => !listUI.game || gameOfList(l) === listUI.game)
     .sort((a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt));
   host.innerHTML = `
-    ${ready ? "" : `<div class="card"><h2>Download a Game Pack first</h2><p>Lists are built from a Game Pack. Download one, then come back here.</p><button class="btn primary" type="button" data-lib-packs>Game Packs</button></div>`}
+    ${ready ? "" : `<div class="card"><h2>Download a Game Pack First</h2><p>Lists are built from a Game Pack. Download one, then come back here.</p><button class="btn primary" type="button" data-lib-packs>Game Packs</button></div>`}
     ${state.lists.length && games.length ? gameFilterHTML(games, listUI.game, "data-lb-game") : ""}
     ${lists.length ? `<div class="list">${lists.map(l => {
       if (l.version !== 2) return `<div class="list-row"><div class="main"><div class="title">${esc(l.title || "Saved list")}</div><div class="meta">Older list · ${l.points || ""} pts</div></div>
@@ -93,7 +93,7 @@ function renderNewList() {
         <div class="segmented" id="newPoints">${sizes.map(p => `<button type="button" data-v="${p}" aria-pressed="${p === d.points}">${p}</button>`).join("")}</div>
         ${rules ? `<span class="hint">${rules.name}: ${rules.dp} detachment points, up to ${rules.enh} enhancements, ${rules.dup} copies of a unit (Battleline ${rules.dup * 2}).</span>` : ""}</div>` : ""}
       <div class="field"><label for="newName">List name</label><input class="input" id="newName" maxlength="60" placeholder="${esc(`${d.faction} list`)}" value="${esc(d.name || "")}" autocomplete="off"></div>
-      <div><button class="btn primary large" type="button" id="newGo">${profile.listOptions === "detachments" ? "Choose detachments" : "Add units"}</button></div>
+      <div><button class="btn primary large" type="button" id="newGo">${profile.listOptions === "detachments" ? "Choose Detachments" : "Add Units"}</button></div>
     </div>`;
 }
 async function createList() {
@@ -270,7 +270,7 @@ function lbInspector(list, r, data) {
     attach = `<div class="lb-field"><div class="lb-label">${slot === "support" ? "Support a unit" : "Lead a unit"}</div><div class="lb-hosts">
       ${hosts.map(h => { const c = clash(h); return `<button type="button" class="lb-host${h.id === x.attachTo ? " on" : ""}" data-lb-attachto="${h.id}" ${c ? "disabled" : ""}>
         <span class="lb-hostname">${esc(h.unit.name)}${same(h).length > 1 ? ` #${same(h).indexOf(h) + 1}` : ""}</span><span class="lb-subtle">${c ? `${esc(c.unit.name)} has ${esc(c.enh || c.upg)}; one enhancement per attached unit` : `${h.models} models · ${h.total} pts`}</span>${h.id === x.attachTo ? `<span class="lb-tick">✓</span>` : ""}</button>`; }).join("")}
-      <button type="button" class="lb-host${!x.attachTo ? " on" : ""}" data-lb-attachto=""><span class="lb-hostname">Not attached</span><span class="lb-subtle">${hosts.length ? "Fights as its own unit" : "No unit in your list can take this character"}</span></button>
+      <button type="button" class="lb-host${!x.attachTo ? " on" : ""}" data-lb-attachto=""><span class="lb-hostname">Not Attached</span><span class="lb-subtle">${hosts.length ? "Fights as its own unit" : "No unit in your list can take this character"}</span></button>
     </div></div>`;
   }
   else {
@@ -337,7 +337,7 @@ function openExportSheet(list) {
   const text = listToText(list);
   const d = openSheet(`
     <div class="sheet-head"><h2>Export</h2><p>${esc(list.name)}</p></div>
-    <div class="sheet-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn" type="button" id="expFile">Download file</button><button class="btn primary" type="button" id="expCopy">Copy as text</button></div>`);
+    <div class="sheet-foot"><button class="btn" type="button" data-close>Cancel</button><button class="btn" type="button" id="expFile">Download File</button><button class="btn primary" type="button" id="expCopy">Copy as Text</button></div>`);
   d.querySelector("#expCopy").onclick = async () => {
     d.close();
     try { await navigator.clipboard.writeText(text); toast("List copied"); } catch { toast("Couldn't copy here"); }
@@ -411,14 +411,14 @@ function lbListColumn(list, r) {
     </div>`;
   return `
     <div class="lb-listhead">
-      <div class="lb-actions"><button class="btn primary" type="button" data-lb="check">Check &amp; Save</button><button class="btn" type="button" data-lb="export">Export</button><button class="btn danger" type="button" data-lb-delete="${list.id}">Delete list</button></div>
+      <div class="lb-actions"><button class="btn primary" type="button" data-lb="check">Check &amp; Save</button><button class="btn" type="button" data-lb="export">Export</button><button class="btn danger" type="button" data-lb-delete="${list.id}">Delete List</button></div>
       <div class="lb-namebar"><h2>${esc(list.name)}</h2><button class="lb-pencil" type="button" data-lb-rename="${list.id}" title="Rename list" aria-label="Rename list">${PENCIL_SVG}</button></div>
       <div class="lb-meta">${esc([gameOfList(list), list.format, list.faction, wh40k ? r.rules.name : ""].filter(Boolean).join(" · "))}</div>
       <div class="lb-pts"><b class="${list.points && r.left < 0 ? "over" : ""}">${r.total.toLocaleString()}</b>${list.points ? ` / ${list.points.toLocaleString()}` : ""} ${esc(unit)} · ${r.entries.length} unit${r.entries.length === 1 ? "" : "s"}</div>
       ${list.points ? `<div class="lb-bar"><span class="${r.left < 0 ? "over" : ""}" style="width:${pct}%"></span></div>` : ""}
       ${wh40k ? `<div class="lb-meta">${r.dpUsed} of ${r.rules.dp} DP · ${enhCount} of ${r.rules.enh} enhancements</div>` : ""}
       ${r.issues.length ? `<div class="lb-issues">${r.issues.map(i => `<div>⚠︎ ${esc(i)}</div>`).join("")}</div>` : `<div class="lb-ok">✓ ${wh40k ? `Legal for ${r.rules.name}` : "Within the pack's limits"}</div>`}
-      ${list.generated?.notes?.length ? `<details class="more"><summary>Why this list</summary><ul class="lb-notes">${list.generated.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>` : ""}
+      ${list.generated?.notes?.length ? `<details class="more"><summary>Why This List</summary><ul class="lb-notes">${list.generated.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details>` : ""}
       ${dets}
     </div>
     ${reserveBoxes}
@@ -429,7 +429,7 @@ function lbAddColumn(list, r, data) {
   const groups = DATASHEET_GROUPS.map(([title]) => ({ title, items: [] }));
   for (const u of data.units) groups[lbGroupOf(u)].items.push(u);
   return `
-    <div class="lb-addhead"><div class="lb-addtitle">Add units ${list.points ? `<span class="lb-subtle">· ${Math.max(0, r.left)} ${esc(unitWord(list))} left</span>` : ""}</div>
+    <div class="lb-addhead"><div class="lb-addtitle">Add Units ${list.points ? `<span class="lb-subtle">· ${Math.max(0, r.left)} ${esc(unitWord(list))} left</span>` : ""}</div>
       <input class="input" id="lbAddFilter" placeholder="Search units…" value="${esc(listUI.filter || "")}" autocomplete="off"></div>
     ${groups.filter(g => g.items.length).map(g => `<details class="lb-grp lb-addgrp" data-addgrp="${esc(g.title)}" ${listUI.collapsed.has(g.title) ? "" : "open"}><summary class="lb-grp-title">${esc(g.title)} · ${g.items.length}</summary>
       ${g.items.sort((a, b) => a.name.localeCompare(b.name)).map(u => {
@@ -590,7 +590,7 @@ function wireListBuilder() {
       // A name of the player's own for a unit in this list; left empty, the unit goes back to its datasheet name.
       const e = list.units.find(o => o.id === uren.dataset.lbUnitname);
       if (!e) return;
-      const name = await askText("Rename unit", "Name (leave empty to use the datasheet name)", e.label || "");
+      const name = await askText("Rename Unit", "Name (leave empty to use the datasheet name)", e.label || "");
       if (name === null) return;
       e.label = String(name).trim() || undefined;
       saveList(list, true); return renderListEditor(list);
@@ -598,7 +598,7 @@ function wireListBuilder() {
     const ren = t.closest("[data-lb-rename]");
     if (ren) {
       const l = state.lists.find(x => x.id === ren.dataset.lbRename);
-      const name = await askText("Rename list", "Name", l.name);
+      const name = await askText("Rename List", "Name", l.name);
       if (name) { l.name = name; await saveList(l, true); renderListsPage(); }
       return;
     }

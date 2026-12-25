@@ -223,7 +223,7 @@ function bundleSectionsHTML(bundleId) {
     </div>`;
   const flowCard = `<div class="lib-card" role="button" tabindex="0" data-flow-open="${esc(bundleId)}" data-search="battle flow setup turn phases">
       <div class="lib-icon">${icon("arrow-right")}</div>
-      <div class="lib-text"><div class="lib-name">Setup &amp; turn order</div></div></div>`;
+      <div class="lib-text"><div class="lib-name">Setup &amp; Turn Order</div></div></div>`;
   const teamCard = d => (d.kind === "faction" ? facCard(d) : companionCard(d, "users"));
   // A Kill Team's extra chapters are expansions to play, not event rules.
   const scenarios = [...missions.map(missionCard), ...(isKT ? comps : dominatus).map(d => companionCard(d, "flag"))].join("");
@@ -247,7 +247,7 @@ function openFlowSheet(bundleId) {
   if (!p) return;
   const list = items => `<div class="list">${items.map((t, i) => `<div class="list-row"><span class="main"><span class="title">${i + 1}. ${esc(t)}</span></span></div>`).join("")}</div>`;
   openSheet(`<div class="sheet-head"><h2>Battle Flow</h2><p>${p.tracker.rounds} battle rounds. New Battle and the tracker follow this.</p></div>
-    <div class="sheet-body"><div class="group-title">Setup</div>${list(["Select Game", ...p.battle.steps.map(([, t]) => t)])}<div class="group-title">Each turn</div>${list(p.tracker.phases.map(([t]) => t))}</div>
+    <div class="sheet-body"><div class="group-title">Setup</div>${list(["Select Game", ...p.battle.steps.map(([, t]) => t)])}<div class="group-title">Each Turn</div>${list(p.tracker.phases.map(([t]) => t))}</div>
     <div class="sheet-foot"><button class="btn primary" type="button" data-close>Done</button></div>`);
 }
 /** The header above the page content: just the title (in index.html) and this one download button —
@@ -288,17 +288,17 @@ function openStyleSheet(f = fUI.faction || factionNames()[0]) {
   const draw = () => {
     const st = factionStyle(f);
     const d = openSheet(`
-      ${settingsTabsHTML("colours")}<div class="sheet-head"><h2>${esc(f)}: symbol, banner and colours</h2><p>Shown on the faction's button when it's selected. The symbol comes from the faction's PDF (the icon beside its name in the Books table), or you can choose your own image (PNG, JPG, SVG or WebP); Your own image, banner and colours are kept only in this browser; everyone who adds the same faction pack starts from the same symbol and colours.</p></div>
+      ${settingsTabsHTML("colours")}<div class="sheet-head"><h2>${esc(f)}: Symbol, Banner and Colours</h2><p>Shown on the faction's button when it's selected. The symbol comes from the faction's PDF (the icon beside its name in the Books table), or you can choose your own image (PNG, JPG, SVG or WebP); Your own image, banner and colours are kept only in this browser; everyone who adds the same faction pack starts from the same symbol and colours.</p></div>
       <div class="sheet-body fp-stylebody">
         ${factionNames().length > 1 ? `<div class="field"><label for="fsFaction">Faction / Team</label><select class="select" id="fsFaction">${factionNames().map(n => `<option ${n === f ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></div>` : ""}
         <div class="fp-stylepreview">${factionButton(f, true)}</div>
         <div class="field"><label>Symbol</label><div class="fp-stylerow">
-          <button class="btn" type="button" id="fsPick">${st.img ? "Change image…" : "Choose image…"}</button>
-          ${st.own ? `<button class="btn plain" type="button" id="fsNoImg">${st.kit ? "Use the app's symbol" : st.pdfIcon ? "Use the PDF's icon" : "Remove image"}</button>` : `<span class="lb-subtle">${st.kit ? "Using the app's symbol for this faction." : st.pdfIcon ? "Using the icon from the faction's PDF." : "No icon was found in this faction's PDF. Add the PDF again to look for one, or choose an image."}</span>`}
+          <button class="btn" type="button" id="fsPick">${st.img ? "Change Image…" : "Choose Image…"}</button>
+          ${st.own ? `<button class="btn plain" type="button" id="fsNoImg">${st.kit ? "Use the App's Symbol" : st.pdfIcon ? "Use the PDF's Icon" : "Remove Image"}</button>` : `<span class="lb-subtle">${st.kit ? "Using the app's symbol for this faction." : st.pdfIcon ? "Using the icon from the faction's PDF." : "No icon was found in this faction's PDF. Add the PDF again to look for one, or choose an image."}</span>`}
           <input type="file" id="fsFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden></div></div>
         <div class="field"><label>Banner image</label><div class="fp-stylerow">
-          <button class="btn" type="button" id="fsArt">${newestDoc(f)?.banner ? "Change banner image…" : "Choose banner image…"}</button>
-          ${newestDoc(f)?.banner ? `<button class="btn plain" type="button" id="fsNoArt">Remove banner image</button>` : ""}
+          <button class="btn" type="button" id="fsArt">${newestDoc(f)?.banner ? "Change Banner Image…" : "Choose Banner Image…"}</button>
+          ${newestDoc(f)?.banner ? `<button class="btn plain" type="button" id="fsNoArt">Remove Banner Image</button>` : ""}
           <input type="file" id="fsArtFile" accept="image/png,image/jpeg,image/webp" hidden></div>
           <span class="hint">A wide picture works best (about 1600 × 300). It fills the right side of the banner and fades into the faction's colours behind the name.</span></div>
         <div class="field"><label>Accent colours</label><div class="fp-stylerow" role="radiogroup">
@@ -308,7 +308,7 @@ function openStyleSheet(f = fUI.faction || factionNames()[0]) {
         <div class="fp-stylerow">
           <label class="fp-colour">First colour <input type="color" id="fsC1" value="${st.c1}"></label>
           <label class="fp-colour">Second colour <input type="color" id="fsC2" value="${st.c2}"></label>
-          <button class="btn plain" type="button" id="fsReset">Default colours</button>
+          <button class="btn plain" type="button" id="fsReset">Default Colours</button>
         </div>
       </div>
       <div class="sheet-foot"><button class="btn primary" type="button" data-close>Done</button></div>`);

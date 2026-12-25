@@ -262,7 +262,7 @@ function openAbilityPopup(btn) {
   // The plain-English summary leads; the official Core Rules text stays one tap away underneath it.
   const full = rule ? richHTML(rule.rich || rule.text) : "";
   const body = simple
-    ? `<p class="ab-pop-simple">${simple}</p>${full ? `<details class="ab-pop-full"><summary>Full rules text</summary>${full}</details>` : ""}`
+    ? `<p class="ab-pop-simple">${simple}</p>${full ? `<details class="ab-pop-full"><summary>Full Rules Text</summary>${full}</details>` : ""}`
     : full || `<p class="lb-subtle">Add the Core Rules in Library to see this ability's rules here.</p>`;
   const pop = document.createElement("div");
   pop.className = "ab-pop";
@@ -359,7 +359,7 @@ function datasheetDetailsHTML(ds, armyRules, opts = {}) {
       `${l.intro ? `<div class="fv-intro">${esc(l.intro)}</div>` : ""}<ul class="fv-units">${l.units.sort((a, b) => a.localeCompare(b)).map(n => `<li>${unitName(n)}</li>`).join("")}</ul>`)),
     kws || fkws ? panelHTML("Keywords", (ds.modelKeywords?.length ? `<div class="fv-kh">Keywords</div>${ds.modelKeywords.map(m => `<div class="fv-kv"><span class="fv-kmodel">${esc(m.model)}:</span> ${esc(niceKeywords(m.keywords))}</div>`).join("")}` : kws ? `<div class="fv-kh">Keywords</div><div class="fv-kv">${esc(kws)}</div>` : "") + (fkws ? `<div class="fv-kh">Faction Keywords</div><div class="fv-kv">${esc(fkws)}</div>` : "")) : "",
     // Text the reader couldn't place, folded away at the bottom so it can be moved to the right place in Excel.
-    ds.unsorted?.length && !opts.battle ? panelHTML("", `<details class="fv-unsorted"><summary>Unsorted text <span class="fv-ab-count">${ds.unsorted.length} line${ds.unsorted.length === 1 ? "" : "s"} the reader couldn't place</span></summary>
+    ds.unsorted?.length && !opts.battle ? panelHTML("", `<details class="fv-unsorted"><summary>Unsorted Text <span class="fv-ab-count">${ds.unsorted.length} line${ds.unsorted.length === 1 ? "" : "s"} the reader couldn't place</span></summary>
       <p class="lb-subtle">This is also in the "Unsorted text" sheet of the faction's Excel download. Copy it into the right sheet, then add the file back in Library.</p>
       <div class="fv-unsorted-text">${ds.unsorted.map(t => `<div>${esc(t)}</div>`).join("")}</div></details>`) : "",
   ].join("");

@@ -115,7 +115,7 @@ function unitHTML(u, faction) {
     </div>`;
   return `<div class="cm-unit" style="${colourVars(faction)}">
     <div class="cm-left">
-      <div class="cm-head"><span class="cm-name">${esc(u.n)}</span><button type="button" class="btn plain danger cm-del" data-del="${u.id}">Remove unit</button></div>
+      <div class="cm-head"><span class="cm-name">${esc(u.n)}</span><button type="button" class="btn plain danger cm-del" data-del="${u.id}">Remove Unit</button></div>
       <div class="cm-meta">${unitPts(u)} pts · <b>${availText(u)}</b> squads available</div>
       <div class="cm-squad">
         <div class="cm-side">
@@ -152,14 +152,14 @@ function collectionMainHTML(c) {
     <div class="cm-stats">
       <div class="cm-stat"><b>${collPts(c)}</b><span>Points</span></div>
       <div class="cm-stat"><b>${models}</b><span>Models</span></div>
-      <button type="button" class="btn primary cm-addbtn" id="cmAddUnit" style="${colourVars(c.faction)};background:var(--c1);border-color:var(--c1)">${ICON.plus}Add models</button>
+      <button type="button" class="btn primary cm-addbtn" id="cmAddUnit" style="${colourVars(c.faction)};background:var(--c1);border-color:var(--c1)">${ICON.plus}Add Models</button>
       <button type="button" class="btn cm-kebab" data-cm-menu="${esc(c.id)}" title="More" aria-label="More options" aria-haspopup="menu">${kebabIcon(20)}</button>
     </div>
     <div class="cm-progress">
       <div class="cm-pbar"><div class="cm-pfill" style="width:${pct}%"></div></div>
       <div class="cm-plab"><span><b>${sum("sprue")}</b> Owned</span><span><b>${sum("assembled")}</b> Built</span><span><b>${sum("painted")}</b> Painted</span></div>
     </div>
-    ${c.units.length ? c.units.map(u => unitHTML(u, c.faction)).join("") : `<p class="bt-hint">No models yet. Click “Add models”.</p>`}
+    ${c.units.length ? c.units.map(u => unitHTML(u, c.faction)).join("") : `<p class="bt-hint">No models yet. Click “Add Models”.</p>`}
     `;
 }
 
@@ -194,7 +194,7 @@ function current(lib) {
 function railHTML(lib, g) {
   return lib.map(x => `<button type="button" class="coll-rail-item${x === g ? " on" : ""}" data-game="${esc(x.game)}" title="${esc(x.game)}">
       <span class="rl-long">${esc(x.game)}</span><span class="rl-short">${esc(shortName(x.game))}</span>
-    </button>`).join("") + `<button type="button" class="coll-rail-add" data-go="factions">+ Add game pack</button>`;
+    </button>`).join("") + `<button type="button" class="coll-rail-add" data-go="factions">+ Add Game Pack</button>`;
 }
 
 /** Desktop and tablet: one game's editions as a toggle, then its collections and New Collection, under a back arrow. */
@@ -320,7 +320,7 @@ function openAddUnit() {
   if (!c) return;
   const units = unitsForFaction(c.bundleId, c.faction);
   const d = openSheet(`
-    <div class="sheet-head"><h2>Add models</h2><p>${esc(c.faction)} · ${esc(c.edition)}</p></div>
+    <div class="sheet-head"><h2>Add Models</h2><p>${esc(c.faction)} · ${esc(c.edition)}</p></div>
     <div class="sheet-body cm-addlist">${units.length
       ? units.map((u, i) => `<div class="cm-addrow">
           <div><div class="cm-name">${esc(u.n)}</div><div class="cm-meta">${u.rows.map(r => `${r.models} models ${r.points} pts`).join(" · ")}</div></div>
@@ -442,7 +442,7 @@ export function wireCollections() {
     const cur = selectedId;
     if (e.target.closest("#cmAddUnit")) return openAddUnit();
     const menu = e.target.closest("[data-cm-menu]");
-    if (menu) return openPopMenu(menu, "cm:" + menu.dataset.cmMenu, `<button type="button" role="menuitem" class="danger" data-cm-delete="${esc(menu.dataset.cmMenu)}">Delete collection</button>`);
+    if (menu) return openPopMenu(menu, "cm:" + menu.dataset.cmMenu, `<button type="button" role="menuitem" class="danger" data-cm-delete="${esc(menu.dataset.cmMenu)}">Delete Collection</button>`);
     const del = e.target.closest("[data-del]");
     if (del) return updateCollection(cur, c => { c.units = c.units.filter(u => u.id !== del.dataset.del); });
     const b = e.target.closest("button[data-uid]");

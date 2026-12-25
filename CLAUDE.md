@@ -201,8 +201,24 @@ Use these exact queries; don't invent new ones.
 
 ### Wording
 
-- British spelling ("Colours"). Title Case for screen names and the site map's named actions
-  ("New List", "Check & Save"); sentence case for other buttons, labels and help text.
+- British spelling ("Colours").
+- **Capitals: do you tap it or find your way by it, or do you read it?**
+
+| Title Case: "Choose Detachments" | Sentence case: "Choose detachments" |
+|---|---|
+| Buttons and menu items | Hints and help text |
+| Navigation and tabs | Descriptions |
+| Screen titles | Field labels ("List name", "Battle size") |
+| Section and dialog headings | Placeholder text inside boxes |
+| Battle step names | Empty-screen messages |
+| Toggle and filter choices | Toasts, errors and tooltips |
+| Names on cards ("Core Rules") | Full sentences and questions, headings included ("Delete this list?") |
+
+  - In Title Case, these stay lower case unless first: a, an, and, as, at, by, for, in, of, on, or,
+    the, to, with. Everything else is capitalised ("Choose Your List", "Copy as Text").
+  - Game terms and proper names keep their capitals even inside a sentence ("Choose a Primary
+    Mission to continue.").
+  - Text from users and packs (list names, unit names) is shown as written.
 - Back buttons read `‹ Back` or `‹ <place>`.
 - Say "Faction / Team" and take game-specific words (points, limits, steps) from the game's profile
   (`js/games.js`). Don't hardcode 40k terms on shared screens.

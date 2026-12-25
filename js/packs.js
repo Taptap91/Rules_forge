@@ -152,7 +152,7 @@ async function openPacksSheet() {
   const bundles = await loadCatalog(true);
   if (!bundles) {
     body.innerHTML = `<p class="bt-hint">Couldn't load the pack catalog (${esc(loadError || "unknown error")}). Check your connection and try again.</p>
-      <button type="button" class="btn" id="pkRetry">Try again</button>`;
+      <button type="button" class="btn" id="pkRetry">Try Again</button>`;
     $("#pkRetry", body).onclick = async () => { body.innerHTML = `<p class="bt-hint">Loading the catalog…</p>`; const p = await loadCatalog(true); body.innerHTML = p ? groupedHTML(p) : `<p class="bt-hint">Still couldn't reach it.</p>`; };
     return;
   }
@@ -290,7 +290,7 @@ function showInstallFailures(bundle, failures) {
       <pre id="pkFailText" style="white-space:pre-wrap;word-break:break-all;font-size:12px;user-select:text;margin:0">${esc(failureText(bundle, failures))}</pre>
     </div>
     <div class="sheet-foot">
-      <button class="btn" type="button" id="pkFailCopy">Copy details</button>
+      <button class="btn" type="button" id="pkFailCopy">Copy Details</button>
       <button class="btn primary" type="button" id="pkFailClose">Close</button>
     </div>`);
   $("#pkFailClose").onclick = () => d.close();

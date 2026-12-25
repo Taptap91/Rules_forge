@@ -457,7 +457,7 @@ function boxesHTML(armies) {
         const sig = choiceSig(B, entry.timing);
         const current = B.me.armyChoices?.[r.name];
         const active = current?.sig === sig ? current.choice : null;
-        chooseBtn = `<button type="button" class="btn bt-achoicebtn" data-bt-achoice-open="${esc(r.name)}">${active ? `Change choice (${esc(active)})` : "Choose…"}</button>`;
+        chooseBtn = `<button type="button" class="btn bt-achoicebtn" data-bt-achoice-open="${esc(r.name)}">${active ? `Change Choice (${esc(active)})` : "Choose…"}</button>`;
       }
       return ruleBlock(r.name, r.rich || r.text) + chooseBtn + armyRuleParts(r, armyRules).map(p => `<div class="bt-rule bt-sub"><b>${esc(p.name)}</b><div class="fv-rich">${richHTML(p.rich || p.text)}</div></div>`).join("");
     }).join("")

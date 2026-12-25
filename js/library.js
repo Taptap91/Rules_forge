@@ -91,7 +91,7 @@ const bundleCard = (bundleId, title, docs) => `<div class="lib-card lib-bundle" 
     <div class="lib-icon">${icon("book")}</div>
     <div class="lib-text"><div class="lib-name">${esc(title)}</div><div class="lib-meta">${esc(docsSummary(docs))}</div></div>${libKebab("bundle:" + bundleId, title)}</div>`;
 const ADD_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>`;
-const addTileHTML = `<button class="lib-addtile" type="button" data-lib-packs>${ADD_SVG}Click to add Game Pack</button>`;
+const addTileHTML = `<button class="lib-addtile" type="button" data-lib-packs>${ADD_SVG}Click to Add Game Pack</button>`;
 /** The Library: the Game Packs page's home screen — every downloaded Game Pack, faction, mission pack and
  *  rules document, grouped the same way it always has been. Returns the HTML for the whole screen (the
  *  Game Packs page renders this straight into its content area, the same place a faction or mission pack does). */
@@ -136,7 +136,7 @@ function libraryHTML() {
         <div class="lib-meta">${esc(d.kind === "core" ? d.title.replace(/^core rules\s*/i, "").replace(/^\[|\]$/g, "") || KINDS.core.desc : KINDS[d.kind]?.label || "")}</div>
         <div class="lib-meta2">${esc(docMeta(d).join(" · "))}</div>${isRulesDoc(d) ? rulesStatus(d) : ""}</div>${libKebab(d.id, d.title)}</div>`;
   const docList = bundlesHTML
-    + (facs.length ? `<div class="group-title">Your factions · ${facs.length}</div><div class="lib-cards">${facs.map(facCard).join("")}</div>` : "")
+    + (facs.length ? `<div class="group-title">Your Factions · ${facs.length}</div><div class="lib-cards">${facs.map(facCard).join("")}</div>` : "")
     + (packs.length ? `<div class="group-title">Mission Packs</div><div class="lib-cards">${packs.map(packCard).join("")}</div>` : "")
     + (rest.length ? `<div class="group-title">Rules</div><div class="lib-cards">${rest.map(docCard).join("")}</div>` : "");
   return `<div class="lib-body"><div id="docList" class="stack">${docList}</div>${addTileHTML}<p class="hint">Everything in your Library comes from a Game Pack you've downloaded.</p></div>`;

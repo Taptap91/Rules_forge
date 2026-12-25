@@ -3,7 +3,7 @@
  */
 const KINDS = {
   core:    { label: "Core Rules", desc: "The main rulebook", icon: "book" },
-  faction: { label: "Faction rules", desc: "Codex, Index or faction pack", icon: "shield" },
+  faction: { label: "Faction Rules", desc: "Codex, Index or faction pack", icon: "shield" },
   missions: { label: "Mission Packs", desc: "Chapter Approved mission deck: missions, deployments and twists", icon: "flag" },
   collection: { label: "Collection", desc: "A game's reference entries: monsters, spells, units, items", icon: "book" },
   companion: { label: "Event Companion", desc: "Doubles, Teams and other event rules", icon: "flag" },
@@ -109,7 +109,7 @@ function openSheet(html, wide = false, extraClass = "") {
 /** "All games | one game" toggle, shared by Saved Lists and battle Records. `attr` is the data- attribute the
  *  caller listens for; its value is the game picked ("" for all). Uses the settings tabs' look. */
 const gameFilterHTML = (games, current, attr) => `<div class="set-tabs fp-facgroup-tabs" role="tablist" aria-label="Filter by game">${["", ...games].map(g =>
-  `<button type="button" role="tab" class="set-tab${g === current ? " on" : ""}" aria-selected="${g === current}" ${attr}="${esc(g)}">${esc(g || "All games")}</button>`).join("")}</div>`;
+  `<button type="button" role="tab" class="set-tab${g === current ? " on" : ""}" aria-selected="${g === current}" ${attr}="${esc(g)}">${esc(g || "All Games")}</button>`).join("")}</div>`;
 
 /** The Settings pop-up has two screens (Account Name and Colours), switched with this toggle. */
 const settingsTabsHTML = active => `<div class="set-tabs" role="tablist" aria-label="Settings">${[["account", "Account"], ["colours", "Colours"]].map(([k, l]) => `<button type="button" role="tab" class="set-tab${k === active ? " on" : ""}" aria-selected="${k === active}" data-set-tab="${k}">${l}</button>`).join("")}</div>`;

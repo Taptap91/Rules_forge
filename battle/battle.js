@@ -84,14 +84,14 @@ function renderBattlePage() {
 }
 
 /** Settings → Account: your username, shown on battle records instead of “You” and shared with your opponent when you sync.
- *  The first time the app is opened this screen opens by itself (once; "Not now" skips it). */
+ *  The first time the app is opened this screen opens by itself (once; "Not Now" skips it). */
 function openPlayerSheet(first = false) {
   store.set("rf.accountAsked", true);
   const d = openSheet(`${first ? "" : settingsTabsHTML("account")}
     <div class="sheet-head"><h2>${first ? "Welcome to RulesForge" : "Account"}</h2><p>${first ? "Add a username to get started. " : ""}Your username is shown on your battle records instead of “You”, and shared with your opponent when you sync for a battle. You can change it any time in Settings → Account.</p></div>
     <div class="sheet-body"><div class="field"><label for="playerName">Username</label>
       <input class="input" id="playerName" maxlength="24" autocomplete="nickname" placeholder="Your name" value="${esc(playerName())}"></div></div>
-    <div class="sheet-foot"><button class="btn" type="button" data-close>${first ? "Not now" : "Cancel"}</button><button class="btn primary" type="button" id="playerSave">Save</button></div>`);
+    <div class="sheet-foot"><button class="btn" type="button" data-close>${first ? "Not Now" : "Cancel"}</button><button class="btn primary" type="button" id="playerSave">Save</button></div>`);
   const save = () => { const v = $("#playerName").value.trim(); store.set("rf.playerName", v); d.close(); renderBattlePage(); toast(v ? `Username saved: ${v}` : "Username removed"); };
   $("#playerSave").onclick = save;
   $("#playerName").onkeydown = e => { if (e.key === "Enter") save(); };

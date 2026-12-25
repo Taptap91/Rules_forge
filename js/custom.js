@@ -106,7 +106,7 @@ function ensureLinks() {
     let n = v.querySelector(":scope > .rf-subnav");
     if (!n) { n = document.createElement("nav"); n.className = "rf-subnav"; v.appendChild(n); }
     if (n.dataset.sig !== sig) {
-      n.dataset.sig = sig; n.innerHTML = '<h3>In this section</h3><div class="list"></div>';
+      n.dataset.sig = sig; n.innerHTML = '<h3>In This Section</h3><div class="list"></div>';
       const l = n.querySelector(".list");
       for (const k of kids) { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.dataset.rfGo = k.id; b.textContent = k.title; l.appendChild(b); }
     }
