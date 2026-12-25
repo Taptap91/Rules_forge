@@ -1,38 +1,38 @@
 /* RulesForge · battle/battle.css — the Battle screen */
 .bt-content { display: flex; flex-direction: column; gap: 12px; max-width: 760px; }
-.bt-start { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 72px; border: 0; border-radius: 16px; background: linear-gradient(180deg, #2b8cff, #0a6fe0); color: #fff; font: 700 21px var(--font); letter-spacing: .02em; box-shadow: 0 6px 18px rgba(10,132,255,.35); cursor: pointer; }
+.bt-start { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 72px; border: 0; border-radius: var(--radius); background: linear-gradient(180deg, #2b8cff, #0a6fe0); color: #fff; font: 700 21px var(--font); letter-spacing: .02em; box-shadow: 0 6px 18px rgba(10,132,255,.35); cursor: pointer; }
 .bt-start:hover { filter: brightness(1.06); }
 .bt-start:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.bt-label { font: 600 14px var(--font); color: var(--text-2); margin: 6px 2px -2px; }
-.bt-match { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--panel); }
+.bt-label { font: 600 15px var(--font); color: var(--text-2); margin: 6px 2px -2px; }
+.bt-match { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--panel); }
 .bt-mtop { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; border-bottom: 1px solid var(--border); background: var(--panel-2); }
 .bt-date { font: 600 14px var(--font); font-variant-numeric: tabular-nums; }
-.bt-res { font: 700 12px var(--font); letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; }
+.bt-res { font: 700 12px var(--font); letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: var(--radius); }
 .bt-res.you { color: var(--green); background: rgba(48,209,88,.14); }
 .bt-res.opp { color: var(--red); background: rgba(255,69,58,.14); }
 .bt-res.draw { color: var(--text-2); background: var(--control); }
 
 /* ---------- Battle setup ---------- */
 .bs-steps { display: flex; gap: 8px; }
-.bs-steps button { flex: 1; min-height: 44px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--panel); color: var(--text-2); font: 700 16px var(--font); cursor: pointer; }
+.bs-steps button { flex: 1; min-height: 44px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--panel); color: var(--text-2); font: 700 16px var(--font); cursor: pointer; }
 .bs-steps button.done { color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, var(--border-strong)); }
 .bs-steps button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .bs-title { margin: 8px 2px 0; font-size: 22px; line-height: 1.25; }
 .bs-title span { color: var(--accent); }
-.bs-section { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); }
+.bs-section { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
 .bs-section > h3 { margin: 0; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
 .bs-section > h3 small { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--text-3); }
 .bs-field { display: flex; flex-direction: column; gap: 8px; }
-.bs-field > label { font: 600 14px var(--font); color: var(--text-2); }
-.bs-toggle { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--control); }
-.bs-toggle button { min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--text-2); font: 600 16px var(--font); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 8px; }
+.bs-field > label { font: 600 15px var(--font); color: var(--text-2); }
+.bs-toggle { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: var(--radius); background: var(--control); }
+.bs-toggle button { min-height: 44px; border: 0; border-radius: var(--radius); background: transparent; color: var(--text-2); font: 600 16px var(--font); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 8px; }
 .bs-toggle button.on { background: var(--accent); color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
 /* Cancel and the next step share the bottom row, half each, a standard gap apart. */
 .bs-navrow { align-self: stretch; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-.bs-cancelbtn { grid-column: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--red); color: #fff; font: 700 16px var(--font); cursor: pointer; }
-.bs-next { grid-column: 2; display: inline-flex; align-items: center; justify-content: center; text-align: center; gap: 8px; min-height: 48px; padding: 6px 12px; line-height: 1.2; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: 700 16px var(--font); cursor: pointer; }
+.bs-cancelbtn { grid-column: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 12px; border: 0; border-radius: var(--radius); background: var(--red); color: #fff; font: 700 16px var(--font); cursor: pointer; }
+.bs-next { grid-column: 2; display: inline-flex; align-items: center; justify-content: center; text-align: center; gap: 8px; min-height: 48px; padding: 6px 12px; line-height: 1.2; border: 0; border-radius: var(--radius); background: var(--accent); color: #fff; font: 700 16px var(--font); cursor: pointer; }
 .bs-user { font-size: 20px; font-weight: 700; }
-.bs-army { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: 12px; color: var(--text); text-align: left; cursor: pointer; font: inherit;
+.bs-army { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius); color: var(--text); text-align: left; cursor: pointer; font: inherit;
   background: linear-gradient(100deg, color-mix(in srgb, var(--c1, #555) 30%, var(--window)), color-mix(in srgb, var(--c1, #555) 10%, var(--window)) 60%, color-mix(in srgb, var(--c2, #555) 12%, var(--window))); }
 .bs-army.empty { background: var(--panel-2); color: var(--text-2); justify-content: space-between; }
 .bs-army.static { cursor: default; }
@@ -40,52 +40,52 @@
 .bs-army img { width: 48px; height: 48px; object-fit: contain; flex: none; }
 .bs-army-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .bs-army-t b { font-size: 17px; }
-.bs-army-t span { font-size: 14px; color: var(--text-2); }
+.bs-army-t span { font-size: 15px; color: var(--text-2); }
 .bs-caret { color: var(--text-2); font-size: 18px; }
 .bs-picklist { display: flex; flex-direction: column; gap: 10px; }
 .bs-dets { display: flex; flex-direction: column; gap: 4px; }
-.bs-dets span { font-size: 14px; color: var(--text-2); padding-left: 10px; border-left: 2px solid var(--border-strong); }
+.bs-dets span { font-size: 15px; color: var(--text-2); padding-left: 10px; border-left: 2px solid var(--border-strong); }
 .bs-disps { display: flex; flex-wrap: wrap; gap: 8px; }
-.bs-disp { min-height: 44px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--panel-2); color: var(--text); font: 600 14px var(--font); cursor: pointer; }
+.bs-disp { min-height: 44px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--panel-2); color: var(--text); font: 600 14px var(--font); cursor: pointer; }
 .bs-disp.on { background: var(--accent); border-color: var(--accent); color: #fff; }
-.bs-hint { font-size: 14px; color: var(--text-2); line-height: 1.45; }
+.bs-hint { font-size: 15px; color: var(--text-2); line-height: 1.45; }
 .bs-check { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; }
 .bs-check input { width: 28px; height: 28px; margin: 0; accent-color: var(--accent); flex: none; }
 .bs-check span { display: flex; flex-direction: column; gap: 2px; }
 .bs-check b { font-size: 16px; }
-.bs-check small { font-size: 13.5px; color: var(--text-2); }
+.bs-check small { font-size: 15px; color: var(--text-2); }
 /* Sync with Opponent: the same button as the next step (colour, font, size). */
-.bs-syncbtn { align-self: stretch; width: 100%; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: 700 16px var(--font); cursor: pointer; }
+.bs-syncbtn { align-self: stretch; width: 100%; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border: 0; border-radius: var(--radius); background: var(--accent); color: #fff; font: 700 16px var(--font); cursor: pointer; }
 .bs-sync-again { align-self: flex-start; }
 .bs-opp { display: flex; flex-direction: column; gap: 10px; }
 .bs-pair { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; }
 .bs-pair i { color: var(--text-3); font-style: normal; font-weight: 400; }
 .bs-map { margin: 0; display: flex; flex-direction: column; gap: 8px; align-items: center; }
-.bs-map figcaption { font-size: 14px; color: var(--text-2); }
+.bs-map figcaption { font-size: 15px; color: var(--text-2); }
 .bs-twistrow { display: flex; flex-wrap: wrap; gap: 10px; }
 .bs-twistrow .btn { min-height: 44px; }
 .bs-twistsel { flex: 1; min-width: 180px; min-height: 44px; }
 .bs-q { font-size: 20px; font-weight: 700; }
-.bs-seq { list-style: none; counter-reset: s; margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); }
+.bs-seq { list-style: none; counter-reset: s; margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
 .bs-seq li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; }
-.bs-seq li::before { content: counter(s); grid-row: span 2; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.bs-seq li::before { content: counter(s); grid-row: span 2; width: 30px; height: 30px; display: grid; place-items: center; border-radius: var(--radius); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
 .bs-seq h4 { margin: 3px 0 2px; font-size: 16px; }
-.bs-seq p { margin: 0; font-size: 14px; color: var(--text-2); line-height: 1.45; }
-.bs-begin { min-height: 72px; border: 0; border-radius: 16px; background: linear-gradient(180deg, #34d35c, #22a845); color: #fff; font: 800 22px var(--font); letter-spacing: .03em; cursor: pointer; box-shadow: 0 6px 18px rgba(48,209,88,.3); }
+.bs-seq p { margin: 0; font-size: 15px; color: var(--text-2); line-height: 1.45; }
+.bs-begin { min-height: 72px; border: 0; border-radius: var(--radius); background: linear-gradient(180deg, #34d35c, #22a845); color: #fff; font: 800 22px var(--font); letter-spacing: .03em; cursor: pointer; box-shadow: 0 6px 18px rgba(48,209,88,.3); }
 /* Sync overlay: slides up from the bottom, back down on Cancel. */
 .bs-overlay { position: fixed; inset: 0; z-index: 80; }
 .bs-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.5); opacity: 0; transition: opacity .3s ease; }
-.bs-sheet { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 560px; display: flex; flex-direction: column; gap: 12px; padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; background: var(--panel-2); box-shadow: 0 -10px 40px rgba(0,0,0,.5); transform: translateY(105%); transition: transform .3s ease; }
+.bs-sheet { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 560px; display: flex; flex-direction: column; gap: 12px; padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px)); border-radius: var(--radius) var(--radius) 0 0; background: var(--panel-2); box-shadow: 0 -10px 40px rgba(0,0,0,.5); transform: translateY(105%); transition: transform .3s ease; }
 .bs-overlay.open .bs-scrim { opacity: 1; }
 .bs-overlay.open .bs-sheet { transform: none; }
-.bs-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--control); margin: 0 auto 4px; }
+.bs-grab { width: 40px; height: 5px; border-radius: var(--radius); background: var(--control); margin: 0 auto 4px; }
 .bs-sheet h3 { margin: 0; font-size: 19px; text-align: center; }
 .bs-code-l { text-align: center; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-2); }
 .bs-code { display: flex; justify-content: center; gap: 8px; }
-.bs-code span { width: 46px; height: 58px; display: grid; place-items: center; border-radius: 10px; background: var(--panel); border: 1px solid var(--border-strong); font: 800 28px var(--mono); }
+.bs-code span { width: 46px; height: 58px; display: grid; place-items: center; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--border-strong); font: 800 28px var(--mono); }
 .bs-sheet .bs-hint { text-align: center; }
 .bs-code-in { min-height: 52px; text-align: center; font: 700 22px var(--mono); letter-spacing: .3em; text-transform: uppercase; }
-.bs-sync-status { min-height: 20px; text-align: center; font-size: 14px; color: var(--text-2); }
+.bs-sync-status { min-height: 20px; text-align: center; font-size: 15px; color: var(--text-2); }
 .bs-cancel { min-height: 48px; }
 @media (prefers-reduced-motion: reduce) { .bs-sheet, .bs-scrim { transition: none; } }
 .bt-content { padding-bottom: 32px; }
@@ -102,14 +102,14 @@
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 48px; column-gap: 12px; row-gap: 8px; align-items: center; }
 /* Wide screens: the strip is the same 760px as Next Phase and the columns, so its edges line up with theirs. */
 @media (min-width: 793px) { .bt-stick:not(.compact) { padding-left: 0; padding-right: 0; max-width: calc(var(--bt-center, 760px) - 32px); } }   /* follows the centre section's width on desktop */
-.bt-turn { grid-column: 2; grid-row: 1; justify-self: end; min-width: 0; max-width: 100%; text-align: right; font-size: 14px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt-turn { grid-column: 2; grid-row: 1; justify-self: end; min-width: 0; max-width: 100%; text-align: right; font-size: 15px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bt-stick .bt-phases { grid-column: 1 / -1; grid-row: 2; }
 /* Compact: lives in the header bar. Only the active phase, as a faction-coloured box the size of the turn text, not clickable. */
 #view-battle > .toolbar:has(.bt-stick) { flex-wrap: wrap; row-gap: 8px; }
 #view-battle > .toolbar > .bt-stick { flex: 0 0 100%; }
 .bt-stick.compact { max-width: none; margin: 0; padding: 0; background: none; grid-template-rows: auto; align-items: center; }
 .bt-stick.compact .bt-turn { grid-row: 1; align-self: center; }
-.bt-stick.compact .bt-phases { grid-column: 1; grid-row: 1; justify-self: start; width: auto; grid-template-columns: auto; padding: 3px 10px; border-radius: 8px; box-shadow: none; pointer-events: none; }
+.bt-stick.compact .bt-phases { grid-column: 1; grid-row: 1; justify-self: start; width: auto; grid-template-columns: auto; padding: 3px 10px; border-radius: var(--radius); box-shadow: none; pointer-events: none; }
 .bt-stick.compact .bt-phases button:not(.on) { display: none; }
 .bt-stick.compact .bt-phases button.on { background: transparent; box-shadow: none; color: #fff; min-height: 0; padding: 0; font-size: 14px; letter-spacing: 0; line-height: 20px; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
 /* The two screens of the tracker: the first fills the pane, a gap, then the second (its top can reach the top of the pane). */
@@ -122,28 +122,28 @@
 .bt-footer { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--border); background: var(--sidebar); }
 .bt-end { width: 100%; min-height: 52px; font-weight: 800; }
 /* Phases: one bar in the faction colours of whoever's turn it is. Full names when they fit, short ones on phones. */
-.bt-phases { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; padding: 4px; border-radius: 14px;
+.bt-phases { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; padding: 4px; border-radius: var(--radius);
   background: linear-gradient(90deg, color-mix(in srgb, var(--c1) 70%, #000), color-mix(in srgb, var(--c2) 55%, #000)); box-shadow: 0 2px 10px rgba(0,0,0,.35); }
-.bt-phases button { min-height: 48px; padding: 0 2px; border: 0; border-radius: 10px; background: transparent; color: rgba(255,255,255,.82); font: 800 13px var(--font); letter-spacing: .04em; white-space: nowrap; overflow: hidden; cursor: pointer; text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+.bt-phases button { min-height: 48px; padding: 0 2px; border: 0; border-radius: var(--radius); background: transparent; color: rgba(255,255,255,.82); font: 800 13px var(--font); letter-spacing: .04em; white-space: nowrap; overflow: hidden; cursor: pointer; text-shadow: 0 1px 3px rgba(0,0,0,.55); }
 .bt-phases button.on { background: rgba(255,255,255,.94); color: #111; text-shadow: none; box-shadow: 0 1px 6px rgba(0,0,0,.35); }
 .bt-phases .full { display: none; }
 @media (min-width: 600px) { .bt-phases .full { display: inline; } .bt-phases .short { display: none; } .bt-phases button { font-size: 14px; letter-spacing: 0; } }
-.bt-nextphase { align-self: stretch; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 26px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--panel); color: var(--text); font: 700 18px var(--font); cursor: pointer; }
+.bt-nextphase { align-self: stretch; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 26px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--panel); color: var(--text); font: 700 18px var(--font); cursor: pointer; }
 .bt-nextphase:hover { background: var(--panel-2); }
 /* Two players side by side. */
 .bt-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .bt-col { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; }
-.bt-card { display: flex; flex-direction: column; gap: 6px; padding: 14px 10px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c1) 40%, var(--border));
+.bt-card { display: flex; flex-direction: column; gap: 6px; padding: 14px 10px; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--c1) 40%, var(--border));
   background: linear-gradient(180deg, color-mix(in srgb, var(--c1) 26%, var(--panel)), color-mix(in srgb, var(--c2) 8%, var(--panel))); margin-bottom: 4px; }
 .bt-pname { text-align: center; font-size: 17px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bt-vp { display: flex; align-items: baseline; justify-content: center; gap: 10px; color: var(--fc); font-weight: 800; line-height: 1; margin: 2px 0 4px; text-shadow: 0 2px 12px color-mix(in srgb, var(--fc) 35%, transparent); }
 .bt-vp b { font-size: 44px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .bt-vp span { font-size: 20px; }
 .bt-tlabel { text-align: center; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); margin-top: 4px; }
-.bt-track { display: flex; align-items: baseline; justify-content: center; min-height: 48px; padding: 8px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border); font: 800 26px var(--font); font-variant-numeric: tabular-nums; }
+.bt-track { display: flex; align-items: baseline; justify-content: center; min-height: 48px; padding: 8px; border-radius: var(--radius); background: var(--panel-2); border: 1px solid var(--border); font: 800 26px var(--font); font-variant-numeric: tabular-nums; }
 .bt-track span { font-size: 15px; font-weight: 600; color: var(--text-3); margin-left: 8px; }
 .bt-cpbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.bt-cpbtn { min-height: 48px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--control); color: var(--text); font: 600 26px/1 var(--font); cursor: pointer; }
+.bt-cpbtn { min-height: 48px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--control); color: var(--text); font: 600 26px/1 var(--font); cursor: pointer; }
 .bt-cpbtn:disabled { opacity: .35; cursor: not-allowed; }
 .bt-ready { margin-top: 4px; text-align: center; font-size: 13px; font-weight: 600; }
 .bt-ready.yes { color: var(--green); }
@@ -159,34 +159,34 @@ body.bt-fullscreen .app { grid-template-columns: minmax(0, 1fr) !important; grid
 .bt-pane { width: 33.3333%; min-width: 0; flex: none; overflow-y: auto; padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
 .bt-pane > * { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; }
 .bt-armynav { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.bt-navbtn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 56px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--c1) 45%, var(--border)); border-radius: 12px; color: #fff; text-align: left; cursor: pointer; min-width: 0; font: inherit;
+.bt-navbtn { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 56px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--c1) 45%, var(--border)); border-radius: var(--radius); color: #fff; text-align: left; cursor: pointer; min-width: 0; font: inherit;
   background: linear-gradient(100deg, color-mix(in srgb, var(--c1) 55%, var(--window)), color-mix(in srgb, var(--c2) 30%, var(--window))); }
 .bt-navbtn:last-child { align-items: flex-end; text-align: right; }
 .bt-navbtn b { font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 4px rgba(0,0,0,.5); }
 .bt-navbtn span { font-size: 13px; opacity: .85; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bt-navbtn.on { box-shadow: 0 0 0 2px #fff inset; }
-.bt-armyhead { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; color: #fff; background: linear-gradient(100deg, color-mix(in srgb, var(--c1) 55%, var(--window)), color-mix(in srgb, var(--c2) 25%, var(--window))); }
+.bt-armyhead { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--radius); color: #fff; background: linear-gradient(100deg, color-mix(in srgb, var(--c1) 55%, var(--window)), color-mix(in srgb, var(--c2) 25%, var(--window))); }
 .bt-armyhead img { width: 48px; height: 48px; object-fit: contain; }
 .bt-armyhead div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .bt-armyhead b { font-size: 19px; }
 .bt-armyhead span { font-size: 14px; opacity: .85; }
 /* Viewing a unit's datasheet: a back icon sits inside the head itself (align-items: center on .bt-armyhead
  *  already keeps it, the faction image and the name/list text vertically centred together as a row). */
-.bt-dsback { flex: none; width: 36px; height: 36px; padding: 0; border: none; border-radius: 10px; background: rgba(255,255,255,.18); color: #fff; font-size: 22px; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.bt-dsback { flex: none; width: 36px; height: 36px; padding: 0; border: none; border-radius: var(--radius); background: rgba(255,255,255,.18); color: #fff; font-size: 22px; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .bt-dsback:hover, .bt-dsback:active { background: rgba(255,255,255,.3); }
-.bt-hint { font-size: 14px; color: var(--text-2); }
+.bt-hint { font-size: 15px; color: var(--text-2); }
 .bt-units { display: flex; flex-direction: column; gap: 10px; }
 .bt-unitwrap { display: flex; flex-direction: column; gap: 4px; }
-.bt-unit { display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+.bt-unit { display: flex; flex-direction: column; align-items: stretch; gap: 3px; width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); color: var(--text); text-align: left; cursor: pointer; font: inherit; }
 .bt-unit:hover { border-color: var(--border-strong); }
 .bt-unit-top { display: flex; justify-content: space-between; gap: 10px; }
 .bt-unit-top b { font-size: 16px; }
-.bt-unit-top span, .bt-unit-meta, .bt-unit-orig { font-size: 14px; color: var(--text-2); }
+.bt-unit-top span, .bt-unit-meta, .bt-unit-orig { font-size: 15px; color: var(--text-2); }
 /* Same right padding as .bt-unit, so a card's model count and its attached unit's model count — both pushed
  *  flush against their own button's right edge — land at the same horizontal point. */
 .bt-attached { flex-direction: row; align-items: center; gap: 8px; margin-left: 28px; width: calc(100% - 28px); padding: 8px 14px 8px 12px; background: var(--panel-2); }
 .bt-attached b { font-size: 14px; flex: 1; }
-.bt-attached span:last-child { font-size: 13px; color: var(--text-2); }
+.bt-attached span:last-child { font-size: 15px; color: var(--text-2); }
 .bt-ds { display: flex; flex-direction: column; gap: 12px; }
 .bt-ds-head h3 { margin: 0; font-size: 22px; }
 
@@ -194,24 +194,24 @@ body.bt-fullscreen .app { grid-template-columns: minmax(0, 1fr) !important; grid
 
 /* ---------- Under the tracker: Stratagems, Opponent's Stratagems, Army Rules, Detachment Rules ---------- */
 .bt-boxes { display: flex; flex-direction: column; gap: 10px; }
-.bt-box { border: 1px solid var(--border); border-radius: 14px; background: var(--panel); overflow: hidden; }
+.bt-box { border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); overflow: hidden; }
 .bt-boxhead { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 16px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .bt-boxhead b { font-size: 17px; font-weight: 700; flex: 1; min-width: 0; }
-.bt-count { font-size: 13.5px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.bt-count { font-size: 15px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .bt-chev { font-size: 18px; color: var(--text-2); transition: transform .2s ease; }
 .bt-box.open .bt-chev { transform: rotate(180deg); }
 .bt-boxbody { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px; }
-.bt-hint { margin: 0; padding: 4px 4px 8px; font-size: 14px; color: var(--text-2); line-height: 1.45; }
-.bt-strat { border: 1px solid var(--border); border-radius: 12px; background: var(--panel-2); transition: opacity .15s ease; }
+.bt-hint { margin: 0; padding: 4px 4px 8px; font-size: 15px; color: var(--text-2); line-height: 1.45; }
+.bt-strat { border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel-2); transition: opacity .15s ease; }
 .bt-strat.dim { opacity: .42; filter: grayscale(.6); }
 .bt-strat.used .bt-stext b { text-decoration: line-through; text-decoration-thickness: 1px; }
 .bt-srow { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 10px 8px 14px; cursor: pointer; }
 .bt-stext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .bt-stext b { font-size: 15px; overflow-wrap: anywhere; }
-.bt-stext span { font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
-.bt-use { flex: none; min-width: 84px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font: 700 15px var(--font); cursor: pointer; }
+.bt-stext span { font-size: 15px; color: var(--text-2); overflow-wrap: anywhere; }
+.bt-use { flex: none; min-width: 84px; min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--radius); background: var(--accent); color: #fff; font: 700 15px var(--font); cursor: pointer; }
 .bt-use:disabled { background: var(--control); color: var(--text-3); cursor: not-allowed; }
-.bt-tag { flex: none; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); padding: 4px 8px; border-radius: 6px; background: var(--control); }
+.bt-tag { flex: none; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-3); padding: 4px 8px; border-radius: var(--radius); background: var(--control); }
 .bt-sdetail { padding: 10px 14px 14px; border-top: 1px solid var(--border); font-size: 14px; line-height: 1.5; cursor: auto; }
 .bt-rule { display: flex; flex-direction: column; gap: 4px; padding: 10px 0; border-top: 1px solid var(--border); }
 .bt-rule:first-child { border-top: 0; padding-top: 4px; }
@@ -231,7 +231,7 @@ body.bt-fullscreen .app { grid-template-columns: minmax(0, 1fr) !important; grid
 .bt-shockrow.done { opacity: .55; }
 .bt-shocktext { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .bt-shocktext b { font-size: 15px; overflow-wrap: anywhere; }
-.bt-shocktext span { font-size: 13px; color: var(--text-2); }
+.bt-shocktext span { font-size: 15px; color: var(--text-2); }
 .bt-shockbtns { flex: none; display: flex; gap: 8px; }
 .bt-shockbtns .btn { min-height: 40px; padding: 0 14px; }
 .bt-shockbtns .btn.on { opacity: .6; }
@@ -243,7 +243,7 @@ body.bt-fullscreen .app { grid-template-columns: minmax(0, 1fr) !important; grid
 .bt-scoreblock { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-top: 1px solid var(--border); }
 .bt-scoreblock:first-child { border-top: 0; padding-top: 0; }
 .bt-scoreblock h3 { margin: 0; font-size: 15px; }
-.bt-scoreblock h3 .bt-hint { font-size: 12px; font-weight: 400; }
+.bt-scoreblock h3 .bt-hint { font-size: 15px; font-weight: 400; }
 .bt-scorerow { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
 .bt-scorerow span { flex: 1; display: flex; gap: 6px; min-width: 0; }
 .bt-scorerow span i { flex: none; color: var(--text-2); font-style: normal; }
@@ -251,7 +251,7 @@ body.bt-fullscreen .app { grid-template-columns: minmax(0, 1fr) !important; grid
 .bt-scorestep { flex: none; display: flex; align-items: center; gap: 8px; }
 .bt-scorestep .btn { min-height: 34px; min-width: 34px; padding: 0; }
 .bt-scorestep b { min-width: 18px; text-align: center; }
-.bt-scoretot { margin: 0; font-size: 13px; color: var(--text-2); }
+.bt-scoretot { margin: 0; font-size: 15px; color: var(--text-2); }
 /* The Army Rules box's own "Choose…" button, for a rule that takes a choice (open any time, not just when due). */
 .bt-achoicebtn { align-self: flex-start; margin-top: 2px; }
 
@@ -261,7 +261,7 @@ body.bt-fullscreen .app { grid-template-columns: minmax(0, 1fr) !important; grid
 dialog.bt-pop { width: min(620px, calc(100vw - 32px)); }
 dialog.bt-pop.wide { width: min(900px, calc(100vw - 32px)); }
 .bt-pop .sheet-head h2 { font-size: 20px; }
-.bt-pop .sheet-head p { font-size: 15.5px; line-height: 1.5; }
+.bt-pop .sheet-head p { font-size: 15px; line-height: 1.5; }
 .bt-pop .sheet-body { font-size: 16px; gap: 16px; }
 .bt-pop .sheet-foot .btn { font-size: 16px; min-height: 46px; padding: 0 20px; }
 .bt-pop .bt-rule b { font-size: 17px; }
@@ -272,23 +272,23 @@ dialog.bt-pop.wide { width: min(900px, calc(100vw - 32px)); }
 }
 .bt-pop .bt-scorestep .btn { min-width: 46px; padding: 0; }
 .bt-pop .bt-shocktext b, .bt-pop .bt-stext b { font-size: 16.5px; }
-.bt-pop .bt-shocktext span, .bt-pop .bt-stext span { font-size: 14.5px; }
+.bt-pop .bt-shocktext span, .bt-pop .bt-stext span { font-size: 15px; }
 .bt-pop .bt-scorerow { font-size: 16px; padding: 9px 0; gap: 12px; }
 .bt-pop .bt-scorerow input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
 .bt-pop .bt-scorerow b { font-size: 15px; }
 .bt-pop .bt-scoreblock h3 { font-size: 17px; }
-.bt-pop .bt-scoreblock h3 .bt-hint { font-size: 13.5px; }
+.bt-pop .bt-scoreblock h3 .bt-hint { font-size: 15px; }
 .bt-pop .bt-addrow { font-size: 16px; min-height: 46px; }
-.bt-pop .bt-hint { font-size: 14.5px; }
+.bt-pop .bt-hint { font-size: 15px; }
 .bt-pop .bt-det h4 { font-size: 16px; }
 
 /* ---------- Battle setup: back button, the layout slider, Ready ---------- */
 .bs-topbar { display: flex; align-items: center; gap: 8px; }
 .bs-topbar .bs-steps { flex: 1; min-width: 0; }
-.bs-back { flex: none; width: 48px; min-height: 44px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--panel); color: var(--text); font: 600 26px/1 var(--font); cursor: pointer; }
+.bs-back { flex: none; width: 48px; min-height: 44px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--panel); color: var(--text); font: 600 26px/1 var(--font); cursor: pointer; }
 .bs-back:hover { background: var(--panel-2); }
 /* The three layouts sit side by side; choosing one slides the track, so nothing reloads or flashes. */
-.bs-mapwin { overflow: hidden; border-radius: 10px; }
+.bs-mapwin { overflow: hidden; border-radius: var(--radius); }
 .bs-maptrack { display: flex; transition: transform .35s ease; }
 .bs-mapslide { flex: 0 0 100%; min-width: 0; display: flex; justify-content: center; }
 .bs-mapslide .bs-map { width: 100%; margin: 0; }
@@ -316,12 +316,12 @@ dialog.bt-pop.wide { width: min(900px, calc(100vw - 32px)); }
 .bt-sec.done { opacity: .55; }
 .bt-sec.done .bt-secname { text-decoration: line-through; text-decoration-thickness: 1px; color: var(--text-2); }
 .bt-secvp { font-weight: 800; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.bt-iconbtn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--text-2); cursor: pointer; }
+.bt-iconbtn { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border: 0; border-radius: var(--radius); background: none; color: var(--text-2); cursor: pointer; }
 .bt-iconbtn:hover { background: var(--panel-2); color: var(--text); }
 .bt-addsec { width: 100%; margin-top: 12px; }
 .bt-cancel { color: var(--red); border-color: var(--red); }
 .bt-addlist { display: grid; gap: 8px; max-height: 60vh; overflow: auto; }
-.bt-addrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-2); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.bt-addrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel-2); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .bt-addrow b { font-weight: 700; }
 .bt-addrow span { color: var(--accent); font-weight: 700; flex: none; }
 
@@ -345,14 +345,14 @@ dialog.bt-pop.wide { width: min(900px, calc(100vw - 32px)); }
 .bt-mhead b { font-size: 16px; }
 .bt-arrow { flex: none; display: block; color: var(--text-2); transition: transform .2s ease; }
 .bt-mhead.open .bt-arrow { transform: rotate(90deg); }
-.bt-mhead { position: relative; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); }
+.bt-mhead { position: relative; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
 /* An open header drops a stem one gap tall, so the box reads as one outline down to the full-width part below. */
 .bt-mhead.open { border-bottom-width: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .bt-mhead.open::after { content: ""; position: absolute; top: 100%; left: -1px; right: -1px; height: 10px; border: 1px solid var(--border); border-top: 0; border-bottom: 0; background: var(--panel); }
-.bt-mbody { padding: 12px 14px 14px; border: 1px solid var(--border); border-radius: 0 0 14px 14px; background: var(--panel); }
+.bt-mbody { padding: 12px 14px 14px; border: 1px solid var(--border); border-radius: 0 0 var(--radius) var(--radius); background: var(--panel); }
 /* The top corner that isn't joined to a stem is rounded: under the unselected button. */
-.bt-mbody.pri { border-radius: 0 14px 14px 14px; }
-.bt-mbody.sec { border-radius: 14px 0 14px 14px; }
+.bt-mbody.pri { border-radius: 0 var(--radius) var(--radius) var(--radius); }
+.bt-mbody.sec { border-radius: var(--radius) 0 var(--radius) var(--radius); }
 .bt-mbody .bt-hr { margin-inline: 6px; }
 .bt-s3 { box-sizing: border-box; min-height: var(--view, 100vh); padding: 32px 0 16px; display: flex; flex-direction: column; gap: 0; }
 .bt-addsec { white-space: normal; min-height: 44px; height: auto; padding: 8px 10px; font-size: 14px; line-height: 1.25; }
@@ -361,17 +361,17 @@ dialog.bt-pop.wide { width: min(900px, calc(100vw - 32px)); }
 .bt-s3 .bt-end { margin-top: auto; flex: none; }
 
 /* Round: a boxed button in the colours of whoever's turn it is. */
-.bt-round { min-height: 44px; padding: 0 20px; border: 1px solid rgba(255,255,255,.22); border-radius: 12px;
+.bt-round { min-height: 44px; padding: 0 20px; border: 1px solid rgba(255,255,255,.22); border-radius: var(--radius);
   background: linear-gradient(90deg, color-mix(in srgb, var(--c1, #555) 70%, #000), color-mix(in srgb, var(--c2, #555) 55%, #000));
   color: #fff; font: 800 17px var(--font); letter-spacing: .02em; text-shadow: 0 1px 3px rgba(0,0,0,.5); box-shadow: 0 2px 10px rgba(0,0,0,.3); cursor: pointer; white-space: nowrap; }
 .bt-round:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 /* Round picker: a panel over a lightly blurred screen. */
 .bt-rpick { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px; }
 .bt-rscrim { position: absolute; inset: 0; background: rgba(0,0,0,.3); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
-.bt-rpanel { position: relative; width: min(300px, 100%); max-height: min(560px, 80vh); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 18px; background: var(--panel-2); border: 1px solid var(--border-strong); box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+.bt-rpanel { position: relative; width: min(300px, 100%); max-height: min(560px, 80vh); overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: var(--radius); background: var(--panel-2); border: 1px solid var(--border-strong); box-shadow: 0 20px 50px rgba(0,0,0,.5); }
 .bt-rpanel h3 { margin: 0 0 6px; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); text-align: center; }
 .bt-rlist { display: flex; flex-direction: column; gap: 8px; }
-.bt-rbox, .bt-rcancel { width: 100%; min-height: 52px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--panel); color: var(--text); font: 700 17px var(--font); cursor: pointer; }
+.bt-rbox, .bt-rcancel { width: 100%; min-height: 52px; border-radius: var(--radius); border: 1px solid var(--border-strong); background: var(--panel); color: var(--text); font: 700 17px var(--font); cursor: pointer; }
 .bt-rbox.on { background: linear-gradient(90deg, color-mix(in srgb, var(--c1, #555) 70%, #000), color-mix(in srgb, var(--c2, #555) 55%, #000)); color: #fff; border-color: transparent; }
 .bt-rcancel { margin-top: 16px; }
 /* Wide screens: the Round button grows to suit the bigger header. */
@@ -409,7 +409,7 @@ dialog.bt-pop.wide { width: min(900px, calc(100vw - 32px)); }
   #view-battle > header.toolbar > .bt-stick.compact { display: contents; }
 
   #view-battle > header.toolbar > .bt-stick.compact .bt-turn { grid-column: 3; grid-row: 1; justify-self: end; font-size: 20px; text-align: right; color: var(--text-2); }
-  #view-battle > header.toolbar > .bt-stick.compact .bt-phases { grid-column: 2; grid-row: 1; justify-self: center; align-self: center; width: max-content; display: grid; grid-template-columns: minmax(0, 1fr); padding: 4px; border: 0; border-radius: 14px; }
+  #view-battle > header.toolbar > .bt-stick.compact .bt-phases { grid-column: 2; grid-row: 1; justify-self: center; align-self: center; width: max-content; display: grid; grid-template-columns: minmax(0, 1fr); padding: 4px; border: 0; border-radius: var(--radius); }
   /* Only the phase the players are in, centred. */
   #view-battle > header.toolbar > .bt-stick.compact .bt-phases button:not(.on) { display: none; }
   #view-battle > header.toolbar > .bt-stick.compact .bt-phases button { min-height: 50px; font-size: 20px; }
@@ -449,7 +449,7 @@ dialog.bt-pop.wide { width: min(900px, calc(100vw - 32px)); }
 @media (min-width: 1280px) { #view-battle > header.toolbar > .bt-stick.compact .bt-phases { border: 0; box-shadow: none; } }
 
 /* ---------- Battle header on every screen size: Round # left, the phase box centred, the turn text right; the sync light in its own box. ---------- */
-.bs-sync { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--panel); color: var(--text); font: 700 14px var(--font); white-space: nowrap; }
+.bs-sync { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--panel); color: var(--text); font: 700 14px var(--font); white-space: nowrap; }
 .bs-sync i { width: 10px; height: 10px; border-radius: 50%; background: #e5484d; box-shadow: 0 0 6px rgba(229,72,77,.7); flex: none; }
 .bs-sync.on i { background: #30c46b; box-shadow: 0 0 6px rgba(48,196,107,.7); }
 #view-battle > header.toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 8px; row-gap: 8px; position: relative; padding-left: max(16px, calc(50% - 364px)); padding-right: max(16px, calc(50% - 364px)); }
@@ -460,7 +460,7 @@ dialog.bt-pop.wide { width: min(900px, calc(100vw - 32px)); }
 #view-battle > header.toolbar > .bt-hturn { display: block; grid-column: 2 / 4; grid-row: 2; justify-self: start; font-size: 15px; color: var(--text-2); white-space: nowrap; padding-left: 8px; }
 #view-battle > header.toolbar > .bt-stick.compact .bt-turn { display: none; }
 #view-battle > header.toolbar > .bt-stick.compact { display: contents; }
-#view-battle > header.toolbar > .bt-stick.compact .bt-phases { grid-column: 2; grid-row: 1; justify-self: center; align-self: center; width: max-content; display: grid; grid-template-columns: minmax(0, 1fr); padding: 4px; border: 0; box-shadow: none; border-radius: 14px; cursor: pointer; pointer-events: auto; }
+#view-battle > header.toolbar > .bt-stick.compact .bt-phases { grid-column: 2; grid-row: 1; justify-self: center; align-self: center; width: max-content; display: grid; grid-template-columns: minmax(0, 1fr); padding: 4px; border: 0; box-shadow: none; border-radius: var(--radius); cursor: pointer; pointer-events: auto; }
 #view-battle > header.toolbar > .bt-stick.compact .bt-phases button { min-height: 40px; padding: 0 12px; font-size: 16px; }
 #view-battle > header.toolbar > .bt-stick.compact .bt-phases button:not(.on) { display: none; }
 #view-battle > header.toolbar > h1 { font-size: 17px; }
@@ -552,13 +552,13 @@ dialog.bt-pop.wide { width: min(900px, calc(100vw - 32px)); }
 .bt-unit-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .bt-mcount { flex: none; text-align: left; font-weight: 700; white-space: nowrap; }
 .bt-hp { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; flex: none; max-width: 50%; }
-.bt-hp-box { width: 14px; height: 14px; border-radius: 3px; background: #30c46b; border: 1px solid rgba(255,255,255,.25); cursor: pointer; flex: none; }
+.bt-hp-box { width: 14px; height: 14px; border-radius: var(--radius); background: #30c46b; border: 1px solid rgba(255,255,255,.25); cursor: pointer; flex: none; }
 .bt-hp-box.dead { background: var(--border-strong, #4a4e58); border-color: var(--border-strong, #4a4e58); opacity: .6; }
 
 /* Warlord tag: on the name's line, the same size as the name, with standard padding between them. */
 #view-battle .bt-namewrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
 #view-battle .bt-namewrap b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#view-battle .bt-unit-top .bt-wl { font-size: 16px; font-weight: 700; line-height: 1.2; padding: 1px 8px; border-radius: 8px; background: rgba(255,159,10,.15); color: var(--orange); white-space: nowrap; flex: none; }
+#view-battle .bt-unit-top .bt-wl { font-size: 16px; font-weight: 700; line-height: 1.2; padding: 1px 8px; border-radius: var(--radius); background: rgba(255,159,10,.15); color: var(--orange); white-space: nowrap; flex: none; }
 
 /* Models in a unit's datasheet: each row opens to its weapons; the body eases open and shut. */
 
@@ -570,22 +570,22 @@ dialog.bt-pop.wide { width: min(900px, calc(100vw - 32px)); }
 
 /* Datasheet in battle: one block per loadout row, each weapon profile in its own panel. */
 .bt-grps { display: flex; flex-direction: column; gap: 12px; }
-.bt-grp { border: 1px solid var(--border); border-radius: 14px; background: var(--panel); padding: 12px; display: flex; flex-direction: column; gap: 10px; transition: opacity .25s ease; }
+.bt-grp { border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); padding: 12px; display: flex; flex-direction: column; gap: 10px; transition: opacity .25s ease; }
 .bt-grp.done { opacity: .55; }
 .bt-grp-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .bt-grp-name { flex: 1 1 auto; min-width: 0; font-size: 16px; }
 .bt-grp-pips { flex: none; justify-content: flex-start; }
 .bt-hp[data-bt-wound] { cursor: pointer; }
 .bt-grp-count { flex: none; display: inline-flex; align-items: center; gap: 8px; margin-left: 16px; }
-.bt-cnt { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--panel-2, transparent); color: inherit; font: 700 18px var(--font); cursor: pointer; }
+.bt-cnt { width: 40px; height: 40px; border-radius: var(--radius); border: 1px solid var(--border-strong); background: var(--panel-2, transparent); color: inherit; font: 700 18px var(--font); cursor: pointer; }
 .bt-cnt:disabled { opacity: .35; cursor: default; }
 .bt-cnt-n { min-width: 24px; text-align: center; font-weight: 700; font-size: 18px; }
-.bt-wpn { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: var(--panel-2, transparent); }
+.bt-wpn { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: var(--panel-2, transparent); }
 .bt-wpn-name { font-weight: 700; }
 .bt-wstats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .bt-wstats > span { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
 .bt-wstats small { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
-.bt-wstats b { width: 100%; text-align: center; padding: 8px 4px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; }
+.bt-wstats b { width: 100%; text-align: center; padding: 8px 4px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 15px; }
 .bt-wkw { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* The model count on the unit's name line: the name keeps its room, then the count sits after it, left-aligned. */
@@ -645,7 +645,7 @@ dialog.bt-pop.wide { width: min(900px, calc(100vw - 32px)); }
 .bt-presume { flex: 1; min-height: 48px; font-weight: 800; }
 .bt-presume, .bt-pdel { display: inline-flex; align-items: center; justify-content: center; text-align: center; min-height: 48px; }
 .bt-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.bt-stat { display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel); min-width: 0; }
+.bt-stat { display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); min-width: 0; }
 .bt-stat small { font: 600 13px/1.25 var(--font); color: var(--text-2); }
 .bt-stat b { font: 800 26px/1.15 var(--font); overflow-wrap: anywhere; }
 .bt-stat.good b { color: var(--green); }

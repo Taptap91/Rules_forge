@@ -20,8 +20,8 @@ const ICONS = {
 const BASE_CSS = `.rf-subnav{margin:6px 18px 24px}.rf-subnav h3{margin:0 0 8px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;opacity:.65}.rf-subnav .list{display:flex;flex-wrap:wrap;gap:8px}.rf-crumbs{padding:6px 18px 0;font-size:13px;opacity:.9;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.rf-crumbs button{background:none;border:0;color:var(--accent,#0a84ff);cursor:pointer;padding:0;font:inherit}
 .rf-page-body{position:relative;flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .rf-el-row,.rf-el-col{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}.rf-el-col{flex-direction:column}
-.rf-el-text,.rf-el-heading{margin:0}.rf-el-image{max-width:100%;height:auto;border-radius:8px}.rf-el-divider{width:100%;border:0;border-top:1px solid rgba(255,255,255,.15);margin:4px 0}.rf-el-space{height:24px;width:100%}
-.rf-el-rect{width:140px;height:90px;background:#0a84ff;border-radius:10px}.rf-el-ellipse{width:110px;height:110px;background:#0a84ff;border-radius:50%}.rf-el-line{width:160px;height:3px;background:#0a84ff;border-radius:2px}
+.rf-el-text,.rf-el-heading{margin:0}.rf-el-image{max-width:100%;height:auto;border-radius:var(--radius)}.rf-el-divider{width:100%;border:0;border-top:1px solid rgba(255,255,255,.15);margin:4px 0}.rf-el-space{height:24px;width:100%}
+.rf-el-rect{width:140px;height:90px;background:#0a84ff;border-radius:var(--radius)}.rf-el-ellipse{width:110px;height:110px;background:#0a84ff;border-radius:50%}.rf-el-line{width:160px;height:3px;background:#0a84ff;border-radius:2px}
 @keyframes rf-fade-in{from{opacity:0}to{opacity:1}}
 @keyframes rf-slide-up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 @keyframes rf-slide-down{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}

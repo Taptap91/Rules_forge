@@ -115,8 +115,10 @@ Base is `14px/1.45`. Use only these sizes in new CSS:
 | Large figures (points, scores) | 20px or more / 700, `font-variant-numeric: tabular-nums` |
 
 - Weights: 400, 500, 600, 700. 800 is only for the Battle tracker's scores and main buttons.
-- **On phones and tablets, 15px secondary text becomes 14px.** The shared classes already do this.
-  A new 15px class must be added to the "14px on phones and tablets" block in `styles.css`.
+- **Secondary text is 15px on every screen**, phones and tablets included. That means meta lines,
+  hints, descriptions, field labels, summaries and empty states in `--text-2` or `--text-3`. Don't
+  add a smaller size in a media query. Controls, headings, tags and small uppercase labels aren't
+  secondary text and keep their own sizes.
 - Inputs must be 16px on touch devices (already global). Never set a smaller size on an input, or
   iOS zooms the page.
 
@@ -142,14 +144,10 @@ Use the steps **4, 6, 8, 10, 12, 14, 16, 18, 24px**.
 
 ### Shape, borders and depth
 
-| Element | Radius |
-|---|---|
-| Buttons, inputs | 7px (from `.btn` / `.input`) |
-| Small controls, menu items, compact boxes | 8px |
-| Selectable rows and boxes | 10px |
-| Cards and lists | 12px |
-| Dialogs; large Battle panels | 14px |
-| Pills, switches, progress bars | 999px |
+**Every corner is 8px: `border-radius: var(--radius)`.** Buttons, inputs, rows, boxes, cards,
+dialogs, menus and tags all use it; for one-sided corners use it per corner
+(`var(--radius) var(--radius) 0 0`). Don't type a pixel radius. The only exceptions are shapes:
+`999px` for pills, switches and progress bars, and `50%` for circles.
 
 - Surfaces are separated by a `1px solid var(--border)` edge, not shadows. Shadows are only for
   floating things: dialogs, menus, toasts, floating buttons.
