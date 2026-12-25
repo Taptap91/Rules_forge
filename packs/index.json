@@ -78,14 +78,6 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/orks.xlsx",
           "sizeKB": 82
-        },
-        {
-          "kind": "core",
-          "title": "Core Rules",
-          "version": "36c4475f9024",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/core_rules/Core Rules [Warhammer 40,000 11th edition].xlsx",
-          "sizeKB": 77
         }
       ],
       "profile": {
