@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.11";
-import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.11";
-import { renderCard } from "./card-templates.js?v=9.11";
+import { esc, icon } from "./core.js?v=9.12";
+import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.12";
+import { renderCard } from "./card-templates.js?v=9.12";
 
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 const ruleKey = s => `${s.num || ""}|${s.title}`;
@@ -343,11 +343,11 @@ function rulesRightHTML(section, doc) {
   const grp = doc?.structured?.sections ? sectionsGrouped(doc).find(g => g.chapter && g.chapter === section.chapter) : null;
   const head = grp && grp.items.find(isChapterRow), kids = grp ? grp.items.filter(x => x !== head) : [];
   if (head && kids.length && kids[0] === section && String(head.rich || head.text || "").trim()) {
-    intro = `<div class="fp-intro"><h3 class="fp-intro-title">${esc(head.chapter)}</h3><div class="fv-rich fp-text">${bodyHTML(tidyRulesText(head.rich || head.text), doc?.pack?.bundleId, !!doc?.pack?.game && !/warhammer 40/i.test(doc.pack.game), undefined, doc?.pack?.docDir)}</div></div>`;
+    intro = `<div class="fp-intro"><h3 class="fp-intro-title">${esc(head.chapter)}</h3><div class="fv-rich fp-text">${groupedBodyHTML(head, doc)}</div></div>`;
   }
   const isAct = /^(\d+|X)\s*AP\s*(\n|$)/i.test(String(section.rich || section.text || "").trim()) || /^\[datacard: /.test(String(section.rich || section.text || "").trim());
   return `${intro}<div class="fp-head${isAct ? " fp-head-act" : ""}"><h2>${ruleLabelHTML(section)}</h2>${section.chapter && !isChapterRow(section) ? `<div class="fp-sub">${esc(section.chapter)}</div>` : ""}</div>
-    <div class="fv-rich fp-text">${bodyHTML(tidyRulesText(section.rich || section.text), doc?.pack?.bundleId, !!doc?.pack?.game && !/warhammer 40/i.test(doc.pack.game), displayTitle(section), doc?.pack?.docDir)}</div>${pagerHTML(section, doc)}`;
+    <div class="fv-rich fp-text">${groupedBodyHTML(section, doc, displayTitle(section))}</div>${foldedHTML(section, doc)}${pagerHTML(section, doc)}`;
 }
 
 /** Rules documents converted before the converter kept the page's layout hold it as plain text. This
@@ -355,7 +355,9 @@ function rulesRightHTML(section, doc) {
  *  numbered rule titles become small headings, and labels such as "EFFECT:" turn bold. Text that already
  *  carries ** marks is left as it is. Bold and italic words inside a sentence can't be recovered. */
 function tidyRulesText(text) {
-  const lines = String(text || "").split("\n").map(line => {
+  // Q and A tables came through as "Q: | question", sometimes with the answer on the next line.
+  const source = String(text || "").replace(/^([ \t]*[QA]:)[ \t]*\|[ \t]*/gm, "$1 ").replace(/^([ \t]*[QA]:)[ \t]*\n\s*/gm, "$1 ");
+  const lines = source.split("\n").map(line => {
     const t = line.trim();
     if (/^[-–■▪]\s+/.test(t)) return "• " + t.replace(/^[-–■▪]\s+/, "");
     if (t.includes("*") || t.startsWith("[")) return line;
@@ -370,11 +372,50 @@ function tidyRulesText(text) {
   return lines.filter((l, i) => l.trim() || !(bullet(lines.slice(0, i).reverse().find(x => x.trim())) && bullet(lines.slice(i + 1).find(x => x.trim())))).join("\n");
 }
 
+/** A rule's text with the printed rulebook's groupings: the "See Also" list in a box, and a side note (a
+ *  title in capitals and its italic paragraphs) set off by a bar. Keywords keep their capitals, as printed.
+ *  Text from older conversions has no italics to show where a note ends, so there a note is only recognised
+ *  when nothing but plain paragraphs follows its title to the end of the rule. */
+function groupedBodyHTML(section, doc, title) {
+  const lines = tidyRulesText(section.rich || section.text).split("\n");
+  const heading = l => /^\*\*[A-Z][A-Z’' \-]{5,}\*\*$/.test(l.trim());
+  const italic = l => { const t = l.trim(); return /^\*/.test(t) && /\*$/.test(t) && !/^\*\*[^*]+\*\*$/.test(t); };
+  const plain = l => !l.trim() || !/^(?:•|\*\*|\[|[QA]:)/.test(l.trim());
+  const parts = [{ cls: "", lines: [] }];
+  for (let i = 0; i < lines.length; ) {
+    const t = lines[i].trim();
+    let end = i + 1, cls = "";
+    if (t === "**SEE ALSO**") {
+      while (end < lines.length && (!lines[end].trim() || lines[end].startsWith("• "))) end++;
+      cls = "rv-seealso";
+    } else if (heading(t)) {
+      while (end < lines.length && (!lines[end].trim() || italic(lines[end]))) end++;
+      if (end > i + 1 && lines.slice(i + 1, end).some(italic)) cls = "rv-note";
+      else if (lines.slice(i + 1).some(l => l.trim()) && lines.slice(i + 1).every(plain)) { cls = "rv-note"; end = lines.length; }
+      else end = i + 1;
+    }
+    if (cls) parts.push({ cls, lines: lines.slice(i, end) }, { cls: "", lines: [] });
+    else parts[parts.length - 1].lines.push(...lines.slice(i, end));
+    i = end;
+  }
+  return parts.filter(p => p.lines.some(l => l.trim())).map(p => {
+    const html = bodyHTML(p.lines.join("\n"), doc?.pack?.bundleId, true, title, doc?.pack?.docDir);
+    return p.cls ? `<div class="${p.cls}">${html}</div>` : html;
+  }).join("");
+}
+
+/** A rule's FAQ and Errata, folded under it as on the printed page. They keep their own entries in the list too. */
+function foldedHTML(section, doc) {
+  const own = String(section.title || "") + " (";
+  return (doc?.structured?.sections || []).filter(x => x.chapter === section.chapter && x.num === section.num && String(x.title).startsWith(own) && /\((?:FAQ|Errata|FAQ\/Errata)\)$/.test(x.title))
+    .map(x => `<details class="rv-faq"><summary>${esc(x.title.slice(own.length, -1))}</summary><div class="fv-rich fp-text">${groupedBodyHTML(x, doc)}</div></details>`).join("");
+}
+
 /** The slide-out panel's content: the linked rule, read beside the one that mentions it. */
 function rulesSideHTML(section, doc) {
   return `<div class="rv-sidehead"><span class="rv-sidelabel">Linked Rule</span><button type="button" class="btn" data-rv-close>Close</button></div>
     <div class="rv-sidebody"><div class="fp-head"><h2>${ruleLabelHTML(section)}</h2>${section.chapter && !isChapterRow(section) ? `<div class="fp-sub">${esc(section.chapter)}</div>` : ""}</div>
-    <div class="fv-rich fp-text">${bodyHTML(tidyRulesText(section.rich || section.text), doc?.pack?.bundleId, !!doc?.pack?.game && !/warhammer 40/i.test(doc.pack.game), displayTitle(section), doc?.pack?.docDir)}</div>
+    <div class="fv-rich fp-text">${groupedBodyHTML(section, doc, displayTitle(section))}</div>
     <button type="button" class="btn primary rv-open" data-rv-open="${esc(ruleKey(section))}">Open This Rule</button></div>`;
 }
 

@@ -1604,3 +1604,12 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 /* Rules documents keep bullets together as one list, as the printed rules do; the wide spacing above stays for faction text. */
 .rv-read .fp-text li, .rv-side .fp-text li { margin: 4px 0; }
 .rv-read .fp-text ul, .rv-side .fp-text ul { margin: 0 0 10px; }
+/* The rulebook's groupings: "See Also" boxed, side notes beside a bar, FAQ and Errata folded under their rule. */
+.rv-seealso { margin: 14px 0; padding: 10px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+.rv-seealso > :first-child, .rv-note > :first-child { margin-top: 0; }
+.rv-seealso > :last-child, .rv-note > :last-child { margin-bottom: 0; }
+.rv-note { margin: 14px 0; padding-left: 12px; border-left: 4px solid var(--border-strong); }
+.rv-faq { margin-top: 14px; border: 1px solid var(--border); border-radius: var(--radius); }
+.rv-faq summary { min-height: 44px; padding: 10px 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.rv-faq summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rv-faq > div { padding: 0 12px 10px; }
