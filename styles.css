@@ -1601,3 +1601,6 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   .rv-fold, .rv-chev, .rv-side, .rv-side.open, .rv-ch.open > .rv-fold, .rv-chapters.searching .rv-fold { transition: none; }
 }
+/* Rules documents keep bullets together as one list, as the printed rules do; the wide spacing above stays for faction text. */
+.rv-read .fp-text li, .rv-side .fp-text li { margin: 4px 0; }
+.rv-read .fp-text ul, .rv-side .fp-text ul { margin: 0 0 10px; }
