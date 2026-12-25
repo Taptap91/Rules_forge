@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.12";
-import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.12";
-import { renderCard } from "./card-templates.js?v=9.12";
+import { esc, icon } from "./core.js?v=9.13";
+import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.13";
+import { renderCard } from "./card-templates.js?v=9.13";
 
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 const ruleKey = s => `${s.num || ""}|${s.title}`;
@@ -356,7 +356,8 @@ function rulesRightHTML(section, doc) {
  *  carries ** marks is left as it is. Bold and italic words inside a sentence can't be recovered. */
 function tidyRulesText(text) {
   // Q and A tables came through as "Q: | question", sometimes with the answer on the next line.
-  const source = String(text || "").replace(/^([ \t]*[QA]:)[ \t]*\|[ \t]*/gm, "$1 ").replace(/^([ \t]*[QA]:)[ \t]*\n\s*/gm, "$1 ");
+  // Some conversions glued a rule's number to its title ("REMAIN STATIONARY09.04").
+  const source = String(text || "").replace(/([A-Z’')])(?=\d\d\.\d\d)/g, "$1 ").replace(/^([ \t]*[QA]:)[ \t]*\|[ \t]*/gm, "$1 ").replace(/^([ \t]*[QA]:)[ \t]*\n\s*/gm, "$1 ");
   const lines = source.split("\n").map(line => {
     const t = line.trim();
     if (/^[-–■▪]\s+/.test(t)) return "• " + t.replace(/^[-–■▪]\s+/, "");
