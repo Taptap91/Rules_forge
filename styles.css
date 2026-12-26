@@ -1588,7 +1588,9 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-num { flex: none; font-size: 11px; font-weight: 700; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .rv-part { padding: 8px 10px 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .rv-shell .fp-right.rv-read { flex: 1 1 0; padding: 24px 32px 48px; }
-.rv-read > * { width: 100%; max-width: 760px; }
+/* No reading-width cap: the rule fills the pane up to its own padding. With the linked-rule panel open the pane
+   is narrower, and the text narrows with it. */
+.rv-read > * { width: 100%; }
 /* the chapter above a rule's title is a quiet breadcrumb, not a second heading */
 .rv-shell .fp-head .fp-sub { font-size: 15px; font-weight: 400; color: var(--text-3); }
 /* a mention of another rule, as a link in the running text */
