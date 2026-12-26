@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.30";
-import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.30";
-import { renderCard } from "./card-templates.js?v=9.30";
+import { esc, icon } from "./core.js?v=9.31";
+import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.31";
+import { renderCard } from "./card-templates.js?v=9.31";
 
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 const ruleKey = s => `${s.num || ""}|${s.title}`;
@@ -352,27 +352,34 @@ if (typeof document !== "undefined") {
   window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => applyLayouts(), 120); });
 }
 
-/** Previous / Next rule buttons under a rule (shown on phones and tablets, where reading rule after rule means going back to the list otherwise). */
+/** Previous / Next buttons under a page (shown on phones and tablets, where reading on means going back to the list otherwise).
+ *  A page is a whole chapter, so they step from chapter to chapter. */
 function pagerHTML(section, doc) {
-  const flat = doc?.structured?.sections ? sectionsGrouped(doc).flatMap(g => g.items.filter(x => !(isChapterRow(x) && g.items.length > 1))) : [];
-  const i = flat.findIndex(x => ruleKey(x) === ruleKey(section));
-  if (i < 0 || flat.length < 2) return "";
-  const btn = (x, dir) => x ? `<button type="button" class="fp-pg fp-pg-${dir}" data-fp-rule="${esc(ruleKey(x))}" data-fp-chapter="${esc(x.chapter || "")}" data-fp-part="${esc(x.part || "")}"><span class="fp-pg-dir">${dir === "prev" ? "‹ Previous" : "Next ›"}</span><span class="fp-pg-name">${ruleLabelHTML(x)}</span></button>` : `<span></span>`;
-  return `<nav class="fp-pager" aria-label="Rule navigation">${btn(flat[i - 1], "prev")}${btn(flat[i + 1], "next")}</nav>`;
+  const pages = doc?.structured?.sections ? sectionsGrouped(doc).flatMap(g => g.chapter ? [g] : g.items.map(x => ({ chapter: "", items: [x] }))) : [];
+  const i = pages.findIndex(g => g.items.some(x => ruleKey(x) === ruleKey(section)));
+  if (i < 0 || pages.length < 2) return "";
+  const btn = (g, dir) => g ? `<button type="button" class="fp-pg fp-pg-${dir}" data-fp-rule="${esc(ruleKey(g.items[0]))}"><span class="fp-pg-dir">${dir === "prev" ? "‹ Previous" : "Next ›"}</span><span class="fp-pg-name">${g.chapter ? esc(softenCaps(chapterParts(g.chapter).name)) : ruleLabelHTML(g.items[0])}</span></button>` : `<span></span>`;
+  return `<nav class="fp-pager" aria-label="Chapter navigation">${btn(pages[i - 1], "prev")}${btn(pages[i + 1], "next")}</nav>`;
 }
 
+/** A rule's heading and body: one stretch of the reading pane. */
+function ruleBlockHTML(section, doc, breadcrumb) {
+  const body = String(section.rich || section.text || "").trim();
+  const isAct = /^(\d+|X)\s*AP\s*(\n|$)/i.test(body) || /^\[datacard: /.test(body);
+  return `<div class="fp-head${isAct ? " fp-head-act" : ""}"><h2>${ruleLabelHTML(section)}</h2>${breadcrumb && section.chapter && !isChapterRow(section) ? `<div class="fp-sub">${esc(section.chapter)}</div>` : ""}</div>
+    <div class="fv-rich fp-text">${groupedBodyHTML(section, doc, displayTitle(section))}</div>`;
+}
+
+/** The reading pane. A chapter reads as one page: its opening text, then every rule under it (FAQ rows included) in
+ *  the document's order, each marked with its key so the list can jump to it (see factions.js). A rule that isn't part
+ *  of a longer chapter, such as the Introduction, is a page of its own. */
 function rulesRightHTML(section, doc) {
   if (!section) return `<div class="fp-empty">Choose a rule on the left.</div>`;
-  // The first rule of a section opens with the section's own text (its intro), above the rule itself.
-  let intro = "";
   const grp = doc?.structured?.sections ? sectionsGrouped(doc).find(g => g.chapter && g.chapter === section.chapter) : null;
-  const head = grp && grp.items.find(isChapterRow), kids = grp ? grp.items.filter(x => x !== head) : [];
-  if (head && kids.length && kids[0] === section && String(head.rich || head.text || "").trim()) {
-    intro = `<div class="fp-intro"><h3 class="fp-intro-title">${esc(head.chapter)}</h3><div class="fv-rich fp-text">${groupedBodyHTML(head, doc)}</div></div>`;
-  }
-  const isAct = /^(\d+|X)\s*AP\s*(\n|$)/i.test(String(section.rich || section.text || "").trim()) || /^\[datacard: /.test(String(section.rich || section.text || "").trim());
-  return `${intro}<div class="fp-head${isAct ? " fp-head-act" : ""}"><h2>${ruleLabelHTML(section)}</h2>${section.chapter && !isChapterRow(section) ? `<div class="fp-sub">${esc(section.chapter)}</div>` : ""}</div>
-    <div class="fv-rich fp-text">${groupedBodyHTML(section, doc, displayTitle(section))}</div>${foldedHTML(section, doc)}${pagerHTML(section, doc)}`;
+  if (!grp || grp.items.length < 2) return `${ruleBlockHTML(section, doc, true)}${foldedHTML(section, doc)}${pagerHTML(section, doc)}`;
+  // Normally the chapter's own row comes first and its heading is the page's title; without one, the title is added.
+  const title = isChapterRow(grp.items[0]) ? "" : `<div class="fp-head"><h2>${esc(softenCaps(chapterParts(grp.chapter).name))}</h2></div>`;
+  return `<div class="rv-page">${title}${grp.items.map(s => `<section class="rv-sec" data-rv-sec="${esc(ruleKey(s))}">${ruleBlockHTML(s, doc, false)}</section>`).join("")}</div>${pagerHTML(section, doc)}`;
 }
 
 /** Rules documents converted before the converter kept the page's layout hold it as plain text. This

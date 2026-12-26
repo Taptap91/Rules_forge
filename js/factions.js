@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.30";
-import { armyData } from "./army.js?v=9.30";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.30";
-import { factionMatches } from "./search.js?v=9.30";
-import { packById } from "./games.js?v=9.30";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.30";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.30";
-import { sectionCount, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.30";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.30";
-import { libraryHTML } from "./library.js?v=9.30";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.31";
+import { armyData } from "./army.js?v=9.31";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.31";
+import { factionMatches } from "./search.js?v=9.31";
+import { packById } from "./games.js?v=9.31";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.31";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.31";
+import { sectionCount, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.31";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.31";
+import { libraryHTML } from "./library.js?v=9.31";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -447,7 +447,8 @@ function renderFactionsPage() {
     applyAccent(host, "");
     applyCurrentSearch();
     rvIndex = linkIndex(doc);
-    linkRules(host.querySelector(".rv-read"), rvIndex, fUI.ruleSel);
+    rvLinkPage(host.querySelector(".rv-read"));
+    rvJump(host.querySelector(".rv-read"), fUI.ruleSel);
     if (side) linkRules(host.querySelector(".rv-side"), rvIndex, fUI.rvSide);
     return;
   }
@@ -637,6 +638,30 @@ let rvIndex = null;
 const rvDoc = () => state.docs.find(d => d.id === fUI.rulesDoc);
 const rvRule = key => rvDoc()?.structured.sections.find(s => ruleKey(s) === key);
 
+/** Links the rules text on the page. A chapter page holds several rules, and each skips links to itself only. */
+function rvLinkPage(read) {
+  const secs = read.querySelectorAll("[data-rv-sec]");
+  if (!secs.length) return linkRules(read, rvIndex, fUI.ruleSel);
+  secs.forEach(sec => linkRules(sec, rvIndex, sec.dataset.rvSec));
+}
+/** Snaps the reading pane to a rule on the chapter page: no animation, the heading just arrives at the top. */
+function rvJump(read, key) {
+  const sec = read.querySelector(`[data-rv-sec="${CSS.escape(key)}"]`);
+  if (!sec || sec === read.querySelector("[data-rv-sec]")) { read.scrollTop = 0; return; }
+  let at;
+  const go = () => {
+    read.scrollTop += sec.getBoundingClientRect().top - read.getBoundingClientRect().top - parseFloat(getComputedStyle(read).paddingTop);
+    at = read.scrollTop;
+  };
+  go();
+  // Pictures above the rule that are still loading would push it back down, so it is snapped again as each arrives,
+  // unless the reader has scrolled since. (Some browsers hold the place themselves; then this changes nothing.)
+  read.querySelectorAll("img").forEach(img => {
+    if (img.complete || !(img.compareDocumentPosition(sec) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+    img.loading = "eager";
+    img.addEventListener("load", () => { if (sec.isConnected && Math.abs(read.scrollTop - at) < 2) go(); }, { once: true });
+  });
+}
 function rvUnfold(view, chapter) {
   fUI.rvOpen = chapter;
   for (const el of view.querySelectorAll(".rv-ch[data-chapter]")) {
@@ -677,15 +702,17 @@ function rvSelect(view, key) {
     const keep = view.querySelector(".rv-list")?.scrollTop;
     renderFactionsPage();
     view.querySelector(".rv-list").scrollTop = keep || 0;
-    view.querySelector(".rv-read").scrollTop = 0;
-    return;
+    return;   // drawing the page already snapped to the rule
   }
   rvUnfold(view, fUI.rvOpen);
   view.querySelectorAll("[data-rv-rule]").forEach(b => b.classList.toggle("on", b.dataset.rvRule === key));
   const read = view.querySelector(".rv-read");
-  read.innerHTML = rulesRightHTML(rule, rvDoc());
-  linkRules(read, rvIndex, key);
-  read.scrollTop = 0;
+  // A rule on the chapter already showing only needs the snap; anything else is a new page.
+  if (!read.querySelector(`[data-rv-sec="${CSS.escape(key)}"]`)) {
+    read.innerHTML = rulesRightHTML(rule, rvDoc());
+    rvLinkPage(read);
+  }
+  rvJump(read, key);
   rvShowSide(view, null);
   view.querySelector(".subchapter.on")?.scrollIntoView({ block: "nearest" });
 }
@@ -699,6 +726,12 @@ function rvClick(view, e) {
   const chapter = e.target.closest("[data-rv-ch]");
   if (chapter) {
     const name = chapter.closest(".rv-ch").dataset.chapter;
+    // Choosing a chapter also opens its page. On a phone the list and the page share the screen, so there the tap
+    // only unfolds the chapter, and choosing a rule under it opens the page.
+    if (!isPhone() && rvRule(fUI.ruleSel)?.chapter !== name) {
+      const first = sectionsGrouped(rvDoc()).find(g => g.chapter === name)?.items[0];
+      if (first) { rvSelect(view, ruleKey(first)); return true; }
+    }
     rvUnfold(view, fUI.rvOpen === name ? null : name);
     return true;
   }
