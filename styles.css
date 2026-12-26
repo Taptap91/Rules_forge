@@ -1561,7 +1561,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-chev { flex: none; font-size: 17px; color: var(--text-3); transition: transform .2s ease; }
 /* Sections of the contents: bold titles, with their chapters a step in and lighter so the two levels read apart. */
 /* Section titles of the contents: larger than the chapters they hold. */
-.rv-chbtn.section-title { font-size: 22px; font-weight: 700; padding: 10px 12px; border: 1px solid var(--border); }
+.rv-chbtn.section-title { font-size: 22px; font-weight: 700; padding: 10px 12px; border: 1px solid #2c2c2e; }
 .rv-chbtn.section-title.on { border-color: var(--accent); }
 /* Room between the boxes, only in contents that have section titles. */
 .rv-chapters:has(.section-title) { gap: 8px; }
