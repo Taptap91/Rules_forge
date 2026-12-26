@@ -1613,3 +1613,5 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-faq summary { min-height: 44px; padding: 10px 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
 .rv-faq summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .rv-faq > div { padding: 0 12px 10px; }
+/* Rules documents use one line height at every width, so long reading looks the same on desktop as on tablets and phones. */
+.rv-read .fp-text, .rv-side .fp-text { line-height: 1.6; }

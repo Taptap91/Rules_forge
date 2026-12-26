@@ -3,13 +3,13 @@
  * (see js/games.js). The screens available are Game Mode & Size, Select List, Sync with Opponent, Scenario Setup,
  * Player Roles, Hidden Choices and Deploy; syncing is optional, so a battle can be tracked on one phone.
  */
-import { $, confirmSheet, esc, missionPack, openSheet, state, store, toast } from "../js/core.js?v=9.13";
-import { factionStyle } from "../js/factions.js?v=9.13";
-import { evaluateList } from "../js/army.js?v=9.13";
-import { missionCard } from "../js/mission-viewer.js?v=9.13";
-import { openSync } from "./sync.js?v=9.13";
-import { fillProfile, gameOfList, installedPacks, packById } from "../js/games.js?v=9.13";
-import { currentBattle, discardPaused, finishBattle, receiveEnded, pauseTracker, resumeBattle, handleTrackerClick, receiveBattle, renderTracker, setTrackerSend, startTracker, trackerActive, wireTrackerSwipes } from "./tracker.js?v=9.13";
+import { $, confirmSheet, esc, missionPack, openSheet, state, store, toast } from "../js/core.js?v=9.14";
+import { factionStyle } from "../js/factions.js?v=9.14";
+import { evaluateList } from "../js/army.js?v=9.14";
+import { missionCard } from "../js/mission-viewer.js?v=9.14";
+import { openSync } from "./sync.js?v=9.14";
+import { fillProfile, gameOfList, installedPacks, packById } from "../js/games.js?v=9.14";
+import { currentBattle, discardPaused, finishBattle, receiveEnded, pauseTracker, resumeBattle, handleTrackerClick, receiveBattle, renderTracker, setTrackerSend, startTracker, trackerActive, wireTrackerSwipes } from "./tracker.js?v=9.14";
 
 const DISPOSITIONS = ["Take and Hold", "Purge the Foe", "Disruption", "Reconnaissance", "Priority Assets"];
 /* Choices both players share: a press on one phone shows on the other. Who-is-who choices are flipped for the other phone.

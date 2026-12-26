@@ -2,8 +2,8 @@
  * Core Rules and rules updates (FAQs, errata, Balance Dataslates) as numbered rule sections already in the
  * Library: which version is newest, their search passages, and the rules currently in force.
  */
-import { state } from "./core.js?v=9.13";
-import { normName } from "./text.js?v=9.13";
+import { state } from "./core.js?v=9.14";
+import { normName } from "./text.js?v=9.14";
 
 /** Used until a Core Rules file says otherwise (Core Rules 25.03). */
 const DEFAULT_BATTLE_SIZES = [
