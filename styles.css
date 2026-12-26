@@ -1615,3 +1615,9 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-faq > div { padding: 0 12px 10px; }
 /* Rules documents use one line height at every width, so long reading looks the same on desktop as on tablets and phones. */
 .rv-read .fp-text, .rv-side .fp-text { line-height: 1.6; }
+/* One 16px break between blocks in rules documents: paragraphs, lists, boxes and side notes alike. */
+.rv-read .fp-text p, .rv-side .fp-text p, .rv-read .fp-text ul, .rv-side .fp-text ul { margin: 0 0 16px; }
+.rv-seealso, .rv-note { margin: 16px 0; }
+.rv-faq { margin-top: 16px; }
+.rv-seealso > :last-child, .rv-note > :last-child, .rv-read .fp-text .rv-seealso > :last-child, .rv-read .fp-text .rv-note > :last-child,
+.rv-side .fp-text .rv-seealso > :last-child, .rv-side .fp-text .rv-note > :last-child { margin-bottom: 0; }
