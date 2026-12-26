@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.44";
-import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.44";
-import { renderCard } from "./card-templates.js?v=9.44";
+import { esc, icon } from "./core.js?v=9.45";
+import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.45";
+import { renderCard } from "./card-templates.js?v=9.45";
 
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 const ruleKey = s => `${s.num || ""}|${s.title}`;
