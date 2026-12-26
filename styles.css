@@ -72,7 +72,7 @@ button { cursor: pointer; }
 .nav-item:hover { background: rgba(255,255,255,.05); }
 .nav-item[aria-current="page"] { background: rgba(255,255,255,.1); }
 .sidebar-spacer { flex: 1; }
-.app-version { font-size: 11px; color: var(--text-3); padding: 4px 10px; }
+.app-version { font-size: 14px; color: var(--text-3); padding: 4px 10px; }
 
 main { min-width: 0; background: var(--window); position: relative; }
 .view { position: absolute; inset: 0; display: flex; flex-direction: column; }
@@ -1659,3 +1659,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-faq { margin-top: 16px; }
 .rv-seealso > :last-child, .rv-note > :last-child, .rv-read .fp-text .rv-seealso > :last-child, .rv-read .fp-text .rv-note > :last-child,
 .rv-side .fp-text .rv-seealso > :last-child, .rv-side .fp-text .rv-note > :last-child { margin-bottom: 0; }
+
+/* The Back button at the top of a screen, in all its forms: one size everywhere. Last in the file so it
+   outranks the size each form sets for itself above. Battle's arrow-only back buttons aren't text and are left alone. */
+.toolbar .btn.plain[data-fp-home], .toolbar .btn.plain[data-pk-back], .fp-homelink, .fp-readback, .fp-bannerback, .lb-titleback { font-size: 16px; line-height: 1.6; }

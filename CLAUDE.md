@@ -33,7 +33,7 @@ Edits to `.js`/`.css`/`.html` take effect immediately on page reload.
 
 ## Conventions
 
-- Every import uses a `?v=9.38`-style cache-busting query string. When bumping the version, update
+- Every import uses a `?v=9.39`-style cache-busting query string. When bumping the version, update
   it everywhere alongside `APP_VERSION` in `core.js` and the version shown in the UI together.
 - `state` (from `core.js`) is the single source of in-memory truth; `DB` persists to IndexedDB.
   Don't introduce a second store.
@@ -110,6 +110,8 @@ Base is `14px/1.45`. Use only these sizes in new CSS:
 | Card title in a list | 17px / 700 (`.lib-name`) |
 | Screen title in the toolbar | 17px / 600 (`.toolbar h1`) |
 | Dialog title | 16px / 600 |
+| Back button at the top of a screen | 16px, line height 1.6 |
+| App version number | 14px |
 | Section heading inside a screen | 15px / 600, `--text-2` (`.group-title`) |
 | Panel heading | 18px / 600 |
 | Large figures (points, scores) | 20px or more / 700, `font-variant-numeric: tabular-nums` |
