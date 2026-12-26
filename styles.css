@@ -1601,6 +1601,9 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 /* a mention of another rule, as a link in the running text */
 .rv-link { display: inline; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .rv-link.on { background: var(--accent-soft); }
+/* Under an appendix entry: the rules that point to it. Secondary text, so it reads apart from the entry's own words. */
+.rv-appears { margin: 0; font-size: 15px; color: var(--text-2); }
+.rv-side .rv-appears { margin-top: 14px; }
 .rv-side { flex: none; width: 0; overflow: hidden; visibility: hidden; background: var(--sidebar); transition: width .35s ease, visibility 0s .35s; }
 .rv-side.open { width: 480px; visibility: visible; border-left: 1px solid var(--border-strong); transition: width .35s ease; }
 /* the inside keeps its full width while the panel opens, so the text doesn't re-wrap on the way */

@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.33";
-import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.33";
-import { renderCard } from "./card-templates.js?v=9.33";
+import { esc, icon } from "./core.js?v=9.34";
+import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.34";
+import { renderCard } from "./card-templates.js?v=9.34";
 
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 const ruleKey = s => `${s.num || ""}|${s.title}`;
@@ -39,10 +39,11 @@ function ruleSearchText(s) {
 const PARTS_40K = [["Basic Rules", 1, 6], ["The Battle Round", 7, 12], ["Battlefields & Tactics", 13, 16], ["Advanced Rules", 17, 23], ["Reference", 24, 25]];
 const partsFor = doc => doc?.kind === "core" && /warhammer 40/i.test(doc.pack?.game || "") && !/kill team/i.test(doc.pack?.game || "") ? PARTS_40K : [];
 const partName = c => String(c || "").toLowerCase().replace(/\band\b/g, "&");
-/** The Rules Appendix is one sheet of short entries that the rules point to by number ("01.02.01"). */
-const isAppendix = c => /appendix/i.test(c || "");
-/** The section a chapter ("07 The Battle Round") belongs to, if any. The appendix has no number; it closes the last one. */
-const partOfChapter = (doc, chapter) => { if (isAppendix(chapter)) return partsFor(doc).at(-1)?.[0] || null; const n = +(/^\d+/.exec(chapter || "")?.[0] || 0); return partsFor(doc).find(([, from, to]) => n >= from && n <= to)?.[0] || null; };
+/** The Rules Appendix's short entries, which the rules point to by number ("01.02.01"). Their chapters are named
+ *  after the rules chapters they add to, marked "(Appendix)" (see excel.js), and make a section of their own. */
+const isAppendix = c => / \(Appendix\)$/.test(c || "");
+/** The section a chapter ("07 The Battle Round") belongs to, if any. */
+const partOfChapter = (doc, chapter) => { if (isAppendix(chapter)) return partsFor(doc).length ? "Appendix" : null; const n = +(/^\d+/.exec(chapter || "")?.[0] || 0); return partsFor(doc).find(([, from, to]) => n >= from && n <= to)?.[0] || null; };
 
 function sectionsGrouped(doc) {
   const groups = [];
@@ -65,7 +66,7 @@ const isChapterRow = s => !!s.chapter && s.title === s.chapter && !s.num;
 const isPartRow = s => !!s.part && s.title === s.part && !s.num;
 
 /** A chapter's sheet is named "01 Core Concepts": the number gets its own column in the list, so it is split off here. */
-const chapterParts = c => { const m = /^(\d+)\s+(.*)$/.exec(c); return m ? { num: m[1], name: m[2] } : { num: "", name: c }; };
+const chapterParts = c => { c = String(c).replace(/ \(Appendix\)$/, ""); const m = /^(\d+)\s+(.*)$/.exec(c); return m ? { num: m[1], name: m[2] } : { num: "", name: c }; };
 
 /** A numbered chapter's own heading row ("Core Concepts" inside "01 Core Concepts") holds the chapter's opening text.
  *  Listed under its own name it reads as a duplicate of the chapter, so the list calls it "Overview". */
@@ -151,7 +152,7 @@ function linkIndex(doc) {
   for (const g of sectionsGrouped(doc)) {
     const rules = g.items.filter(s => !isChapterRow(s) && !/\((FAQ|Errata|FAQ\/Errata)\)$/.test(s.title));
     const { num } = chapterParts(g.chapter);
-    if (num && rules[0]) chapters.set(num, ruleKey(rules[0]));
+    if (num && rules[0] && !isAppendix(g.chapter)) chapters.set(num, ruleKey(rules[0]));
     for (const s of rules) {
       if (s.num && !nums.has(s.num)) nums.set(s.num, ruleKey(s));
       if (isAppendix(g.chapter)) continue;   // by number only: names like "Destroyed" would turn every mention into a link
@@ -365,12 +366,34 @@ function pagerHTML(section, doc) {
   return `<nav class="fp-pager" aria-label="Chapter navigation">${btn(pages[i - 1], "prev")}${btn(pages[i + 1], "next")}</nav>`;
 }
 
+/** Under an appendix entry, the way back: links to the rules that give its number ("See Also" mostly). A few entries
+ *  are never mentioned, and those link to the rule their number sits under ("13.09.01" under 13.09). */
+const appearances = new WeakMap();
+function appearsHTML(section, doc) {
+  if (!isAppendix(section.chapter) || !section.num) return "";
+  let byNum = appearances.get(doc);
+  if (!byNum) appearances.set(doc, byNum = new Map());
+  if (!byNum.has(section.num)) {
+    const rules = doc.structured.sections.filter(s => !isAppendix(s.chapter) && s.num && !/\((FAQ|Errata|FAQ\/Errata)\)$/.test(s.title));
+    const given = new RegExp(`(?<![\\d.])${section.num.replace(/\./g, "\\.")}(?!\\.?\\d)`);
+    let found = rules.filter(s => given.test(s.rich || s.text || ""));
+    if (!found.length) found = rules.filter(s => s.num === section.num.replace(/\.\d\d$/, ""));
+    // Last, a rules heading that is the entry itself: it carries the number in its title, or the same name.
+    const bare = t => t.replace(/\s*\(.*\)$/, "").toLowerCase();
+    if (!found.length) found = rules.concat(doc.structured.sections.filter(s => !isAppendix(s.chapter) && !s.num))
+      .filter(s => s.title.includes(section.num) || bare(s.title) === bare(section.title));
+    byNum.set(section.num, [...new Map(found.map(s => [ruleKey(s), s])).values()]);
+  }
+  const links = byNum.get(section.num).map(s => `<button type="button" class="rv-link" data-rv-link="${esc(ruleKey(s))}">${esc(`${s.num || ""} ${softenCaps(displayTitle(s))}`.trim())}</button>`);
+  return links.length ? `<p class="rv-appears">Appears in ${links.join(", ")}</p>` : "";
+}
+
 /** A rule's heading and body: one stretch of the reading pane. */
 function ruleBlockHTML(section, doc, breadcrumb) {
   const body = String(section.rich || section.text || "").trim();
   const isAct = /^(\d+|X)\s*AP\s*(\n|$)/i.test(body) || /^\[datacard: /.test(body);
   return `<div class="fp-head${isAct ? " fp-head-act" : ""}"><h2>${ruleLabelHTML(section)}</h2>${breadcrumb && section.chapter && !isChapterRow(section) ? `<div class="fp-sub">${esc(section.chapter)}</div>` : ""}</div>
-    <div class="fv-rich fp-text">${groupedBodyHTML(section, doc, displayTitle(section))}</div>`;
+    <div class="fv-rich fp-text">${groupedBodyHTML(section, doc, displayTitle(section))}</div>${appearsHTML(section, doc)}`;
 }
 
 /** The reading pane. A chapter reads as one page: its opening text, then every rule under it (FAQ rows included) in
@@ -451,7 +474,7 @@ function foldedHTML(section, doc) {
 function rulesSideHTML(section, doc) {
   return `<div class="rv-sidehead"><span class="rv-sidelabel">Linked Rule</span><button type="button" class="btn" data-rv-close>Close</button></div>
     <div class="rv-sidebody"><div class="fp-head"><h2>${ruleLabelHTML(section)}</h2>${section.chapter && !isChapterRow(section) ? `<div class="fp-sub">${esc(section.chapter)}</div>` : ""}</div>
-    <div class="fv-rich fp-text">${groupedBodyHTML(section, doc, displayTitle(section))}</div>${foldedHTML(section, doc)}
+    <div class="fv-rich fp-text">${groupedBodyHTML(section, doc, displayTitle(section))}</div>${foldedHTML(section, doc)}${appearsHTML(section, doc)}
     <button type="button" class="btn primary rv-open" data-rv-open="${esc(ruleKey(section))}">Open This Rule</button></div>`;
 }
 

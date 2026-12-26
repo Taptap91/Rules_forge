@@ -1,8 +1,8 @@
 /* RulesForge · excel.js
  * Reading a Game Pack .xlsx (one saved by the HTML2Excel converter, Excel or Numbers) and turning it into faction data.
  */
-import { tidyApostrophes } from "./faction-parser.js?v=9.33";
-import { titleCase } from "./text.js?v=9.33";
+import { tidyApostrophes } from "./faction-parser.js?v=9.34";
+import { titleCase } from "./text.js?v=9.34";
 
 /** Unzips an .xlsx: { path: Uint8Array }. Handles stored and deflated entries. */
 async function unzipEntries(buffer) {
@@ -188,9 +188,8 @@ function structuredFromWorkbook(book) {
 function coreRulesFromWorkbook(book) {
   const sheet = sheetReader(book);
   const sections = [];
-  // The Rules Appendix sheet goes last whichever page the converter was given first: it is reference for the rest.
-  const last = name => Number(/appendix/i.test(name));
-  for (const chapter of Object.keys(book).sort((a, b) => last(a) - last(b))) {
+  const names = Object.keys(book), appendix = names.filter(n => /appendix/i.test(n));
+  for (const chapter of names.filter(n => !appendix.includes(n))) {
     let part = "";
     for (const r of sheet(chapter)) {
       if (r.level === "Subchapter") part = r.heading;   // its own text (and pictures) still belong to it
@@ -198,6 +197,17 @@ function coreRulesFromWorkbook(book) {
       sections.push({ chapter, num: r.section || "", title: box ? `${r.heading} (${r.level})` : r.heading, part, text: r.text || "" });
     }
   }
+  // The Rules Appendix is one sheet, but it is read chapter by chapter like the rules it adds to: an entry's number
+  // ("13.09.01") says which chapter that is. It always comes last, whichever page the converter was given first.
+  const chapterOf = new Map(names.map(n => [/^\d\d/.exec(n)?.[0], n]));
+  const extra = appendix.flatMap(sheet).map(r => {
+    const num = r.section || "", box = r.level === "FAQ" || r.level === "Errata" || r.level === "FAQ/Errata";
+    // the closing updates have headings but no numbers, so they make a chapter of their own
+    const home = num ? chapterOf.get(num.slice(0, 2)) || num.slice(0, 2) : "Universal Rules Updates";
+    return { chapter: `${home} (Appendix)`, num, title: box ? `${r.heading} (${r.level})` : r.heading, part: "", text: r.text || "" };
+  });
+  extra.sort((a, b) => (a.num.slice(0, 2) || "99").localeCompare(b.num.slice(0, 2) || "99"));   // stable: page order within a chapter
+  sections.push(...extra);
   return { sections };
 }
 
