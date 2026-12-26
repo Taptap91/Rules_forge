@@ -1,13 +1,13 @@
 /* RulesForge · list-editor.js
  * Army Lists pages: the saved lists, the New List page and the three-column list editor.
  */
-import { armyData, attachedGroup, canAttach, canTakeEnhancement, charSlot, detachmentsBudgetOK, enhLimit, evaluateList, listToText, pointSizes, saveList, sizeRules, unitMax } from "./army.js?v=9.24";
-import { $, $$, askText, closePopMenu, confirmSheet, DB, esc, gameFilterHTML, isPhone, kebabIcon, openPopMenu, openSheet, state, store, toast, uid } from "./core.js?v=9.24";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, factionArmyRules, panelHTML, statsHTML, wargearOptionsHTML, weaponGridHTML } from "./datasheets.js?v=9.24";
-import { buffsFor, reconcileModels, setWeapon, weaponBase } from "./loadout.js?v=9.24";
-import { applyAccent, factionStyle, onSwipeRight } from "./factions.js?v=9.24";
-import { capWords, keywordList, normName, richHTML } from "./text.js?v=9.24";
-import { gameOfList, installedGames, installedPacks, listDocs, packById, profileOfList } from "./games.js?v=9.24";
+import { armyData, attachedGroup, canAttach, canTakeEnhancement, charSlot, detachmentsBudgetOK, enhLimit, evaluateList, listToText, pointSizes, saveList, sizeRules, unitMax } from "./army.js?v=9.25";
+import { $, $$, askText, closePopMenu, confirmSheet, DB, esc, gameFilterHTML, isPhone, kebabIcon, openPopMenu, openSheet, state, store, toast, uid } from "./core.js?v=9.25";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, factionArmyRules, panelHTML, statsHTML, wargearOptionsHTML, weaponGridHTML } from "./datasheets.js?v=9.25";
+import { buffsFor, reconcileModels, setWeapon, weaponBase } from "./loadout.js?v=9.25";
+import { applyAccent, factionStyle, onSwipeRight } from "./factions.js?v=9.25";
+import { capWords, keywordList, normName, richHTML } from "./text.js?v=9.25";
+import { gameOfList, installedGames, installedPacks, listDocs, packById, profileOfList } from "./games.js?v=9.25";
 
 function renderSaved() { renderListsPage(); }const listUI = { mode: "home", id: null, draft: null, game: store.get("rf.listGame", ""), sel: null, pane: "unit", filter: "", openWeapons: new Set(), collapsed: new Set() };
 /** A list's units and detachments: from its own pack when it noted one (see listDocs). */

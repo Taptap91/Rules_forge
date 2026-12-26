@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.24";
-import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.24";
-import { renderCard } from "./card-templates.js?v=9.24";
+import { esc, icon } from "./core.js?v=9.25";
+import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.25";
+import { renderCard } from "./card-templates.js?v=9.25";
 
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 const ruleKey = s => `${s.num || ""}|${s.title}`;
@@ -412,6 +412,10 @@ function groupedBodyHTML(section, doc, title) {
     const t = lines[i].trim();
     let end = i + 1, cls = "";
     if (t === "**SEE ALSO**") {
+      // Some lists come grouped under a small heading of their own; without it the box would be empty.
+      let k = end;
+      while (k < lines.length && !lines[k].trim()) k++;
+      if (heading(lines[k] || "")) end = k + 1;
       while (end < lines.length && (!lines[end].trim() || lines[end].startsWith("• "))) end++;
       cls = "rv-seealso";
     } else if (heading(t)) {
@@ -424,10 +428,17 @@ function groupedBodyHTML(section, doc, title) {
     else parts[parts.length - 1].lines.push(...lines.slice(i, end));
     i = end;
   }
-  return parts.filter(p => p.lines.some(l => l.trim())).map(p => {
+  let text = "", asides = "";
+  for (const p of parts.filter(p => p.lines.some(l => l.trim()))) {
     const html = bodyHTML(p.lines.join("\n"), doc?.pack?.bundleId, true, title, doc?.pack?.docDir);
-    return p.cls ? `<div class="${p.cls}">${html}</div>` : html;
-  }).join("");
+    if (p.cls) asides += `<div class="${p.cls}">${html}</div>`; else text += html;
+  }
+  // The reading pane floats the boxes, notes and pictures into a right-hand column, and a float only sits beside what
+  // follows it. So they go ahead of the text: left at the end of a rule they would have an empty column beside them.
+  // Pictures between paragraphs stay where they are; only those with no text after them move up.
+  // (In one column, styles.css puts everything moved here back underneath.)
+  const tail = (text.match(/(?:<img class="fp-img"[^>]*>)+$/) || [""])[0];
+  return tail.replaceAll('class="fp-img"', 'class="fp-img rv-hoist"') + asides + text.slice(0, text.length - tail.length);
 }
 
 /** A rule's FAQ and Errata, folded under it as on the printed page. They keep their own entries in the list too. */
