@@ -1597,16 +1597,22 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
   .rv-read .rv-fig:not(.rv-fig-small) .rv-fig-grid > * { grid-column: 1; min-width: 0; }
   .rv-read .rv-fig:not(.rv-fig-small) .rv-fig-grid > .rv-fig-pic { grid-column: 2; grid-row: 1 / span 3; }
   .rv-read .rv-fig:not(.rv-fig-small) .rv-fig-pic .fp-img { margin: 0 auto 16px; }
+  .rv-read .rv-sec .fp-text > .rv-fig:last-child:not(.rv-fig-small) .rv-fig-pic .fp-img { margin-bottom: 0; }
 }
 /* No reading-width cap: the rule fills the pane up to its own padding. With the linked-rule panel open the pane
    is narrower, and the text narrows with it. */
 .rv-read > * { width: 100%; }
 /* A chapter page: its rules one after another, two paragraph breaks apart (paragraphs are 16px apart). The last
    block of a rule drops its own margin, so the space between rules is exactly that. */
-.rv-page { display: flex; flex-direction: column; gap: 32px; }
+.rv-page { display: flex; flex-direction: column; gap: 36px; }
 /* Chapter and subchapter titles are ruled off across the reading column. Not action cards' heads: their h2 is hidden. */
 .rv-read .fp-head:not(.fp-head-act) { padding-bottom: 8px; border-bottom: 2px solid rgba(255,255,255,.8); }
 .rv-sec { display: flex; flex-direction: column; gap: 8px; }
+/* Titles inside a rule's text: the same underline as the rule titles above, thinner and fainter. */
+.rv-read .fp-text p.rv-subhead { padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.5); }
+/* Nothing hangs below a section's last line or picture, so the space to the next title is just .rv-page's gap. */
+.rv-read .rv-sec .fp-text > .rv-fig:last-child .rv-fig-grid > :last-child > :last-child,
+.rv-read .rv-sec .fp-text > .rv-fig:last-child .rv-fig-pic:has(+ :empty) .fp-img { margin-bottom: 0; }
 .rv-read .rv-sec .fp-text > :last-child, .rv-read .rv-sec .fp-text > :last-child > :last-child { margin-bottom: 0; }
 /* the chapter above a rule's title is a quiet breadcrumb, not a second heading */
 .rv-shell .fp-head .fp-sub { font-size: 15px; font-weight: 400; color: var(--text-3); }

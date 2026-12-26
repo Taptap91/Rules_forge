@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.40";
-import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.40";
-import { renderCard } from "./card-templates.js?v=9.40";
+import { esc, icon } from "./core.js?v=9.41";
+import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.41";
+import { renderCard } from "./card-templates.js?v=9.41";
 
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 const ruleKey = s => `${s.num || ""}|${s.title}`;
@@ -211,7 +211,16 @@ const seqHTML = (rows, opts) => `<div class="rf-seq">${rows.map(r => `<div class
 const IMG_BASE = "https://raw.githubusercontent.com/Taptap91/Rules_forge/restructure/multi-game-sitemap/packs/";
 function bodyHTML(text, bundleId, keepCaps, title, docDir) {
   const base = bundleId ? IMG_BASE + bundleId + "/" + (docDir ? docDir + "/" : "") : "";
-  const rich = lines => richHTML(lines.join("\n"), { keepCaps, iconBase: base });
+  // A title inside a rule's text ("Moving in a Straight Line") is a line wholly in bold. It is marked so the reading pane can
+  // underline it, one step lighter than a rule's own title. Bold sentences, labels ending in a colon, "See Also" and lone
+  // letters or costs aren't titles.
+  // the dice and unit-strength tables arrive as one bold line per cell, which mustn't be taken for titles
+  const TABLE_LABEL = /^(?:fails|hit|wound|critical (?:hit|wound)|inflicts damage|required result|attack’s strength vs target’s toughness|(?:starting strength of .+|(?:below starting|at half-|below half-) ?strength|unit strength))$/i;
+  const markTitles = h => h.replace(/<p>(<strong>(?:(?!<\/?p\b|<\/strong>)[\s\S])*<\/strong>)<\/p>/g, (all, inner) => {
+    const t = inner.replace(/<[^>]+>/g, "").trim();
+    return t.length < 4 || t.length > 70 || /[.:]/.test(t.slice(-1)) || /:\s|^\+|^(?:see also|faq|errata)$/i.test(t) || TABLE_LABEL.test(t) ? all : `<p class="rv-subhead">${inner}</p>`;
+  });
+  const rich = lines => markTitles(richHTML(lines.join("\n"), { keepCaps, iconBase: base }));
   const imgTag = f => `<img class="fp-img" loading="lazy" alt="" data-b="${esc(bundleId)}" data-img="${esc(f.split("/").pop())}" src="${esc(base + f)}">`;
   if (bundleId) layoutFor(bundleId);
   const bare = l => l.replace(/\{c:#[0-9a-fA-F]{6}\||[*}]/g, "").trim();
