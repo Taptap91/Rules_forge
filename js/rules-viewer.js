@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.39";
-import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.39";
-import { renderCard } from "./card-templates.js?v=9.39";
+import { esc, icon } from "./core.js?v=9.40";
+import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.40";
+import { renderCard } from "./card-templates.js?v=9.40";
 
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 const ruleKey = s => `${s.num || ""}|${s.title}`;
@@ -283,8 +283,23 @@ function bodyHTML(text, bundleId, keepCaps, title, docDir) {
   }
   const flush = () => { if (chunk.length) html += qaHTML(joinWraps(joinNums(chunk))); chunk = []; };
   const flushSeq = () => { if (seqBuf.length) html += seqHTML(seqBuf, { keepCaps, iconBase: base }); seqBuf = []; };
+  // Text and its picture are kept together so a wide reading pane can set them side by side (.rv-fig in styles.css):
+  // a section starts at a bold title line or at the next picture. DOM order stays the page's own order, which is
+  // what a narrow screen, showing one column, reads top to bottom.
+  const figures = !!bundleId && /^\[image: /m.test(String(text || ""));
+  let done = "", head = "", pic = "", before = "";
+  const closeFig = () => {
+    flush(); flushSeq();
+    if (!pic) done += head + html;
+    else if (!html && !before) done += head + pic;   // a picture with no text of its own keeps the whole width
+    else done += `<div class="rv-fig"><div class="rv-fig-grid"><div>${head}</div><div>${before}</div><div class="rv-fig-pic">${pic}</div><div>${html}</div></div></div>`;
+    html = head = pic = before = "";
+  };
   for (const line of lines) {
     const t = line.trim();
+    // a title straight after a picture, before any of its text, is part of that text. Numbered titles ("1. Hit Rolls")
+    // are steps within one section, so they don't start a new one and stay beside its diagram.
+    if (figures && !side && /^\*\*[^*\d][^*]{3,}\*\*$/.test(t) && !(pic && !chunk.length && !html)) { closeFig(); head = rich([line]); continue; }
     if (!t && seqBuf.length) continue;   // a blank line between two sequence rows doesn't split them into separate boxes
     const sq = seqRowOf(t);
     if (sq) { flush(); seqBuf.push(sq); continue; }
@@ -302,9 +317,12 @@ function bodyHTML(text, bundleId, keepCaps, title, docDir) {
     }
     if (!im) { chunk.push(line); continue; }
     flush();
-    if (bundleId) html += imgTag(im[1]);
+    if (!bundleId) continue;
+    if (!figures) { html += imgTag(im[1]); continue; }
+    if (pic) closeFig();
+    before = html; html = ""; pic = imgTag(im[1]);
   }
-  flush(); flushSeq();
+  closeFig(); html = done;
   return html.replace(/\u2063(\d+)\u2063/g, '<span class="rf-num">$1</span>');
 }
 
@@ -326,6 +344,8 @@ function applyLayout(img) {
   if (!img.naturalWidth) return;
   // phones: a large picture on its own fills the line (the desktop percentages would make diagrams unreadable), but a small one (a screenshot-sized picture) keeps its percentage
   if (matchMedia("(max-width: 760px)").matches && img.naturalWidth > 520) { img.style.width = ""; return; }
+  // an icon-sized picture (a turn marker, a phase symbol) stays in the line of text instead of taking a column of its own
+  if (img.naturalWidth < 200) img.closest(".rv-fig")?.classList.add("rv-fig-small");
   const box = img.parentElement.clientWidth || img.naturalWidth;
   img.style.width = Math.round(Math.min(img.naturalWidth, box) * sc) + "px";
 }
