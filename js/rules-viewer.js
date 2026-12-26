@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.34";
-import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.34";
-import { renderCard } from "./card-templates.js?v=9.34";
+import { esc, icon } from "./core.js?v=9.35";
+import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.35";
+import { renderCard } from "./card-templates.js?v=9.35";
 
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 const ruleKey = s => `${s.num || ""}|${s.title}`;
@@ -208,7 +208,7 @@ const seqHTML = (rows, opts) => `<div class="rf-seq">${rows.map(r => `<div class
 
 /** Text with "[image: images/x.png]" placeholder lines: the pictures sit in the pack's own images folder on GitHub and are shown
  *  in place between the paragraphs around them. */
-const IMG_BASE = "https://raw.githubusercontent.com/Taptap91/Rules_forge/fix/keyword-grants-regex/packs/";
+const IMG_BASE = "https://raw.githubusercontent.com/Taptap91/Rules_forge/restructure/multi-game-sitemap/packs/";
 function bodyHTML(text, bundleId, keepCaps, title, docDir) {
   const base = bundleId ? IMG_BASE + bundleId + "/" + (docDir ? docDir + "/" : "") : "";
   const rich = lines => richHTML(lines.join("\n"), { keepCaps, iconBase: base });

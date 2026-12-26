@@ -8,17 +8,17 @@
  * entry added to packs/index.json. This module only handles the browsing/downloading side, once a bundle
  * is already published there.
  */
-import { $, DB, esc, icon, openSheet, state, toast } from "./core.js?v=9.34";
-import { importWorkbookBuffer } from "./library.js?v=9.34";
-import { renderAll, showView } from "./main.js?v=9.34";
-import { openBundleFromLibrary } from "./factions.js?v=9.34";
+import { $, DB, esc, icon, openSheet, state, toast } from "./core.js?v=9.35";
+import { importWorkbookBuffer } from "./library.js?v=9.35";
+import { renderAll, showView } from "./main.js?v=9.35";
+import { openBundleFromLibrary } from "./factions.js?v=9.35";
 
 /** Where the catalog and its files live: the repo's own local packs/ folder when running from a local dev
  *  server or opened straight from disk, otherwise this branch's own packs/ folder on GitHub - pinned to
- *  "data_rework_V1" by name, not a relative path, so a deployed copy always reads this branch's catalog
+ *  GAMEPACKS_BRANCH by name, not a relative path, so a deployed copy always reads this branch's catalog
  *  even if it's ever served from somewhere other than this branch's own GitHub Pages build. Branch renamed
- *  or this work merged elsewhere? Update GAMEPACKS_BRANCH below to match. */
-const GAMEPACKS_BRANCH = "fix/keyword-grants-regex";
+ *  or this work merged elsewhere? Update GAMEPACKS_BRANCH below, and IMG_BASE in rules-viewer.js, to match. */
+const GAMEPACKS_BRANCH = "restructure/multi-game-sitemap";
 const PACKS_BASE = (() => {
   try {
     const { protocol, hostname } = location;
