@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.15";
-import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.15";
-import { renderCard } from "./card-templates.js?v=9.15";
+import { esc, icon } from "./core.js?v=9.16";
+import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.16";
+import { renderCard } from "./card-templates.js?v=9.16";
 
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 const ruleKey = s => `${s.num || ""}|${s.title}`;
@@ -33,6 +33,15 @@ function ruleSearchText(s) {
   return unrowed.replace(MARKUP, " ").replace(/\s+/g, " ").toLowerCase();
 }
 
+/** The 40k Core Rules' contents are printed in sections, each holding a run of numbered chapters. The
+ *  ranges live here, not in the workbook, so older conversions (which lack most of the section sheets) group
+ *  the same way. */
+const PARTS_40K = [["Basic Rules", 1, 6], ["The Battle Round", 7, 12], ["Battlefields & Tactics", 13, 16], ["Advanced Rules", 17, 23], ["Reference", 24, 25]];
+const partsFor = doc => doc?.kind === "core" && /warhammer 40/i.test(doc.pack?.game || "") && !/kill team/i.test(doc.pack?.game || "") ? PARTS_40K : [];
+const partName = c => String(c || "").toLowerCase().replace(/\band\b/g, "&");
+/** The section a chapter ("07 The Battle Round") belongs to, if any. */
+const partOfChapter = (doc, chapter) => { const n = +(/^\d+/.exec(chapter || "")?.[0] || 0); return partsFor(doc).find(([, from, to]) => n >= from && n <= to)?.[0] || null; };
+
 function sectionsGrouped(doc) {
   const groups = [];
   const byChapter = new Map();
@@ -41,7 +50,9 @@ function sectionsGrouped(doc) {
     if (!byChapter.has(key)) { const g = { chapter: key, items: [] }; byChapter.set(key, g); groups.push(g); }
     byChapter.get(key).items.push(s);
   }
-  return groups;
+  // A section's own sheet ("Basic Rules") is only its title: the list draws that itself, with nothing to read.
+  const titles = new Set(partsFor(doc).map(([name]) => partName(name)));
+  return groups.filter(g => !titles.has(partName(g.chapter)));
 }
 
 /** A section's own row (its heading repeated as a rule) carries the text that sits between the heading and its first sub-rule. */
@@ -61,7 +72,7 @@ const isOverview = s => !s.num && !!s.chapter && s.title === chapterParts(s.chap
 /** The chapter list. Each chapter's rules fold out under its own name (one chapter at a time), so the list stays one
  *  narrow column and the reading area gets the rest of the screen. openCh is the unfolded chapter. Opening and closing
  *  only toggles a class (see factions.js), never a re-render, so the fold can animate. */
-function rulesLeftHTML(doc, selKey, openCh) {
+function rulesLeftHTML(doc, selKey, openCh, openParts) {
   // data-search covers the rule's full text, not just its title, so a search finds a word buried in the body.
   const item = s => `<button type="button" class="rv-item${ruleKey(s) === selKey ? " on" : ""}" data-rv-rule="${esc(ruleKey(s))}" data-search="${esc(ruleSearchText(s))}">
     <span class="rv-name">${esc(isOverview(s) ? "Overview" : softenCaps(displayTitle(s)))}</span><span class="rv-num">${esc(s.num || "")}</span></button>`;
@@ -74,17 +85,30 @@ function rulesLeftHTML(doc, selKey, openCh) {
       return label + item(s);
     }).join("");
   };
-  const chapters = sectionsGrouped(doc).map(g => {
+  const groups = sectionsGrouped(doc);
+  const chapterHTML = g => {
     const head = g.items.find(isChapterRow), kids = g.items.filter(s => s !== head);
     if (!g.chapter) return list(g.items);
     const { num, name } = chapterParts(g.chapter);
     const label = `<span class="rv-chnum">${esc(num)}</span><span class="rv-name">${esc(softenCaps(name))}</span>`;
     // A chapter that is only its own text has nothing to unfold: its row opens that text.
-    if (head && !kids.length) return `<div class="rv-ch"><button type="button" class="rv-chbtn${ruleKey(head) === selKey ? " on" : ""}" data-rv-rule="${esc(ruleKey(head))}" data-search="${esc(ruleSearchText(head))}">${label}</button></div>`;
+    if (head && !kids.length) return `<div class="rv-ch"><button type="button" class="rv-chbtn${partsFor(doc).length && g.chapter === "Introduction" ? " rv-title" : ""}${ruleKey(head) === selKey ? " on" : ""}" data-rv-rule="${esc(ruleKey(head))}" data-search="${esc(ruleSearchText(head))}">${label}</button></div>`;
     const open = g.chapter === openCh;
     return `<div class="rv-ch${open ? " open" : ""}" data-chapter="${esc(g.chapter)}">
       <button type="button" class="rv-chbtn" data-rv-ch aria-expanded="${open}" data-head="${esc(`${g.chapter.toLowerCase()} ${head ? ruleSearchText(head) : ""}`)}">${label}<span class="rv-chev" aria-hidden="true">›</span></button>
       <div class="rv-fold"><div class="rv-foldin">${list(kids)}</div></div></div>`;
+  };
+  // Chapters are gathered under their section's title, at the place the section's first chapter would sit.
+  const done = new Set();
+  const chapters = groups.map(g => {
+    const part = partOfChapter(doc, g.chapter);
+    if (!part) return chapterHTML(g);
+    if (done.has(part)) return "";
+    done.add(part);
+    const open = !!openParts?.has(part);
+    return `<div class="rv-group${open ? " open" : ""}" data-group="${esc(part)}">
+      <button type="button" class="rv-chbtn rv-title" data-rv-gr aria-expanded="${open}"><span class="rv-name">${esc(part)}</span><span class="rv-chev" aria-hidden="true">›</span></button>
+      <div class="rv-fold"><div class="rv-foldin">${groups.filter(x => partOfChapter(doc, x.chapter) === part).map(chapterHTML).join("")}</div></div></div>`;
   }).join("");
   return `<div class="rv-chapters">${chapters}<div class="fp-empty fp-search-none" hidden>No rules match. Try another word.</div></div>`;
 }
@@ -97,7 +121,7 @@ function searchRules(root, query) {
   if (!box) return;
   box.classList.toggle("searching", !!q);
   let shown = 0;
-  for (const el of box.children) {
+  for (const el of box.querySelectorAll(":scope > *, :scope > .rv-group > .rv-fold > .rv-foldin > .rv-ch")) {
     if (el.classList.contains("fp-search-none")) continue;
     if (el.classList.contains("rv-item")) { el.hidden = !!q && !el.dataset.search.includes(q); if (!el.hidden) shown++; continue; }
     if (!el.classList.contains("rv-ch")) continue;
@@ -113,6 +137,7 @@ function searchRules(root, query) {
     el.hidden = !any;
     if (any) shown++;
   }
+  for (const group of box.querySelectorAll(":scope > .rv-group")) group.hidden = !group.querySelector(".rv-ch:not([hidden])");
   box.querySelector(".fp-search-none").hidden = shown > 0;
 }
 
@@ -420,4 +445,4 @@ function rulesSideHTML(section, doc) {
     <button type="button" class="btn primary rv-open" data-rv-open="${esc(ruleKey(section))}">Open This Rule</button></div>`;
 }
 
-export { linkIndex, linkRules, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped };
+export { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped };

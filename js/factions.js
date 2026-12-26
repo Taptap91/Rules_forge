@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.15";
-import { armyData } from "./army.js?v=9.15";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.15";
-import { factionMatches } from "./search.js?v=9.15";
-import { packById } from "./games.js?v=9.15";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.15";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.15";
-import { sectionCount, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.15";
-import { linkIndex, linkRules, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.15";
-import { libraryHTML } from "./library.js?v=9.15";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.16";
+import { armyData } from "./army.js?v=9.16";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.16";
+import { factionMatches } from "./search.js?v=9.16";
+import { packById } from "./games.js?v=9.16";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.16";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.16";
+import { sectionCount, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.16";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.16";
+import { libraryHTML } from "./library.js?v=9.16";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -139,7 +139,7 @@ function openBundleFromLibrary(bundleId) {
 /** A Rules box (Core Rules or an Update) inside a Game Pack's sections opens its own full-page view:
  *  numbered rules on the left, the selected one's text on the right. */
 function openRulesFromLibrary(docId) {
-  fUI.back = fUI.bundle; fUI.rulesDoc = docId; fUI.ruleSel = null; fUI.rvOpen = undefined; fUI.rvSide = null; fUI.bundle = null; fUI.mission = null; fUI.open = false; fUI.home = false; fUI.search = "";
+  fUI.back = fUI.bundle; fUI.rulesDoc = docId; fUI.ruleSel = null; fUI.rvOpen = undefined; fUI.rvParts = undefined; fUI.rvSide = null; fUI.bundle = null; fUI.mission = null; fUI.open = false; fUI.home = false; fUI.search = "";
   renderFactionsPage();
 }
 const bundleDocs = bundleId => state.docs.filter(d => d.pack?.bundleId === bundleId);
@@ -429,6 +429,7 @@ function renderFactionsPage() {
     if (!fUI.ruleSel || !flat.some(s => ruleKey(s) === fUI.ruleSel)) fUI.ruleSel = flat[0] ? ruleKey(flat[0]) : null;
     const sel = flat.find(s => ruleKey(s) === fUI.ruleSel);
     if (fUI.rvOpen === undefined) fUI.rvOpen = sel?.chapter || null;
+    if (fUI.rvParts === undefined) fUI.rvParts = new Set([partOfChapter(doc, sel?.chapter)].filter(Boolean));
     const side = flat.find(s => ruleKey(s) === fUI.rvSide);
     const named = doc.kind === "companion" || doc.kind === "collection";   // named for itself, not for the game
     const title = named ? doc.title : doc.kind === "core" ? "Core Rules" : "Update";
@@ -438,7 +439,7 @@ function renderFactionsPage() {
       ? `<div class="fp-readbar"><button type="button" class="btn plain fp-readback" data-fp-back>‹ Rules</button><span class="fp-readname">${esc(named ? doc.title : (doc.pack?.game || doc.title))}</span></div>`
       : `<header class="toolbar rv-toolbar"><button type="button" class="btn plain" data-fp-home>‹ Back</button><h1>${esc(title)}</h1><span class="rv-game">${esc(game)}</span></header>`;
     host.innerHTML = `${top}<div class="fp-shell rv-shell${fUI.open ? " show-detail" : ""}">
-        <div class="fp-left rv-list">${searchBarHTML("the rules")}${rulesLeftHTML(doc, fUI.ruleSel, fUI.rvOpen)}</div>
+        <div class="fp-left rv-list">${searchBarHTML("the rules")}${rulesLeftHTML(doc, fUI.ruleSel, fUI.rvOpen, fUI.rvParts)}</div>
         <div class="fp-right rv-read" id="fpRight">${rulesRightHTML(sel, doc)}</div>
         <aside class="rv-side${side ? " open" : ""}" aria-label="Linked rule"><div class="rv-sidein">${side ? rulesSideHTML(side, doc) : ""}</div></aside>
       </div>`;
@@ -644,6 +645,15 @@ function rvUnfold(view, chapter) {
     el.querySelector(".rv-chbtn").setAttribute("aria-expanded", on);
   }
 }
+/** Opens or closes a section of the contents. Sections open independently, and reading is left as it is. */
+function rvPart(view, name, on) {
+  if (!name) return;
+  fUI.rvParts[on ? "add" : "delete"](name);
+  const el = view.querySelector(`.rv-group[data-group="${CSS.escape(name)}"]`);
+  if (!el) return;
+  el.classList.toggle("open", on);
+  el.querySelector("[data-rv-gr]").setAttribute("aria-expanded", on);
+}
 function rvShowSide(view, key) {
   const panel = view.querySelector(".rv-side"), rule = key && rvRule(key);
   if (!panel) return;
@@ -661,6 +671,7 @@ function rvSelect(view, key) {
   if (!rule) return;
   fUI.ruleSel = key; fUI.rvSide = null;
   if (rule.chapter && view.querySelector(`.rv-ch[data-chapter="${CSS.escape(rule.chapter)}"]`)) fUI.rvOpen = rule.chapter;
+  rvPart(view, partOfChapter(rvDoc(), rule.chapter), true);   // the list shows where the open rule sits
   fUI.open = isPhone();
   if (fUI.open) {   // the phone swaps the whole screen, so draw it afresh
     const keep = view.querySelector(".rv-list")?.scrollTop;
@@ -683,6 +694,8 @@ function rvClick(view, e) {
   const link = e.target.closest("[data-rv-link]");
   if (link) { rvShowSide(view, link.dataset.rvLink); return true; }
   if (e.target.closest("[data-rv-close]")) { rvShowSide(view, null); return true; }
+  const part = e.target.closest("[data-rv-gr]");
+  if (part) { const name = part.closest(".rv-group").dataset.group; rvPart(view, name, !fUI.rvParts.has(name)); return true; }
   const chapter = e.target.closest("[data-rv-ch]");
   if (chapter) {
     const name = chapter.closest(".rv-ch").dataset.chapter;

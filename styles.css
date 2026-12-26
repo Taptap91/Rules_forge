@@ -1559,6 +1559,14 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-chnum:empty { display: none; }
 .rv-name { flex: 1; min-width: 0; }
 .rv-chev { flex: none; font-size: 17px; color: var(--text-3); transition: transform .2s ease; }
+/* Sections of the contents: bold titles, with their chapters a step in and lighter so the two levels read apart. */
+.rv-chbtn.rv-title { font-weight: 700; }
+.rv-group .rv-ch .rv-chbtn { font-weight: 500; }
+.rv-group.open > .rv-chbtn .rv-chev { transform: rotate(90deg); }
+.rv-group.open > .rv-fold { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition: grid-template-rows .3s ease, opacity .3s ease; }
+.rv-group > .rv-fold > .rv-foldin { padding-left: 8px; }
+.rv-chapters:not(.searching) .rv-group:not(.open) .rv-fold { visibility: hidden; }
+.rv-group[hidden] { display: none; }
 .rv-ch.open .rv-chev { transform: rotate(90deg); }
 /* the fold: a one-row grid whose row grows from 0 to its content's height */
 .rv-fold { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows .3s ease, opacity .3s ease, visibility 0s .3s; }
@@ -1599,7 +1607,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
   .rv-shell .fp-right.rv-read { padding: 16px 18px calc(48px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rv-fold, .rv-chev, .rv-side, .rv-side.open, .rv-ch.open > .rv-fold, .rv-chapters.searching .rv-fold { transition: none; }
+  .rv-fold, .rv-chev, .rv-side, .rv-side.open, .rv-ch.open > .rv-fold, .rv-group.open > .rv-fold, .rv-chapters.searching .rv-fold { transition: none; }
 }
 /* Rules documents keep bullets together as one list, as the printed rules do; the wide spacing above stays for faction text. */
 .rv-read .fp-text li, .rv-side .fp-text li { margin: 4px 0; }
