@@ -1548,7 +1548,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-toolbar h1 { white-space: nowrap; }
 .rv-toolbar h1 ~ .rv-game { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; color: var(--text-2); }
 .fp-shell.rv-shell { display: flex; position: relative; overflow: hidden; }
-.fp-left.rv-list { flex: 0 0 290px; padding: 0 0 40px; gap: 0; }
+.fp-left.rv-list { flex: 0 0 354px; padding: 0 0 40px; gap: 0; }
 .rv-list .fp-search-wrap { position: sticky; top: 0; z-index: 1; flex: none; padding: 12px 12px 8px; background: var(--bg); border: 0; }
 .rv-chapters { display: flex; flex-direction: column; padding: 0 8px; }
 .rv-chbtn, .rv-item { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-radius: var(--radius); background: none; color: var(--text); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
