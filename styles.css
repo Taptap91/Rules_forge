@@ -1592,13 +1592,15 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-read .fp-text img.fp-img.rv-pic, .rv-side .fp-text img.fp-img.rv-pic { width: calc(min(var(--nw), 100%) * .85 * var(--sc, 1)); }
 /* A rule's picture sits to the right of its text when the reading pane is wide enough for both (the container query
    measures the pane, so opening the linked-rule panel stacks them again). The title is outside the grid, so its underline
-   runs across both. The picture column is already 85% of half the width, so the picture fills it. The second row takes up
+   runs across both. A dividing line runs between them with 32px, the pane's own side padding, either side of it and to the
+   right of the picture. The picture column is the picture's width (42.5% of the grid, less a little) plus that padding and
+   the line, so the picture fills what's left of it. The second row takes up
    the height of a tall picture, which keeps the text from being spread down the left column. */
 .rv-read .rv-fig { container-type: inline-size; }
 @container (min-width: 560px) {
-  .rv-read .rv-fig:not(.rv-fig-small) .rv-fig-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); grid-template-rows: auto 1fr; column-gap: 18px; align-items: start; }
-  .rv-read .rv-fig:not(.rv-fig-small) .rv-fig-grid > * { grid-column: 1; min-width: 0; }
-  .rv-read .rv-fig:not(.rv-fig-small) .rv-fig-grid > .rv-fig-pic { grid-column: 2; grid-row: 1 / span 2; }
+  .rv-read .rv-fig:not(.rv-fig-small) .rv-fig-grid { display: grid; grid-template-columns: minmax(0, 1fr) calc(42.5% + 25.4px); grid-template-rows: auto 1fr; align-items: start; }
+  .rv-read .rv-fig:not(.rv-fig-small) .rv-fig-grid > * { grid-column: 1; min-width: 0; padding-right: 32px; }
+  .rv-read .rv-fig:not(.rv-fig-small) .rv-fig-grid > .rv-fig-pic { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; padding: 0 0 0 32px; border-left: 1px solid rgba(255,255,255,.5); }
   /* 8px down, to meet the top of the lettering rather than the top of the line's box */
   .rv-read .rv-fig:not(.rv-fig-small) .fp-text img.fp-img.rv-pic, .rv-read .fp-text .rv-fig:not(.rv-fig-small) .rv-fig-pic img.fp-img.rv-pic { width: calc(min(var(--nw), 100%) * var(--sc, 1)); margin: 8px auto 0; }
   .rv-read .rv-sec .fp-text > .rv-fig:last-child:not(.rv-fig-small) .rv-fig-pic img.fp-img { margin-bottom: 0; }
