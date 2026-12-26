@@ -1,8 +1,8 @@
 /* RulesForge · excel.js
  * Reading a Game Pack .xlsx (one saved by the HTML2Excel converter, Excel or Numbers) and turning it into faction data.
  */
-import { tidyApostrophes } from "./faction-parser.js?v=9.32";
-import { titleCase } from "./text.js?v=9.32";
+import { tidyApostrophes } from "./faction-parser.js?v=9.33";
+import { titleCase } from "./text.js?v=9.33";
 
 /** Unzips an .xlsx: { path: Uint8Array }. Handles stored and deflated entries. */
 async function unzipEntries(buffer) {
@@ -183,11 +183,14 @@ function structuredFromWorkbook(book) {
 
 /** A core rules workbook made by the converter's core_rules layout: one sheet per chapter (the sheet's name is the
  *  chapter), one row per heading or FAQ/Errata box, with the columns Section, Subchapter, Heading, Level and Text.
+ *  The Rules Appendix, when it was converted too, is one more sheet of numbered entries ("01.02.01") that the rules link to.
  *  A row whose Level is "Subchapter" starts a part: the rows after it belong to that part. Returns { sections } in the shape the Core Rules view and search read. */
 function coreRulesFromWorkbook(book) {
   const sheet = sheetReader(book);
   const sections = [];
-  for (const chapter of Object.keys(book)) {
+  // The Rules Appendix sheet goes last whichever page the converter was given first: it is reference for the rest.
+  const last = name => Number(/appendix/i.test(name));
+  for (const chapter of Object.keys(book).sort((a, b) => last(a) - last(b))) {
     let part = "";
     for (const r of sheet(chapter)) {
       if (r.level === "Subchapter") part = r.heading;   // its own text (and pictures) still belong to it

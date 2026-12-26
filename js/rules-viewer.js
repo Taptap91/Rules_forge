@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.32";
-import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.32";
-import { renderCard } from "./card-templates.js?v=9.32";
+import { esc, icon } from "./core.js?v=9.33";
+import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.33";
+import { renderCard } from "./card-templates.js?v=9.33";
 
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 const ruleKey = s => `${s.num || ""}|${s.title}`;
@@ -39,8 +39,10 @@ function ruleSearchText(s) {
 const PARTS_40K = [["Basic Rules", 1, 6], ["The Battle Round", 7, 12], ["Battlefields & Tactics", 13, 16], ["Advanced Rules", 17, 23], ["Reference", 24, 25]];
 const partsFor = doc => doc?.kind === "core" && /warhammer 40/i.test(doc.pack?.game || "") && !/kill team/i.test(doc.pack?.game || "") ? PARTS_40K : [];
 const partName = c => String(c || "").toLowerCase().replace(/\band\b/g, "&");
-/** The section a chapter ("07 The Battle Round") belongs to, if any. */
-const partOfChapter = (doc, chapter) => { const n = +(/^\d+/.exec(chapter || "")?.[0] || 0); return partsFor(doc).find(([, from, to]) => n >= from && n <= to)?.[0] || null; };
+/** The Rules Appendix is one sheet of short entries that the rules point to by number ("01.02.01"). */
+const isAppendix = c => /appendix/i.test(c || "");
+/** The section a chapter ("07 The Battle Round") belongs to, if any. The appendix has no number; it closes the last one. */
+const partOfChapter = (doc, chapter) => { if (isAppendix(chapter)) return partsFor(doc).at(-1)?.[0] || null; const n = +(/^\d+/.exec(chapter || "")?.[0] || 0); return partsFor(doc).find(([, from, to]) => n >= from && n <= to)?.[0] || null; };
 
 function sectionsGrouped(doc) {
   const groups = [];
@@ -90,7 +92,7 @@ function rulesLeftHTML(doc, selKey, openCh, openParts) {
     const head = g.items.find(isChapterRow), kids = g.items.filter(s => s !== head);
     if (!g.chapter) return list(g.items);
     const { num, name } = chapterParts(g.chapter);
-    const label = `<span class="rv-chnum">${esc(num)}</span><span class="${num ? "chapters" : "rv-name"}">${esc(softenCaps(name))}</span>`;
+    const label = `<span class="rv-chnum">${esc(num)}</span><span class="${num || isAppendix(g.chapter) ? "chapters" : "rv-name"}">${esc(softenCaps(name))}</span>`;
     // A chapter that is only its own text has nothing to unfold: its row opens that text.
     if (head && !kids.length) return `<div class="rv-ch"><button type="button" class="rv-chbtn${partsFor(doc).length && g.chapter === "Introduction" ? " section-title" : ""}${ruleKey(head) === selKey ? " on" : ""}" data-rv-rule="${esc(ruleKey(head))}" data-search="${esc(ruleSearchText(head))}">${label}</button></div>`;
     const open = g.chapter === openCh;
@@ -152,6 +154,7 @@ function linkIndex(doc) {
     if (num && rules[0]) chapters.set(num, ruleKey(rules[0]));
     for (const s of rules) {
       if (s.num && !nums.has(s.num)) nums.set(s.num, ruleKey(s));
+      if (isAppendix(g.chapter)) continue;   // by number only: names like "Destroyed" would turn every mention into a link
       const name = displayTitle(s).replace(/^\d+\.\s*/, "").trim().toLowerCase();
       if (!name || name === "see also" || !(/\s/.test(name) || name.length >= 8)) continue;
       const stem = name.replace(/s$/, "");
@@ -448,7 +451,7 @@ function foldedHTML(section, doc) {
 function rulesSideHTML(section, doc) {
   return `<div class="rv-sidehead"><span class="rv-sidelabel">Linked Rule</span><button type="button" class="btn" data-rv-close>Close</button></div>
     <div class="rv-sidebody"><div class="fp-head"><h2>${ruleLabelHTML(section)}</h2>${section.chapter && !isChapterRow(section) ? `<div class="fp-sub">${esc(section.chapter)}</div>` : ""}</div>
-    <div class="fv-rich fp-text">${groupedBodyHTML(section, doc, displayTitle(section))}</div>
+    <div class="fv-rich fp-text">${groupedBodyHTML(section, doc, displayTitle(section))}</div>${foldedHTML(section, doc)}
     <button type="button" class="btn primary rv-open" data-rv-open="${esc(ruleKey(section))}">Open This Rule</button></div>`;
 }
 
