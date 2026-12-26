@@ -1550,7 +1550,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-shell.rv-shell { display: flex; position: relative; overflow: hidden; }
 /* The list is wide enough for the longest core rule name on one line; capped at half the screen so a tablet keeps a readable
    rules column (a few long names wrap there). */
-.fp-left.rv-list { flex: 0 0 min(520px, 50%); padding: 0 0 40px; gap: 0; }
+.fp-left.rv-list { flex: 0 0 min(530px, 50%); padding: 0 0 40px; gap: 0; }
 .rv-list .fp-search-wrap { position: sticky; top: 0; z-index: 1; flex: none; padding: 12px 12px 8px; background: var(--bg); border: 0; }
 .rv-chapters { display: flex; flex-direction: column; padding: 0 8px; }
 .rv-chbtn, .subchapter { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-radius: var(--radius); background: none; color: var(--text); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
