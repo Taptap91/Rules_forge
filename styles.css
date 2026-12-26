@@ -1612,20 +1612,6 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
   .rv-side { transform: translateX(100%); transition: transform .35s ease, visibility 0s .35s; }
   .rv-side.open { transform: none; transition: transform .35s ease; }
 }
-/* Two columns in the reading pane, as on the printed page: pictures, See Also boxes and side notes sit on the right,
-   and each paragraph beside one is its own row in the left column (flow-root keeps it from wrapping under it). A
-   paragraph with nothing beside it spans both. Only when the pane is wide enough for two readable columns. */
-.rv-shell .fp-right.rv-read { container: rvread / inline-size; }
-.rv-read .fp-text { display: flow-root; }
-@container rvread (min-width: 600px) {
-  .rv-read .fp-text > :is(.fp-img, .fp-imgrow, .rv-seealso, .rv-note) { float: right; clear: right; max-width: calc(50% - 12px); margin: 0 0 16px 24px; }
-  .rv-read .fp-text > :is(.rv-seealso, .rv-note, .fp-imgrow) { width: calc(50% - 12px); }
-  .rv-read .fp-text > :is(p, ul) { display: flow-root; }
-}
-@container rvread (max-width: 599px) {
-  .rv-read .fp-text { display: flex; flex-direction: column; }
-  .rv-read .fp-text > :is(.rv-seealso, .rv-note, .rv-hoist) { order: 1; }
-}
 /* phones and tablets have no room for a third column: the panel slides over the rules instead */
 @media (max-width: 1279px), (pointer: coarse) and (max-width: 1400px) {
   .rv-chbtn, .subchapter { min-height: 44px; }
