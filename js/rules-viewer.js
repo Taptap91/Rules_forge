@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.41";
-import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.41";
-import { renderCard } from "./card-templates.js?v=9.41";
+import { esc, icon } from "./core.js?v=9.42";
+import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.42";
+import { renderCard } from "./card-templates.js?v=9.42";
 
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 const ruleKey = s => `${s.num || ""}|${s.title}`;
@@ -301,7 +301,7 @@ function bodyHTML(text, bundleId, keepCaps, title, docDir) {
     flush(); flushSeq();
     if (!pic) done += head + html;
     else if (!html && !before) done += head + pic;   // a picture with no text of its own keeps the whole width
-    else done += `<div class="rv-fig"><div class="rv-fig-grid"><div>${head}</div><div>${before}</div><div class="rv-fig-pic">${pic}</div><div>${html}</div></div></div>`;
+    else done += `<div class="rv-fig">${head}<div class="rv-fig-grid"><div>${before}</div><div class="rv-fig-pic">${pic}</div><div>${html}</div></div></div>`;
     html = head = pic = before = "";
   };
   for (const line of lines) {
@@ -351,10 +351,18 @@ function applyLayout(img) {
   const sc = Math.max(5, Math.min(100, +e?.scale || 100)) / 100;
   if (img.closest(".fp-side")) { img.style.setProperty("--sc", sc); return; }
   if (!img.naturalWidth) return;
-  // phones: a large picture on its own fills the line (the desktop percentages would make diagrams unreadable), but a small one (a screenshot-sized picture) keeps its percentage
-  if (matchMedia("(max-width: 760px)").matches && img.naturalWidth > 520) { img.style.width = ""; return; }
   // an icon-sized picture (a turn marker, a phase symbol) stays in the line of text instead of taking a column of its own
   if (img.naturalWidth < 200) img.closest(".rv-fig")?.classList.add("rv-fig-small");
+  // In the rules reader the stylesheet sizes pictures (.rv-pic), so they follow the pane as it narrows; it only needs the natural width.
+  else if (img.closest(".rv-read, .rv-side")) {
+    img.classList.add("rv-pic");
+    img.style.width = "";
+    img.style.setProperty("--nw", img.naturalWidth + "px");
+    img.style.setProperty("--sc", sc);
+    return;
+  }
+  // phones: a large picture on its own fills the line (the desktop percentages would make diagrams unreadable), but a small one (a screenshot-sized picture) keeps its percentage
+  if (matchMedia("(max-width: 760px)").matches && img.naturalWidth > 520) { img.style.width = ""; return; }
   const box = img.parentElement.clientWidth || img.naturalWidth;
   img.style.width = Math.round(Math.min(img.naturalWidth, box) * sc) + "px";
 }
