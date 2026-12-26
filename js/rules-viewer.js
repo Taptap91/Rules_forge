@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.35";
-import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.35";
-import { renderCard } from "./card-templates.js?v=9.35";
+import { esc, icon } from "./core.js?v=9.36";
+import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.36";
+import { renderCard } from "./card-templates.js?v=9.36";
 
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 const ruleKey = s => `${s.num || ""}|${s.title}`;
@@ -392,7 +392,7 @@ function appearsHTML(section, doc) {
 function ruleBlockHTML(section, doc, breadcrumb) {
   const body = String(section.rich || section.text || "").trim();
   const isAct = /^(\d+|X)\s*AP\s*(\n|$)/i.test(body) || /^\[datacard: /.test(body);
-  return `<div class="fp-head${isAct ? " fp-head-act" : ""}"><h2>${ruleLabelHTML(section)}</h2>${breadcrumb && section.chapter && !isChapterRow(section) ? `<div class="fp-sub">${esc(section.chapter)}</div>` : ""}</div>
+  return `<div class="fp-head${isAct ? " fp-head-act" : ""}${isChapterRow(section) || isOverview(section) ? " rv-chhead" : ""}"><h2>${ruleLabelHTML(section)}</h2>${breadcrumb && section.chapter && !isChapterRow(section) ? `<div class="fp-sub">${esc(section.chapter)}</div>` : ""}</div>
     <div class="fv-rich fp-text">${groupedBodyHTML(section, doc, displayTitle(section))}</div>${appearsHTML(section, doc)}`;
 }
 
@@ -404,7 +404,8 @@ function rulesRightHTML(section, doc) {
   const grp = doc?.structured?.sections ? sectionsGrouped(doc).find(g => g.chapter && g.chapter === section.chapter) : null;
   if (!grp || grp.items.length < 2) return `${ruleBlockHTML(section, doc, true)}${foldedHTML(section, doc)}${pagerHTML(section, doc)}`;
   // Normally the chapter's own row comes first and its heading is the page's title; without one, the title is added.
-  const title = isChapterRow(grp.items[0]) ? "" : `<div class="fp-head"><h2>${esc(softenCaps(chapterParts(grp.chapter).name))}</h2></div>`;
+  // A numbered chapter's own row goes by the name alone ("Core Concepts" in "01 Core Concepts"), so it counts too.
+  const title = isChapterRow(grp.items[0]) || isOverview(grp.items[0]) ? "" : `<div class="fp-head rv-chhead"><h2>${esc(softenCaps(chapterParts(grp.chapter).name))}</h2></div>`;
   return `<div class="rv-page">${title}${grp.items.map(s => `<section class="rv-sec" data-rv-sec="${esc(ruleKey(s))}">${ruleBlockHTML(s, doc, false)}</section>`).join("")}</div>${pagerHTML(section, doc)}`;
 }
 
