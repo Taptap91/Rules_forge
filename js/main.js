@@ -1,19 +1,19 @@
 /* RulesForge · main.js
  * Start-up, page switching and event wiring.
  */
-import "./map-crop.js?v=9.37";
-import "./custom.js?v=9.37";
-import { $, $$, confirmSheet, DB, esc, KNOWN_FACTIONS, state, store, toast } from "./core.js?v=9.37";
-import { factionsInLibrary, openLibraryMenu } from "./library.js?v=9.37";
-import { checkBundle, openPacksSheet, refreshBundle } from "./packs.js?v=9.37";
-import { renderCollections, wireCollections } from "./collections.js?v=9.37";
-import * as core from "./core.js?v=9.37";
-import { goHome, openStyleSheet, renderFactionsPage, wireFactionsPage } from "./factions.js?v=9.37";
-import { renderListsPage, renderSaved, wireListBuilder } from "./list-editor.js?v=9.37";
-import { askForAccountOnce, openPlayerSheet, renderBattlePage, wireBattlePage } from "../battle/battle.js?v=9.37";
-import { fixApostrophes } from "./text.js?v=9.37";
-import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=9.37";
-import { PACK_RULES_VERSION, loadFactionKit, packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=9.37";
+import "./map-crop.js?v=9.38";
+import "./custom.js?v=9.38";
+import { $, $$, confirmSheet, DB, esc, KNOWN_FACTIONS, state, store, toast } from "./core.js?v=9.38";
+import { factionsInLibrary, openLibraryMenu } from "./library.js?v=9.38";
+import { checkBundle, openPacksSheet, refreshBundle } from "./packs.js?v=9.38";
+import { renderCollections, wireCollections } from "./collections.js?v=9.38";
+import * as core from "./core.js?v=9.38";
+import { goHome, openStyleSheet, renderFactionsPage, wireFactionsPage } from "./factions.js?v=9.38";
+import { renderListsPage, renderSaved, wireListBuilder } from "./list-editor.js?v=9.38";
+import { askForAccountOnce, openPlayerSheet, renderBattlePage, wireBattlePage } from "../battle/battle.js?v=9.38";
+import { fixApostrophes } from "./text.js?v=9.38";
+import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=9.38";
+import { PACK_RULES_VERSION, loadFactionKit, packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=9.38";
 
 function renderAll() {
   renderSaved();

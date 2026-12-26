@@ -1595,7 +1595,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
    block of a rule drops its own margin, so the space between rules is exactly that. */
 .rv-page { display: flex; flex-direction: column; gap: 32px; }
 /* Chapter and subchapter titles are ruled off across the reading column. Not action cards' heads: their h2 is hidden. */
-.rv-read .fp-head:not(.fp-head-act) { padding-bottom: 8px; border-bottom: 1px solid var(--border-strong); }
+.rv-read .fp-head:not(.fp-head-act) { padding-bottom: 8px; border-bottom: 2px solid rgba(255,255,255,.8); }
 .rv-sec { display: flex; flex-direction: column; gap: 8px; }
 .rv-read .rv-sec .fp-text > :last-child, .rv-read .rv-sec .fp-text > :last-child > :last-child { margin-bottom: 0; }
 /* the chapter above a rule's title is a quiet breadcrumb, not a second heading */
