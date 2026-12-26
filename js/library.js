@@ -1,13 +1,13 @@
 /* RulesForge · library.js
  * Library page: the document list — everything in it comes from a downloaded Game Pack (packs.js).
  */
-import { DB, esc, icon, kebabIcon, KINDS, KNOWN_FACTIONS, openPopMenu, state, toast, uid } from "./core.js?v=9.17";
-import { factionStyle } from "./factions.js?v=9.17";
-import { structuredToLibrary } from "./datasheets.js?v=9.17";
-import { readXlsx, structuredFromWorkbook, coreRulesFromWorkbook } from "./excel.js?v=9.17";
-import { editionLabel, effectiveRules, isReferenceDoc, isRulesDoc } from "./rules-doc.js?v=9.17";
-import { factionMatches } from "./search.js?v=9.17";
-import { packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=9.17";
+import { DB, esc, icon, kebabIcon, KINDS, KNOWN_FACTIONS, openPopMenu, state, toast, uid } from "./core.js?v=9.18";
+import { factionStyle } from "./factions.js?v=9.18";
+import { structuredToLibrary } from "./datasheets.js?v=9.18";
+import { readXlsx, structuredFromWorkbook, coreRulesFromWorkbook } from "./excel.js?v=9.18";
+import { editionLabel, effectiveRules, isReferenceDoc, isRulesDoc } from "./rules-doc.js?v=9.18";
+import { factionMatches } from "./search.js?v=9.18";
+import { packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=9.18";
 
 /** Imports one Game Pack workbook - every Game Pack download (packs.js) goes through this. A "core" component
  *  (the Core Rules workbook) is read by coreRulesFromWorkbook; every other workbook is a faction, read by

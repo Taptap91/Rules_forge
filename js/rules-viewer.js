@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.17";
-import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.17";
-import { renderCard } from "./card-templates.js?v=9.17";
+import { esc, icon } from "./core.js?v=9.18";
+import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.18";
+import { renderCard } from "./card-templates.js?v=9.18";
 
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 const ruleKey = s => `${s.num || ""}|${s.title}`;
@@ -92,7 +92,7 @@ function rulesLeftHTML(doc, selKey, openCh, openParts) {
     const { num, name } = chapterParts(g.chapter);
     const label = `<span class="rv-chnum">${esc(num)}</span><span class="rv-name">${esc(softenCaps(name))}</span>`;
     // A chapter that is only its own text has nothing to unfold: its row opens that text.
-    if (head && !kids.length) return `<div class="rv-ch"><button type="button" class="rv-chbtn${partsFor(doc).length && g.chapter === "Introduction" ? " rv-title" : ""}${ruleKey(head) === selKey ? " on" : ""}" data-rv-rule="${esc(ruleKey(head))}" data-search="${esc(ruleSearchText(head))}">${label}</button></div>`;
+    if (head && !kids.length) return `<div class="rv-ch"><button type="button" class="rv-chbtn${partsFor(doc).length && g.chapter === "Introduction" ? " section-title" : ""}${ruleKey(head) === selKey ? " on" : ""}" data-rv-rule="${esc(ruleKey(head))}" data-search="${esc(ruleSearchText(head))}">${label}</button></div>`;
     const open = g.chapter === openCh;
     return `<div class="rv-ch${open ? " open" : ""}" data-chapter="${esc(g.chapter)}">
       <button type="button" class="rv-chbtn" data-rv-ch aria-expanded="${open}" data-head="${esc(`${g.chapter.toLowerCase()} ${head ? ruleSearchText(head) : ""}`)}">${label}<span class="rv-chev" aria-hidden="true">›</span></button>
@@ -107,7 +107,7 @@ function rulesLeftHTML(doc, selKey, openCh, openParts) {
     done.add(part);
     const open = !!openParts?.has(part);
     return `<div class="rv-group${open ? " open" : ""}" data-group="${esc(part)}">
-      <button type="button" class="rv-chbtn rv-title" data-rv-gr aria-expanded="${open}"><span class="rv-name">${esc(part)}</span><span class="rv-chev" aria-hidden="true">›</span></button>
+      <button type="button" class="rv-chbtn section-title" data-rv-gr aria-expanded="${open}"><span class="rv-name">${esc(part)}</span><span class="rv-chev" aria-hidden="true">›</span></button>
       <div class="rv-fold"><div class="rv-foldin">${groups.filter(x => partOfChapter(doc, x.chapter) === part).map(chapterHTML).join("")}</div></div></div>`;
   }).join("");
   return `<div class="rv-chapters">${chapters}<div class="fp-empty fp-search-none" hidden>No rules match. Try another word.</div></div>`;
