@@ -1557,7 +1557,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-chbtn { min-height: 36px; padding: 8px 10px; font-weight: 600; }
 .rv-chbtn:hover, .subchapter:hover { background: var(--panel-2); }
 .rv-ch.open > .rv-chbtn, .rv-chbtn.on { background: var(--accent-soft); }
-.rv-chnum { flex: none; min-width: 20px; color: var(--orange); font-variant-numeric: tabular-nums; }
+.rv-chnum { flex: none; min-width: 20px; color: var(--accent); font-variant-numeric: tabular-nums; }
 .rv-chnum:empty { display: none; }
 .rv-name, .chapters { flex: 1; min-width: 0; }
 /* Contents sizes, set by eye: sections 22px, chapters 20px, subchapters 18px, so each level reads a step down. */
