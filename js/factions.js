@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.21";
-import { armyData } from "./army.js?v=9.21";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.21";
-import { factionMatches } from "./search.js?v=9.21";
-import { packById } from "./games.js?v=9.21";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.21";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.21";
-import { sectionCount, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.21";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.21";
-import { libraryHTML } from "./library.js?v=9.21";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.22";
+import { armyData } from "./army.js?v=9.22";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.22";
+import { factionMatches } from "./search.js?v=9.22";
+import { packById } from "./games.js?v=9.22";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.22";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.22";
+import { sectionCount, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.22";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.22";
+import { libraryHTML } from "./library.js?v=9.22";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -687,7 +687,7 @@ function rvSelect(view, key) {
   linkRules(read, rvIndex, key);
   read.scrollTop = 0;
   rvShowSide(view, null);
-  view.querySelector(".rv-item.on")?.scrollIntoView({ block: "nearest" });
+  view.querySelector(".subchapter.on")?.scrollIntoView({ block: "nearest" });
 }
 /** True when the click belonged to the rules document and has been dealt with. */
 function rvClick(view, e) {

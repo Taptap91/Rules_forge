@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.21";
-import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.21";
-import { renderCard } from "./card-templates.js?v=9.21";
+import { esc, icon } from "./core.js?v=9.22";
+import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.22";
+import { renderCard } from "./card-templates.js?v=9.22";
 
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 const ruleKey = s => `${s.num || ""}|${s.title}`;
@@ -74,7 +74,7 @@ const isOverview = s => !s.num && !!s.chapter && s.title === chapterParts(s.chap
  *  only toggles a class (see factions.js), never a re-render, so the fold can animate. */
 function rulesLeftHTML(doc, selKey, openCh, openParts) {
   // data-search covers the rule's full text, not just its title, so a search finds a word buried in the body.
-  const item = s => `<button type="button" class="rv-item${ruleKey(s) === selKey ? " on" : ""}" data-rv-rule="${esc(ruleKey(s))}" data-search="${esc(ruleSearchText(s))}">
+  const item = s => `<button type="button" class="subchapter${ruleKey(s) === selKey ? " on" : ""}" data-rv-rule="${esc(ruleKey(s))}" data-search="${esc(ruleSearchText(s))}">
     <span class="rv-name">${esc(isOverview(s) ? "Overview" : softenCaps(displayTitle(s)))}</span><span class="rv-num">${esc(s.num || "")}</span></button>`;
   // Rows carrying a "part" (a subchapter) sit under a small label naming it.
   const list = items => {
@@ -90,7 +90,7 @@ function rulesLeftHTML(doc, selKey, openCh, openParts) {
     const head = g.items.find(isChapterRow), kids = g.items.filter(s => s !== head);
     if (!g.chapter) return list(g.items);
     const { num, name } = chapterParts(g.chapter);
-    const label = `<span class="rv-chnum">${esc(num)}</span><span class="rv-name">${esc(softenCaps(name))}</span>`;
+    const label = `<span class="rv-chnum">${esc(num)}</span><span class="${num ? "chapters" : "rv-name"}">${esc(softenCaps(name))}</span>`;
     // A chapter that is only its own text has nothing to unfold: its row opens that text.
     if (head && !kids.length) return `<div class="rv-ch"><button type="button" class="rv-chbtn${partsFor(doc).length && g.chapter === "Introduction" ? " section-title" : ""}${ruleKey(head) === selKey ? " on" : ""}" data-rv-rule="${esc(ruleKey(head))}" data-search="${esc(ruleSearchText(head))}">${label}</button></div>`;
     const open = g.chapter === openCh;
@@ -123,12 +123,12 @@ function searchRules(root, query) {
   let shown = 0;
   for (const el of box.querySelectorAll(":scope > *, :scope > .rv-group > .rv-fold > .rv-foldin > .rv-ch")) {
     if (el.classList.contains("fp-search-none")) continue;
-    if (el.classList.contains("rv-item")) { el.hidden = !!q && !el.dataset.search.includes(q); if (!el.hidden) shown++; continue; }
+    if (el.classList.contains("subchapter")) { el.hidden = !!q && !el.dataset.search.includes(q); if (!el.hidden) shown++; continue; }
     if (!el.classList.contains("rv-ch")) continue;
     const head = el.querySelector(".rv-chbtn");
     const headHit = !q || (head.dataset.head || head.dataset.search || "").includes(q);
     let any = headHit;
-    for (const it of el.querySelectorAll(".rv-item")) {
+    for (const it of el.querySelectorAll(".subchapter")) {
       // a match on the chapter itself keeps all of its rules, so it never unfolds to nothing
       it.hidden = !headHit && !it.dataset.search.includes(q);
       if (!it.hidden) any = true;
