@@ -1558,6 +1558,8 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-chnum { flex: none; min-width: 20px; color: var(--orange); font-variant-numeric: tabular-nums; }
 .rv-chnum:empty { display: none; }
 .rv-name, .chapters { flex: 1; min-width: 0; }
+/* Contents sizes, set by eye: sections 22px, chapters 20px, subchapters 18px, so each level reads a step down. */
+.chapters { font-size: 20px; }
 .rv-chev { flex: none; font-size: 17px; color: var(--text-3); transition: transform .2s ease; }
 /* Sections of the contents: bold titles, with their chapters a step in and lighter so the two levels read apart. */
 /* Section titles of the contents: larger than the chapters they hold. */
@@ -1578,7 +1580,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-fold { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows .3s ease, opacity .3s ease, visibility 0s .3s; }
 .rv-ch.open > .rv-fold, .rv-chapters.searching .rv-fold { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition: grid-template-rows .3s ease, opacity .3s ease; }
 .rv-foldin { overflow: hidden; min-height: 0; padding-left: 18px; }
-.subchapter { padding: 6px 10px; }
+.subchapter { padding: 6px 10px; font-size: 18px; }
 .subchapter.on { background: var(--control); }
 .subchapter[hidden], .rv-part[hidden] { display: none; }
 .rv-num { flex: none; font-size: 11px; font-weight: 700; color: var(--text-3); font-variant-numeric: tabular-nums; }
