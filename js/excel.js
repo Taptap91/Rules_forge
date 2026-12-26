@@ -1,8 +1,8 @@
 /* RulesForge · excel.js
  * Reading a Game Pack .xlsx (one saved by the HTML2Excel converter, Excel or Numbers) and turning it into faction data.
  */
-import { tidyApostrophes } from "./faction-parser.js?v=9.23";
-import { titleCase } from "./text.js?v=9.23";
+import { tidyApostrophes } from "./faction-parser.js?v=9.24";
+import { titleCase } from "./text.js?v=9.24";
 
 /** Unzips an .xlsx: { path: Uint8Array }. Handles stored and deflated entries. */
 async function unzipEntries(buffer) {
