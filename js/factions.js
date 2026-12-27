@@ -1,16 +1,15 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.45";
-import { armyData } from "./army.js?v=9.45";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.45";
-import { factionMatches } from "./search.js?v=9.45";
-import { packById } from "./games.js?v=9.45";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.45";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.45";
-import { sectionCount, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.45";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.45";
-import { libraryHTML } from "./library.js?v=9.45";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.46";
+import { armyData } from "./army.js?v=9.46";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.46";
+import { factionMatches } from "./search.js?v=9.46";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.46";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.46";
+import { sectionCount, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.46";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.46";
+import { libraryHTML } from "./library.js?v=9.46";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -163,7 +162,7 @@ const KILL_TEAM_GROUPS = [
 const GROUP_NAMES = ["Imperium", "Chaos", "Xenos"];
 const groupOfDoc = (d, groups) => GROUP_NAMES.includes(d.group) ? d.group : (groups.find(([, list]) => list && list.some(x => normName(x) === normName(d.faction || d.title))) || groups[groups.length - 1])[0];
 
-/** Pack Contents: one layout for every game, in the site map's order. Core Rules, Battle Flow, Scenarios / Missions,
+/** Pack Contents: one layout for every game, in the site map's order. Core Rules, Scenarios / Missions,
  *  Updates & FAQs, Tournament / Event Rules, then other reference (each under its own section's name), with Factions /
  *  Teams below them. A section a pack has nothing for isn't shown. */
 function bundleSectionsHTML(bundleId) {
@@ -221,9 +220,6 @@ function bundleSectionsHTML(bundleId) {
   const facToggle = !teamList.some(d => groupFor(d) !== "Xenos") ? "" : `<div class="set-tabs fp-facgroup-tabs" role="tablist" aria-label="Faction group">
       ${["All", ...groups.map(([g]) => g)].map(g => `<button type="button" role="tab" class="set-tab${facGroup === g ? " on" : ""}" aria-selected="${facGroup === g}" data-fp-facgroup="${esc(g)}">${esc(g)}</button>`).join("")}
     </div>`;
-  const flowCard = `<div class="lib-card" role="button" tabindex="0" data-flow-open="${esc(bundleId)}" data-search="battle flow setup turn phases">
-      <div class="lib-icon">${icon("arrow-right")}</div>
-      <div class="lib-text"><div class="lib-name">Setup &amp; Turn Order</div></div></div>`;
   const teamCard = d => (d.kind === "faction" ? facCard(d) : companionCard(d, "users"));
   // A Kill Team's extra chapters are expansions to play, not event rules.
   const scenarios = [...missions.map(missionCard), ...(isKT ? comps : dominatus).map(d => companionCard(d, "flag"))].join("");
@@ -231,7 +227,6 @@ function bundleSectionsHTML(bundleId) {
     <div class="fp-bundle-sections">
       <div class="bs-cols">
         ${column("bs-core", "Core Rules", core ? coreCard(core) : "")}
-        ${column("bs-ref", "Battle Flow", flowCard)}
         ${column("bs-mis", "Scenarios / Missions", scenarios)}
         ${column("bs-upd", "Updates & FAQs", updates.map(updateCard).join(""))}
         ${column("bs-comp", "Tournament / Event Rules", isKT ? "" : events.map(d => companionCard(d)).join(""))}
@@ -240,15 +235,6 @@ function bundleSectionsHTML(bundleId) {
       ${teamList.length ? `<div class="fp-sgrp"><div class="group-title">Factions / Teams</div>${facToggle}<div class="lib-cards fp-faccards">${facs.length ? facs.map(teamCard).join("") : `<p class="fp-empty">Nothing in ${esc(facGroup)}.</p>`}</div></div>` : ""}
       <p class="fp-empty fp-search-none" hidden>Nothing in this Game Pack matches your search.</p>
     </div>`;
-}
-/** Battle Flow: the pack's setup steps and turn, as New Battle and the tracker will run them. */
-function openFlowSheet(bundleId) {
-  const p = packById(bundleId)?.profile;
-  if (!p) return;
-  const list = items => `<div class="list">${items.map((t, i) => `<div class="list-row"><span class="main"><span class="title">${i + 1}. ${esc(t)}</span></span></div>`).join("")}</div>`;
-  openSheet(`<div class="sheet-head"><h2>Battle Flow</h2><p>${p.tracker.rounds} battle rounds. New Battle and the tracker follow this.</p></div>
-    <div class="sheet-body"><div class="group-title">Setup</div>${list(["Select Game", ...p.battle.steps.map(([, t]) => t)])}<div class="group-title">Each Turn</div>${list(p.tracker.phases.map(([t]) => t))}</div>
-    <div class="sheet-foot"><button class="btn primary" type="button" data-close>Done</button></div>`);
 }
 /** The header above the page content: just the title (in index.html) and this one download button —
  *  whatever's downloaded or not, and wherever you are in the page, the header never shows anything else.
@@ -763,8 +749,6 @@ function wireFactionsPage() {
     if (missionOpen) return openMissionFromLibrary(missionOpen.dataset.missionOpen);
     const bundleOpen = !e.target.closest(".lib-kebab") && e.target.closest("[data-bundle-open]");
     if (bundleOpen) return openBundleFromLibrary(bundleOpen.dataset.bundleOpen);
-    const flow = e.target.closest("[data-flow-open]");
-    if (flow) return openFlowSheet(flow.dataset.flowOpen);
     const rulesOpen = !e.target.closest(".lib-kebab") && e.target.closest("[data-rules-open]");
     if (rulesOpen) return openRulesFromLibrary(rulesOpen.dataset.rulesOpen);
     const ms = e.target.closest("[data-fp-mission]");
@@ -810,7 +794,6 @@ function wireFactionsPage() {
     if (e.target.matches?.("[data-lib-open]")) { e.preventDefault(); openFactionFromLibrary(e.target.dataset.libOpen); }
     else if (e.target.matches?.("[data-mission-open]")) { e.preventDefault(); openMissionFromLibrary(e.target.dataset.missionOpen); }
     else if (e.target.matches?.("[data-bundle-open]")) { e.preventDefault(); openBundleFromLibrary(e.target.dataset.bundleOpen); }
-    else if (e.target.matches?.("[data-flow-open]")) { e.preventDefault(); openFlowSheet(e.target.dataset.flowOpen); }
     else if (e.target.matches?.("[data-rules-open]")) { e.preventDefault(); openRulesFromLibrary(e.target.dataset.rulesOpen); }
   });
   view.addEventListener("input", e => { if (e.target.matches("[data-fp-search]")) { fUI.search = e.target.value; applyCurrentSearch(); } });
