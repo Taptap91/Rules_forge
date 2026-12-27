@@ -86,6 +86,15 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/core_rules/core rules.xlsx",
           "sizeKB": 108
+        },
+        {
+          "kind": "collection",
+          "title": "Mission Deck 2026 27",
+          "section": "Mission Packs",
+          "version": "742df37b23e1",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/mission_packs/mission deck 2026 27.xlsx",
+          "sizeKB": 38
         }
       ],
       "profile": {
