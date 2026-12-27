@@ -7,6 +7,7 @@ its components. The folder a workbook sits in sets its kind:
     factions/    -> kind "faction"   (the faction is read from the workbook's own Datasheets sheet)
     core_rules/  -> kind "core"      (Core Rules)
     updates/     -> kind "updates"
+    mission_packs/ -> kind "missions"  (Mission Pack workbooks, with their images/ folder beside them)
     any other    -> kind "collection", filed under a section named after that folder
 
 Each component's version is a short hash of its file, so changing a workbook is all it takes for the app to
@@ -31,7 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PACKS = ROOT / "packs"
 INDEX = PACKS / "index.json"
 
-KIND_BY_FOLDER = {"factions": "faction", "core_rules": "core", "updates": "updates"}
+KIND_BY_FOLDER = {"factions": "faction", "core_rules": "core", "updates": "updates", "mission_packs": "missions"}
 README = ("The Game Packs catalog. Generated from the files in the packs/ folders by tools/build_pack_index.py "
           "(run automatically by .github/workflows/update-pack-index.yml when a pack file changes). Titles, "
           "factions, descriptions and sections can be edited here by hand and are kept on the next run.")

@@ -1,8 +1,8 @@
 /* RulesForge · excel.js
  * Reading a Game Pack .xlsx (one saved by the HTML2Excel converter, Excel or Numbers) and turning it into faction data.
  */
-import { tidyApostrophes } from "./faction-parser.js?v=9.46";
-import { titleCase } from "./text.js?v=9.46";
+import { tidyApostrophes } from "./faction-parser.js?v=9.47";
+import { titleCase } from "./text.js?v=9.47";
 
 /** Unzips an .xlsx: { path: Uint8Array }. Handles stored and deflated entries. */
 async function unzipEntries(buffer) {
@@ -211,4 +211,58 @@ function coreRulesFromWorkbook(book) {
   return { sections };
 }
 
-export { readXlsx, structuredFromWorkbook, coreRulesFromWorkbook };
+/** Rebuilds a mission pack - the shape js/mission-viewer.js and the Battle tracker read (battle sequence, VP limits,
+ *  Force Dispositions, Primary and Secondary Missions, Deployments, Twists, FAQ) - from a Mission Pack workbook
+ *  made by the converter's Mission Packs layout (mission_packs.py). The workbook keeps one row per rule, action
+ *  and scoring line on sheets of their own; they are joined back to their mission here by its kind and name.
+ *  `image` turns a picture's path in the workbook ("images/deployment-tipping-point.avif") into an address the
+ *  browser can load, since the pictures sit beside the workbook in the Game Pack, not inside it. */
+function missionPackFromWorkbook(book, image = p => p) {
+  const sheet = sheetReader(book);
+  const yes = v => /^(yes|true|1)$/i.test(String(v || "").trim());
+  const pic = v => (v ? image(v) : "");
+  const info = Object.fromEntries(sheet("Info").map(r => [(r.field || "").toLowerCase(), r.value || ""]));
+  const sequence = sheet("Sequence").map(r => ({ n: +r.step || 0, title: r.title || "", text: r.text || "" }));
+  if (!sequence.length || !sheet("Primary Missions").length) throw new Error("this Excel file isn't a Mission Pack workbook (no Sequence or Primary Missions sheet). Convert the mission deck page with the HTML2Excel converter's Mission Packs layout first.");
+  const limits = sheet("Limits").map(r => ({ source: r.source || "", max: r["maximum vp"] || "", perRound: r["per battle round"] || "", note: r.note || "" }));
+  const pairings = sheet("Pairings");
+  const dispositions = sheet("Dispositions").map(r => ({
+    name: r["force disposition"] || "", flavour: r.flavour || "", icon: pic(r.icon),
+    missions: pairings.filter(x => x.player === r["force disposition"]).map(x => ({ vs: x.opponent, mission: x["primary mission"] })),
+  }));
+  const by = (name) => { const m = new Map(); for (const r of sheet(name)) { const k = `${r.kind}|${r.mission}`; (m.get(k) || m.set(k, []).get(k)).push(r); } return m; };
+  const rules = by("Mission Rules"), actions = by("Mission Actions"), scoring = by("Mission Scoring");
+  const card = (r, kind) => {
+    const k = `${kind}|${r.mission}`;
+    const blocks = [];
+    for (const row of scoring.get(k) || []) {
+      let b = blocks.find(x => x.id === row.block);
+      if (!b) blocks.push(b = { id: row.block, round: row.round || "", when: row.when || "", rows: [] });
+      const split = row["fixed vp"] || row["tactical vp"];
+      b.rows.push({ text: row.text || "", vp: split ? { Fixed: row["fixed vp"], Tactical: row["tactical vp"] } : row.vp || "",
+        plus: yes(row.plus), alt: yes(row.or), cumulative: yes(row.cumulative), cap: row.cap || "" });
+    }
+    return {
+      name: r.mission, player: r.player || "", opponent: r.opponent || "", flavour: r.flavour || "", whenDrawn: r["when drawn"] || "",
+      fixed: yes(r.fixed), note: r["designer's note"] || "",
+      rules: (rules.get(k) || []).map(x => ({ label: x.label || "", text: x.text || "" })),
+      actions: (actions.get(k) || []).map(x => ({ type: x.type || "Objective Action", name: x.action || "", starts: x.starts || "", units: x.units || "", useLimit: x["use limit"] || "",
+        completes: x.completes || "", effect: x.effect || "", restrictions: x.restrictions || "" })),
+      scoring: blocks.map(({ id, ...b }) => b),
+    };
+  };
+  const rolls = new Map();
+  for (const r of sheet("Twist Table")) (rolls.get(r.twist) || rolls.set(r.twist, []).get(r.twist)).push({ roll: r.roll || "", result: r.result || "" });
+  return {
+    title: info.title || "", edition: info.edition || "", intro: info.intro || "", sequence, limits, dispositions,
+    primaries: sheet("Primary Missions").map(r => card(r, "Primary")),
+    secondaries: sheet("Secondary Missions").map(r => card(r, "Secondary")),
+    deployments: sheet("Deployments").map(r => ({ name: r.deployment || "", image: pic(r.map) })),
+    layouts: sheet("Layouts").map(r => ({ number: +r.number || 0, disposition: r.disposition || "", other: r["disposition (other)"] || "", layout: r.layout || "", image: pic(r.image) })),
+    key: sheet("Key").map(r => ({ name: r.name || "", description: r.description || "", image: pic(r.image) })),
+    twists: sheet("Twists").map(r => ({ name: r.twist || "", flavour: r.flavour || "", text: r.text || "", note: r["designer's note"] || "", table: rolls.get(r.twist) || [] })),
+    faq: sheet("FAQ").map(r => ({ about: r.about || "", q: r.question || "", a: r.answer || "" })),
+  };
+}
+
+export { readXlsx, structuredFromWorkbook, coreRulesFromWorkbook, missionPackFromWorkbook };

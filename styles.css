@@ -1158,6 +1158,11 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .mc-maps { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
 .mc-map { margin: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
 .mc-map figcaption { font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+/* Pictures from a Mission Pack workbook: Force Disposition and Deployment Card Key icons sit beside their name
+   (the icons are small and square), and a recommended terrain layout fills its card like a deployment map does. */
+.mc-icon { flex: none; width: 40px; height: 40px; object-fit: contain; align-self: center; }
+.mc-key > span { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mc-map > img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
 .mc-faq { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
 .mc-faq p { margin: 0; font-size: 14px; line-height: 1.5; }
 .fv-flavour { margin: 0 0 8px; font-style: italic; color: var(--text-2); font-size: 15px; }
