@@ -326,7 +326,7 @@
           "kind": "companion",
           "title": "Dominatus",
           "section": "Chapter Approved",
-          "version": "5b29d4baac14",
+          "version": "42c2d85a4946",
           "description": "",
           "file": "warhammer-40k-11th-edition/chapter-approved/dominatus/dominatus.xlsx",
           "sizeKB": 32
@@ -362,25 +362,25 @@
           "kind": "companion",
           "title": "Crucible of Champions",
           "section": "The Maelstrom",
-          "version": "c58d20c5e1b3",
+          "version": "88a9d23d1634",
           "description": "",
           "file": "warhammer-40k-11th-edition/the-maelstrom/crucible-of-champions/crucible-of-champions.xlsx",
-          "sizeKB": 43
+          "sizeKB": 48
         },
         {
           "kind": "companion",
           "title": "Armageddon",
           "section": "Crusade Mission Packs",
-          "version": "0d8cd33ba178",
+          "version": "d1bf93b97af0",
           "description": "",
           "file": "warhammer-40k-11th-edition/crusade-mission-packs/armageddon/armageddon.xlsx",
-          "sizeKB": 59
+          "sizeKB": 60
         },
         {
           "kind": "companion",
           "title": "Nachmund Gauntlet",
           "section": "Crusade Mission Packs",
-          "version": "42e4c482e11f",
+          "version": "d5376dad3847",
           "description": "",
           "file": "warhammer-40k-11th-edition/crusade-mission-packs/nachmund-gauntlet/nachmund-gauntlet.xlsx",
           "sizeKB": 55
@@ -389,7 +389,7 @@
           "kind": "companion",
           "title": "Pariah Nexus",
           "section": "Crusade Mission Packs",
-          "version": "7f065d5740c8",
+          "version": "87d07442b499",
           "description": "",
           "file": "warhammer-40k-11th-edition/crusade-mission-packs/pariah-nexus/pariah-nexus.xlsx",
           "sizeKB": 45
@@ -398,10 +398,10 @@
           "kind": "companion",
           "title": "Tyrannic War",
           "section": "Crusade Mission Packs",
-          "version": "5d642ede1cb2",
+          "version": "8ceee743ccf4",
           "description": "",
           "file": "warhammer-40k-11th-edition/crusade-mission-packs/tyrannic-war/tyrannic-war.xlsx",
-          "sizeKB": 40
+          "sizeKB": 41
         },
         {
           "kind": "core",
@@ -415,10 +415,10 @@
           "kind": "companion",
           "title": "Crusade Rules",
           "section": "Core Rules",
-          "version": "c5c7b554d0b6",
+          "version": "c7dedea4ab20",
           "description": "",
           "file": "warhammer-40k-11th-edition/core-rules/crusade-rules/crusade-rules.xlsx",
-          "sizeKB": 20
+          "sizeKB": 21
         }
       ],
       "profile": {
