@@ -470,9 +470,12 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 }
 /* The box that shows an update's progress when it was started from a Game Pack's menu: it floats at the bottom of the Game
    Packs screen (.view is its positioning box), 80% of that screen's width and centred, with the same status line and bar. */
-.pk-float { position: absolute; left: 10%; bottom: 18px; width: 80%; z-index: 40; display: flex; flex-direction: column; gap: 8px;
+.pk-float { position: absolute; left: 10%; bottom: 18px; width: 80%; z-index: 40; display: flex; flex-direction: column; gap: 32px;
   padding: 12px 14px; background: var(--panel); border: 1px solid var(--border-strong); border-radius: var(--radius);
   box-shadow: 0 8px 24px rgba(0,0,0,.4); font-size: 15px; font-weight: 600; color: var(--text); }
+/* One box: the bar on top, a 32px gap, then the line saying what is being downloaded (the markup has the text first, as in a row's corner). */
+.pk-float .pk-bar { order: 1; }
+.pk-float .pk-count { order: 2; }
 @media (max-width: 1279px), (pointer: coarse) and (max-width: 1400px) { .pk-float { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); } }
 .pk-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: 2px 7px; border-radius: var(--radius); background: var(--control); color: var(--text-2); }
 .pk-tag-new { background: var(--accent-soft); color: var(--accent); }

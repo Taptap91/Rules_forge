@@ -8,10 +8,10 @@
  * entry added to packs/index.json. This module only handles the browsing/downloading side, once a bundle
  * is already published there.
  */
-import { $, DB, esc, icon, openSheet, state, toast } from "./core.js?v=9.65";
-import { importWorkbookBuffer } from "./library.js?v=9.65";
-import { renderAll, showView } from "./main.js?v=9.65";
-import { openBundleFromLibrary } from "./factions.js?v=9.65";
+import { $, DB, esc, icon, openSheet, state, toast } from "./core.js?v=9.66";
+import { importWorkbookBuffer } from "./library.js?v=9.66";
+import { renderAll, showView } from "./main.js?v=9.66";
+import { openBundleFromLibrary } from "./factions.js?v=9.66";
 
 /** Where the catalog and its files live: the repo's own local packs/ folder when running from a local dev
  *  server or opened straight from disk, otherwise this branch's own packs/ folder on GitHub - pinned to
@@ -239,8 +239,11 @@ async function downloadPack(bundle, row, body, mode = "update", only = null) {
   chip.classList.add("pk-progress");
   chip.innerHTML = `<span class="pk-count"></span><span class="pk-bar"><span class="pk-fill"></span></span>`;
   const countEl = chip.querySelector(".pk-count"), fillEl = chip.querySelector(".pk-fill");
+  // The floating box has room for more, so it also names the file and says what is happening to it: "Updating" when only
+  // changed files are fetched, "Replacing" when everything is re-downloaded. The row's corner is narrow and keeps the count.
+  const verb = mode === "redownload" ? "Replacing" : "Updating";
   const progress = (word, i, step) => {
-    if (countEl) countEl.textContent = `${word} ${i + 1} of ${total}…`;
+    if (countEl) countEl.textContent = row ? `${word} ${i + 1} of ${total}…` : `${verb} ${i + 1} of ${total}: ${toFetch[i].title || toFetch[i].file.split("/").pop()}`;
     fillEl?.style.setProperty("--p", String(Math.round(((i + step) / total) * 1000) / 10));
   };
   const failures = [];
