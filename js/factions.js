@@ -1,15 +1,15 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.53";
-import { armyData } from "./army.js?v=9.53";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.53";
-import { factionMatches } from "./search.js?v=9.53";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.53";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.53";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.53";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.53";
-import { libraryHTML } from "./library.js?v=9.53";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.54";
+import { armyData } from "./army.js?v=9.54";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.54";
+import { factionMatches } from "./search.js?v=9.54";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.54";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.54";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.54";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.54";
+import { libraryHTML } from "./library.js?v=9.54";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -638,21 +638,26 @@ function rvLinkPage(read) {
   secs.forEach(sec => linkRules(sec, rvIndex, sec.dataset.rvSec));
 }
 /** Snaps the reading pane to a rule on the chapter page: no animation, the heading just arrives at the top. */
-function rvJump(read, key, attr = "data-rv-sec") {
+function rvJump(read, key, attr = "data-rv-sec", smooth = false) {
   const sec = read.querySelector(`[${attr}="${CSS.escape(key)}"]`);
-  if (!sec || sec === read.querySelector(`[${attr}]`)) { read.scrollTop = 0; return; }
-  let at;
+  // A tap on a sub-chapter glides to it; the first paint of a page (smooth = false) just arrives there. Anyone who has asked
+  // for reduced motion gets the instant snap either way.
+  const glide = smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!sec || sec === read.querySelector(`[${attr}]`)) { read.scrollTo({ top: 0, behavior: glide ? "smooth" : "instant" }); return; }
+  let at, started = 0;
   const go = () => {
-    read.scrollTop += sec.getBoundingClientRect().top - read.getBoundingClientRect().top - parseFloat(getComputedStyle(read).paddingTop);
-    at = read.scrollTop;
+    const top = read.scrollTop + sec.getBoundingClientRect().top - read.getBoundingClientRect().top - parseFloat(getComputedStyle(read).paddingTop);
+    read.scrollTo({ top, behavior: glide ? "smooth" : "instant" });
+    at = top; started = performance.now();
   };
   go();
-  // Pictures above the rule that are still loading would push it back down, so it is snapped again as each arrives,
-  // unless the reader has scrolled since. (Some browsers hold the place themselves; then this changes nothing.)
+  // Pictures above the rule that are still loading would push it back down, so it is aimed again as each arrives, unless the
+  // reader has scrolled since. While a glide is still under way the pane is not at its target yet, so "has not scrolled" means
+  // the glide began less than a second ago. (Some browsers hold the place themselves; then this changes nothing.)
   read.querySelectorAll("img").forEach(img => {
     if (img.complete || !(img.compareDocumentPosition(sec) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
     img.loading = "eager";
-    img.addEventListener("load", () => { if (sec.isConnected && Math.abs(read.scrollTop - at) < 2) go(); }, { once: true });
+    img.addEventListener("load", () => { if (sec.isConnected && (Math.abs(read.scrollTop - at) < 2 || (glide && performance.now() - started < 1000))) go(); }, { once: true });
   });
 }
 function rvUnfold(view, chapter) {
@@ -701,11 +706,13 @@ function rvSelect(view, key) {
   view.querySelectorAll("[data-rv-rule]").forEach(b => b.classList.toggle("on", b.dataset.rvRule === key));
   const read = view.querySelector(".rv-read");
   // A rule on the chapter already showing only needs the snap; anything else is a new page.
-  if (!read.querySelector(`[data-rv-sec="${CSS.escape(key)}"]`)) {
+  // A new page snaps (gliding across a page that has just been swapped out would scroll through the wrong text).
+  const samePage = !!read.querySelector(`[data-rv-sec="${CSS.escape(key)}"]`);
+  if (!samePage) {
     read.innerHTML = rulesRightHTML(rule, rvDoc());
     rvLinkPage(read);
   }
-  rvJump(read, key);
+  rvJump(read, key, "data-rv-sec", samePage);
   rvShowSide(view, null);
   view.querySelector(".subchapter.on")?.scrollIntoView({ block: "nearest" });
 }
@@ -770,7 +777,7 @@ function wireFactionsPage() {
       fUI.missionTab = tab; fUI.mpOpen.add(tab); fUI.open = isPhone();
       if (changed || fUI.open !== wasOpen) { renderFactionsPage(); if (left) view.querySelector(".fp-left").scrollTop = keep; }
       const read = view.querySelector(".rv-read");
-      if (mi) rvJump(read, mi.dataset.mpItem, "data-mp-sec"); else read.scrollTop = 0;
+      if (mi) rvJump(read, mi.dataset.mpItem, "data-mp-sec", !changed); else read.scrollTo({ top: 0, behavior: "instant" });
       return;
     }
     const wrEl = e.target.closest("[data-wr]");
