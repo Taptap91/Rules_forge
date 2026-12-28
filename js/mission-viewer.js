@@ -4,7 +4,7 @@
  * page shell that shows this (sectioned on the left, content on the right, the same way a faction does) is
  * in factions.js, which calls into tabHTML/TABS here for each section's content.
  */
-import { esc } from "./core.js?v=9.47";
+import { esc } from "./core.js?v=9.48";
 
 const TABS = [["battle", "Battle"], ["dispositions", "Force Dispositions"], ["primaries", "Primary Missions"], ["secondaries", "Secondary Missions"], ["deployments", "Deployments"], ["twists", "Twists"], ["faq", "FAQ"]];
 const vpHTML = v => {
@@ -22,7 +22,7 @@ function missionCard(m, type) {
   const scoring = m.scoring.map(b => `<div class="mc-block">
       <div class="mc-round">${esc(b.round)}${b.cap ? `<span class="mc-cap">${esc(b.cap)}</span>` : ""}${b.cumulative ? `<span class="mc-cap">Cumulative</span>` : ""}</div>
       ${b.when ? `<div class="mc-when"><b>When:</b> ${esc(b.when)}</div>` : ""}
-      ${b.rows.map(r => `${r.alt ? `<div class="mc-or">or</div>` : ""}<div class="mc-row${r.plus ? " plus" : ""}"><span>${r.plus ? "+ " : ""}${rich(r.text)}</span><span class="mc-vps">${vpHTML(r.vp)}${r.cumulative ? `<span class="mc-cap">Cumulative</span>` : ""}${r.cap ? `<span class="mc-cap">${esc(r.cap.replace(/^\(|\)$/g, "").toLowerCase().replace(/^up to/, "Up to"))}</span>` : ""}</span></div>`).join("")}
+      ${b.rows.map(r => `${r.alt ? `<div class="mc-or">or</div>` : ""}<div class="mc-row${r.plus ? " plus" : ""}"><span>${r.plus ? "+ " : ""}${rich(r.text)}</span><span class="mc-vps">${vpHTML(r.vp)}${r.cumulative ? `<span class="mc-cap">Cumulative</span>` : ""}${r.cap ? `<span class="mc-cap">${esc(r.cap.replace(/^\(|\)$/g, "").replace(/^up to/i, "Up to"))}</span>` : ""}</span></div>`).join("")}
     </div>`).join("");
   return `<article class="mc mc-${type}">
     <header><h3>${esc(m.name)}</h3><span>${type === "primary" ? "Primary Mission" : "Secondary Mission"}${m.fixed ? " · Fixed or Tactical" : ""}</span></header>
