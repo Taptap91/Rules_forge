@@ -4,9 +4,9 @@
  * the page swipes between games. Picking a collection opens it on the right: add units from that faction, and track
  * each unit's models as Sprue, Assembled and Painted. Collections are saved on this device only.
  */
-import { $, confirmSheet, esc, kebabIcon, openPopMenu, openSheet, state, store, toast } from "./core.js?v=9.66";
-import { factionStyle } from "./factions.js?v=9.66";
-import { packById } from "./games.js?v=9.66";
+import { $, confirmSheet, esc, kebabIcon, openPopMenu, openSheet, state, store, toast } from "./core.js?v=9.67";
+import { factionStyle } from "./factions.js?v=9.67";
+import { packById } from "./games.js?v=9.67";
 
 const KEY = "rf.collections";
 let selectedId = null;

@@ -1,7 +1,7 @@
 /* RulesForge · text.js
  * Text clean-up and formatting: titles, keywords, rich text (**bold**) and simple Markdown.
  */
-import { esc } from "./core.js?v=9.66";
+import { esc } from "./core.js?v=9.67";
 
 const letterCount = s => (s.match(/[A-Za-z]/g) || []).length;
 /** Rejoins apostrophes a PDF split off ("NURGLE ’ S GIFT" → "NURGLE’S GIFT", "Nurgle ’ S" → "Nurgle’s"). */
@@ -51,6 +51,13 @@ const cardOf = line => { const m = /^\[datacard: ([^\]]+)\]$/.exec(String(line |
  *  step tables): "[seqrow: <url-encoded JSON>]" holds { cond, result, ok } - a condition (in the usual bold/italic
  *  rich text), the result label ("FAILS", "INFLICTS DAMAGE", ...) and whether that result is a pass. */
 const seqRowOf = line => { const m = /^\[seqrow: ([^\]]+)\]$/.exec(String(line || "").trim()); if (!m) return null; try { return JSON.parse(decodeURIComponent(m[1])); } catch { return null; } };
+/** A table or a datasheet of a Core-Rules-style page (the converter's blocks.py): "[table: <url-encoded JSON>]" is
+ *  { t: title, h: [header rows], r: [rows] } and "[sheet: <url-encoded JSON>]" is { n: name, s: [[label, value]], i: invulnerable
+ *  save, b: [blocks], k: keywords, f: faction keywords }. A cell is a string of rich text, or { t, c: colspan, r: rowspan }. */
+const blockOf = (kind, line) => { const m = new RegExp(`^\\[${kind}: ([^\\]]+)\\]$`).exec(String(line || "").trim()); if (!m) return null; try { return JSON.parse(decodeURIComponent(m[1])); } catch { return null; } };
+const tableOf = line => blockOf("table", line), sheetOf = line => blockOf("sheet", line);
+/** Every string inside a block, as one line of plain text: what a search matches. */
+const blockPlain = line => { const o = tableOf(line) || sheetOf(line); const out = []; const walk = v => { if (typeof v === "string") out.push(v); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === "object") Object.values(v).forEach(walk); }; walk(o); return out.join(" "); };
 const stripRich = s => String(s || "").replace(/\[(?:icon|die): [^\]]+\]/g, "").replace(/\{c:#[0-9a-f]{6}\|([^}]*)\}/gi, "$1").replace(/\*\*/g, "").replace(/(^|[^*])\*([^*\s][^*\n]*?)\*(?!\*)/g, "$1$2");/** Rich text (**bold**, "• " bullets, \n paragraphs) → HTML. */
 /** A d6 face ("[die: 1]" .. "[die: 6]", from a sequence row's "Unmodified" condition) as a small inline pip-dot icon,
  *  matching the app's own line-icon style rather than relying on a Unicode die-face glyph the viewer's font may lack. */
@@ -59,7 +66,7 @@ const DIE_DOTS = { 1: [[50, 50]], 2: [[30, 30], [70, 70]], 3: [[30, 30], [50, 50
   6: [[30, 30], [70, 30], [30, 50], [70, 50], [30, 70], [70, 70]] };
 const dieSVG = n => `<svg class="rf-die" viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="18" fill="none" stroke="currentColor" stroke-width="8"/>${(DIE_DOTS[n] || []).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="currentColor"/>`).join("")}</svg>`;
 /** Keywords printed in capitals ("DEATH GUARD INFANTRY model only") shown with capital first letters ("Death Guard Infantry"). */
-const KEEP_CAPS = new Set(["FAQ", "CP", "OC", "AP", "WS", "BS", "HQ", "VP", "DP", "FNP", "OK", "II", "III", "IV", "AM", "PM"]);
+const KEEP_CAPS = new Set(["FAQ", "CP", "OC", "AP", "WS", "BS", "SV", "LD", "HQ", "VP", "DP", "FNP", "OK", "II", "III", "IV", "AM", "PM"]);
 const softenCaps = s => fixApostrophes(s).replace(/(?<![\w’'])[A-Z][A-Z’'-]+(?:(?:\s+|\s*\/\s*)[A-Z][A-Z’'-]+)*(?![\w’'])/g,
   m => (!/\s|\//.test(m) && KEEP_CAPS.has(m)) ? m : m.split(/(\s*\/\s*)/).map(p => /^\s*\/\s*$/.test(p) ? p : titleCase(p).replace(/\b(Cp|Oc|Ap|Ws|Bs|Hq|Vp|Dp|Fnp)\b/g, w => w.toUpperCase())).join(""));
 
@@ -86,4 +93,4 @@ function normName(s) {
     .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
-export { cardOf, capWords, fixApostrophes, itemize, joinParagraphs, keywordList, letterCount, niceKeywords, normName, richHTML, seqRowOf, softenCaps, stripRich, titleCase };
+export { blockPlain, cardOf, sheetOf, tableOf, capWords, fixApostrophes, itemize, joinParagraphs, keywordList, letterCount, niceKeywords, normName, richHTML, seqRowOf, softenCaps, stripRich, titleCase };

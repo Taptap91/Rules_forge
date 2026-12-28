@@ -1510,6 +1510,46 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-text .rf-seq-cond p + p { margin-top: 6px; }
 .fp-text .rf-seq-result { flex: 0 0 auto; padding: 4px 10px; border-radius: var(--radius); font-weight: 800; font-size: 12px;
   letter-spacing: .03em; text-align: center; color: #fff; white-space: nowrap; }
+/* Tables and datasheets of the Chapter Approved / Maelstrom / Crusade pages (converter blocks.py): a table is a box with a title bar,
+   a header row and rows; a datasheet is a box with its name, the stat line in a row of boxes, then its parts. The box edge is the
+   Q/A and sequence boxes' own (1px --border, --radius); labels are the small caps used for tags. */
+.fp-text .rf-table-box, .fp-text .rf-sheet { border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); overflow: hidden; margin: 10px 0 16px; }
+.fp-text .rf-table-title { padding: 10px 12px; background: var(--panel-2); border-bottom: 1px solid var(--border); font-size: 15px; font-weight: 600; color: var(--text-2); }
+.fp-text .rf-table-title p, .fp-text .rf-table p, .fp-text .rf-sheet-body .rf-sheet-kv p { margin: 0; }
+.fp-text .rf-table p + p { margin-top: 6px; }
+.fp-text .rf-table-scroll { overflow-x: auto; }
+.fp-text .rf-table { width: 100%; border-collapse: collapse; }
+.fp-text .rf-table th, .fp-text .rf-table td { padding: 10px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--border); }
+.fp-text .rf-table tr:first-child > th, .fp-text .rf-table tr:first-child > td { border-top: 0; }
+.fp-text .rf-table thead th { background: var(--panel-2); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--text-2); vertical-align: middle; }
+.fp-text .rf-table thead th p, .fp-text .rf-table thead th strong { font-size: 11px; font-weight: 700; line-height: 1.4; }
+.fp-text .rf-table.rf-short th:not(:first-child), .fp-text .rf-table.rf-short td:not(:first-child) { width: 1%; white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; }
+.fp-text .rf-table .rf-die { width: 24px; height: 24px; vertical-align: middle; }
+/* the reader's own paragraph spacing (.rv-read .fp-text p) is for running text; inside a table box or a sheet's key/value rows it would
+   leave a gap under every cell */
+.rv-read .fp-text .rf-table p, .rv-read .fp-text .rf-table-title p, .rv-read .fp-text .rf-sheet-kv p { margin: 0; }
+.rv-read .fp-text .rf-table p + p { margin-top: 6px; }
+.rv-read .fp-text .rf-table ul { margin: 0; padding-left: 18px; }
+/* a weapons table has seven columns: on a phone the number columns are 15px and tight so all of them fit beside the name */
+@media (max-width: 760px) {
+  .fp-text .rf-table.rf-short th:not(:first-child), .fp-text .rf-table.rf-short td:not(:first-child) { padding-left: 4px; padding-right: 4px; font-size: 15px; }
+  .fp-text .rf-table.rf-short td:first-child, .fp-text .rf-table.rf-short th:first-child { min-width: 112px; padding-right: 6px; }
+}
+.fp-text .rf-cellimg { display: block; max-width: 56px; height: auto; }
+.fp-text .rf-sheet-name { padding: 10px 14px; background: var(--panel-2); border-bottom: 1px solid var(--border); font-size: 20px; font-weight: 700; }
+.fp-text .rf-sheet-stats { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+.fp-text .rf-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 56px; padding: 8px 10px; background: var(--control); border: 1px solid var(--border-strong); border-radius: var(--radius); }
+.fp-text .rf-stat-inv { border-color: var(--accent); background: var(--accent-soft); }
+.fp-text .rf-stat-l, .fp-text .rf-kv-k { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--text-2); }
+.fp-text .rf-stat-v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fp-text .rf-sheet-body { padding: 4px 14px 14px; }
+.fp-text .rf-sheet-body > p { margin: 0 0 .6em; }
+.fp-text .rf-sheet-body .rf-table-box { margin: 8px 0 0; }
+.fp-text .rf-sheet-h { margin: 14px 0 6px; font-size: 15px; font-weight: 600; color: var(--text-2); }
+.fp-text .rf-sheet-kv > div { display: flex; gap: 12px; padding: 4px 0; align-items: baseline; }
+.fp-text .rf-sheet-kv .rf-kv-k { flex: 0 0 150px; }
+.fp-text .rf-sheet-kw { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border-top: 1px solid var(--border); font-size: 15px; color: var(--text-2); }
+.fp-text .rf-sheet-kw .rf-kv-k { margin-right: 8px; }
 .fp-text .rf-seq-row.rf-seq-ok .rf-seq-result { background: #1fa34a; }
 .fp-text .rf-seq-row.rf-seq-fail .rf-seq-result { background: #e23b2e; }
 .rf-die { width: 13px; height: 13px; vertical-align: -2px; margin: 0 1px; color: var(--text-2, var(--text)); }

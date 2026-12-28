@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.66";
-import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.66";
-import { renderCard } from "./card-templates.js?v=9.66";
+import { esc, icon } from "./core.js?v=9.67";
+import { blockPlain, cardOf, richHTML, seqRowOf, sheetOf, softenCaps, tableOf } from "./text.js?v=9.67";
+import { renderCard } from "./card-templates.js?v=9.67";
 
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 const ruleKey = s => `${s.num || ""}|${s.title}`;
@@ -30,7 +30,8 @@ const MARKUP = /\[(?:image|side|icon|die): [^\]]*\]|\[\/side\]|\{c:#[0-9a-f]{6}\
 function ruleSearchText(s) {
   const raw = Object.entries(s || {}).filter(([k, v]) => typeof v === "string" && k !== "rich").map(([, v]) => v).join(" ");
   const unrowed = raw.replace(/\[seqrow: [^\]]+\]/g, m => { const r = seqRowOf(m); return r ? `${r.cond} ${r.result}` : ""; });
-  return unrowed.replace(MARKUP, " ").replace(/\s+/g, " ").toLowerCase();
+  const unblocked = unrowed.replace(/\[(?:table|sheet): [^\]]+\]/g, blockPlain);
+  return unblocked.replace(MARKUP, " ").replace(/\s+/g, " ").toLowerCase();
 }
 
 /** The 40k Core Rules' contents are printed in sections, each holding a run of numbered chapters. The
@@ -206,6 +207,39 @@ const seqHTML = (rows, opts) => `<div class="rf-seq">${rows.map(r => `<div class
   <span class="rf-seq-arrow">${icon("arrow-right")}</span><div class="rf-seq-cond">${richHTML(r.cond, opts)}</div>
   <span class="rf-seq-result">${esc(r.result)}</span></div>`).join("")}</div>`;
 
+/** A table block (see tableOf in text.js) as an HTML table: a title bar, header rows, then the rows. A cell holds rich text
+ *  (and a picture, where the page has one in the cell); a table wider than the pane scrolls inside its own box rather
+ *  than widening the page. `rich` draws a cell's text, `pic` a picture's tag. */
+function cellHTML(c, tag, rich, pic) {
+  const o = typeof c === "string" ? { t: c } : c;
+  let html = "", buf = [];
+  const flush = () => { if (buf.length) html += rich(buf.join("\n")); buf = []; };
+  for (const l of String(o.t || "").split("\n")) {
+    const m = /^\[image: (.+?)\]$/.exec(l.trim());
+    if (m) { flush(); html += pic(m[1]); } else buf.push(l);
+  }
+  flush();
+  return `<${tag}${o.c > 1 ? ` colspan="${o.c}"` : ""}${o.r > 1 ? ` rowspan="${o.r}"` : ""}>${html}</${tag}>`;
+}
+// short values under the first column (a weapon's A, BS, S, AP, D; a roll's result) sit centred and narrow, text-heavy tables left-aligned
+const isNumeric = tb => !!(tb.r || []).length && tb.r.every(r => r.length > 2 && r.slice(1).every(c => String(typeof c === "string" ? c : c.t || "").length <= 9));
+const tableHTML = (tb, rich, pic) => `<div class="rf-table-box">${tb.t ? `<div class="rf-table-title">${rich(tb.t)}</div>` : ""}<div class="rf-table-scroll"><table class="rf-table${isNumeric(tb) ? " rf-short" : ""}">
+  ${(tb.h || []).length ? `<thead>${tb.h.map(r => `<tr>${r.map(c => cellHTML(c, "th", rich, pic)).join("")}</tr>`).join("")}</thead>` : ""}
+  <tbody>${(tb.r || []).map(r => `<tr>${r.map(c => cellHTML(c, "td", rich, pic)).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+
+/** A datasheet block (see sheetOf in text.js): the name, the stat line in a row of boxes with the invulnerable save beside
+ *  it, the sheet's parts under their small headings, then its keywords. */
+const sheetHTML = (sh, rich, pic) => {
+  const part = b => b.h ? `<div class="rf-sheet-h">${esc(b.h)}</div>`
+    : b.kv ? `<div class="rf-sheet-kv">${b.kv.map(([k, v]) => `<div><span class="rf-kv-k">${esc(softenCaps(k))}</span><span>${esc(softenCaps(v))}</span></div>`).join("")}</div>`
+    : b.tb ? tableHTML(b.tb, rich, pic) : rich(b.x || "");
+  const stat = ([l, v], cls = "") => `<div class="rf-stat${cls}"><span class="rf-stat-l">${esc(l)}</span><span class="rf-stat-v">${esc(v)}</span></div>`;
+  return `<div class="rf-sheet"><div class="rf-sheet-name">${esc(softenCaps(sh.n))}</div>
+  <div class="rf-sheet-stats">${(sh.s || []).map(x => stat(x)).join("")}${sh.i ? stat(["Invuln", sh.i], " rf-stat-inv") : ""}</div>
+  <div class="rf-sheet-body">${(sh.b || []).map(part).join("")}</div>
+  ${sh.k || sh.f ? `<div class="rf-sheet-kw">${sh.k ? `<div><span class="rf-kv-k">Keywords</span>${esc(softenCaps(sh.k))}</div>` : ""}${sh.f ? `<div><span class="rf-kv-k">Faction keywords</span>${esc(softenCaps(sh.f))}</div>` : ""}</div>` : ""}</div>`;
+};
+
 /** Text with "[image: images/x.png]" placeholder lines: the pictures sit in the pack's own images folder on GitHub and are shown
  *  in place between the paragraphs around them. */
 const IMG_BASE = "https://raw.githubusercontent.com/Taptap91/Rules_forge/mission-pack-reader/packs/";
@@ -317,6 +351,14 @@ function bodyHTML(text, bundleId, keepCaps, title, docDir) {
     if (sd) { flush(); side = sd[1]; continue; }
     const dc = cardOf(t);
     if (dc) { flush(); html += renderCard(dc, base); continue; }
+    const tb = tableOf(t), sh = tb ? null : sheetOf(t);
+    if (tb || sh) {
+      flush();
+      const cellRich = x => richHTML(x, { iconBase: base });   // caps softened: keywords print in capitals ("BATTLE SISTERS SQUAD")
+      const cellPic = f => (bundleId ? `<img class="rf-cellimg" loading="lazy" alt="" src="${esc(base + f)}">` : "");
+      html += tb ? tableHTML(tb, cellRich, cellPic) : sheetHTML(sh, cellRich, cellPic);
+      continue;
+    }
     const pl = /^\[ployhtml: (\d+)\]$/.exec(t);
     if (pl) { flush(); html += ployCards[+pl[1]]; continue; }
     if (t === "[/side]") {
