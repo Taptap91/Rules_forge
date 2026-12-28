@@ -5,7 +5,9 @@ Every folder directly under packs/ is a game pack (a bundle). Every .xlsx inside
 its components. The folder a workbook sits in sets its kind:
 
     factions/    -> kind "faction"   (the faction is read from the workbook's own Datasheets sheet)
-    core-rules/  -> kind "core"      (Core Rules, with its images/ folder beside it; the older core_rules/ still counts)
+    core-rules/  -> core-rules/core-rules/ is kind "core" (the Core Rules, its images/ folder beside the workbook); any
+                    other folder in it (core-rules/crusade-rules/) is a "companion", listed with the Crusade Mission Packs.
+                    The older core_rules/ still counts as kind "core".
     updates/     -> kind "updates"
     chapter-approved/, the-maelstrom/, crusade-mission-packs/ -> kind "missions"  (Mission Pack workbooks, or "companion" for a rules-style workbook, each in a
                          folder of its own with its images/ folder beside it). The folder's name, as a title, is the
@@ -98,6 +100,10 @@ def kind_for(path: Path, bundle_dir: Path) -> str:
     kind = KIND_BY_FOLDER.get(folders[0].lower() if folders else "", "collection")
     if kind == "missions" and not is_mission_workbook(path):
         return "companion"
+    # core-rules/ holds the Core Rules in its own core-rules/ folder, and the Crusade rules (a companion to them) in
+    # a folder beside it; only the first is "the" Core Rules, which the app keeps one of.
+    if kind == "core" and folders and folders[0].lower() == "core-rules" and (len(folders) < 2 or folders[1].lower() != "core-rules"):
+        return "companion"
     return kind
 
 
@@ -123,7 +129,8 @@ def default_component(rel: str, path: Path, bundle_dir: Path) -> dict:
         if kind == "collection":
             item["section"] = title_from_slug(folders[0]) if folders else ""
         elif kind in ("missions", "companion"):
-            item["section"] = mission_section(folders)
+            # The Crusade rules sit in core-rules/ but are listed with the Crusade packs they belong to.
+            item["section"] = "Crusade Mission Packs" if folders[:1] == ("core-rules",) else mission_section(folders)
     item.update({"version": "", "description": "", "file": rel, "sizeKB": 0})
     return item
 
@@ -153,9 +160,8 @@ def build() -> dict:
             item = dict(old_components.get(rel) or default_component(rel, path, bundle_dir))
             item["file"] = rel
             item["kind"] = kind_for(path, bundle_dir)
-            folder_kind = KIND_BY_FOLDER.get((path.relative_to(bundle_dir).parts or ("",))[0].lower())
-            if folder_kind == "missions" and not item.get("section"):      # a Mission Pack folder's items are listed by folder
-                item["section"] = mission_section(path.relative_to(bundle_dir).parts[:-1])
+            if item["kind"] in ("missions", "companion") and not item.get("section"):    # listed by folder (see default_component)
+                item["section"] = default_component(rel, path, bundle_dir).get("section", "")
             item["version"] = file_version(path)
             item["sizeKB"] = max(1, round(path.stat().st_size / 1024))
             components.append(item)

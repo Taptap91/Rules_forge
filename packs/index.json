@@ -378,15 +378,6 @@
         },
         {
           "kind": "companion",
-          "title": "Crusade Rules",
-          "section": "Crusade Mission Packs",
-          "version": "4a071d11805e",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/crusade-mission-packs/crusade-rules/crusade-rules.xlsx",
-          "sizeKB": 20
-        },
-        {
-          "kind": "companion",
           "title": "Nachmund Gauntlet",
           "section": "Crusade Mission Packs",
           "version": "33b802af0467",
@@ -417,8 +408,17 @@
           "title": "Core Rules",
           "version": "21118ad1f5ab",
           "description": "",
-          "file": "warhammer-40k-11th-edition/core-rules/core-rules.xlsx",
+          "file": "warhammer-40k-11th-edition/core-rules/core-rules/core-rules.xlsx",
           "sizeKB": 108
+        },
+        {
+          "kind": "companion",
+          "title": "Crusade Rules",
+          "section": "Crusade Mission Packs",
+          "version": "4a071d11805e",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/core-rules/crusade-rules/crusade-rules.xlsx",
+          "sizeKB": 20
         }
       ],
       "profile": {
