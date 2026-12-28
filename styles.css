@@ -1154,6 +1154,8 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .mc-table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
 .mc-table th, .mc-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
 .mc-table thead th { color: var(--text-2); font-weight: 600; background: var(--panel-2); }
+/* The corner cell ("You \ Opponent") reads as the label of the row headings under it, so it takes their colour. */
+.mc-table thead th:first-child { color: var(--text); }
 .mc-table tbody th { color: var(--text); background: var(--panel-2); }
 .mc-maps { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
 .mc-map { margin: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
