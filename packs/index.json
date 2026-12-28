@@ -94,6 +94,132 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/mission_packs/mission deck 2026 27/mission deck 2026 27.xlsx",
           "sizeKB": 38
+        },
+        {
+          "kind": "faction",
+          "title": "Adeptus Mechanicus Codex",
+          "faction": "Adeptus Mechanicus",
+          "version": "2814670a927f",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/adeptus-mechanicus.xlsx",
+          "sizeKB": 65
+        },
+        {
+          "kind": "faction",
+          "title": "Aeldari Codex",
+          "faction": "Aeldari",
+          "version": "7601e8289472",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/aeldari.xlsx",
+          "sizeKB": 108
+        },
+        {
+          "kind": "faction",
+          "title": "Astra Militarum Codex",
+          "faction": "Astra Militarum",
+          "version": "e9502d1c2c1a",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/astra-militarum.xlsx",
+          "sizeKB": 149
+        },
+        {
+          "kind": "faction",
+          "title": "Chaos Knights Codex",
+          "faction": "Chaos Knights",
+          "version": "2d670a90356e",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/chaos-knights.xlsx",
+          "sizeKB": 63
+        },
+        {
+          "kind": "faction",
+          "title": "Drukhari Codex",
+          "faction": "Drukhari",
+          "version": "8192b5e19afb",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/drukhari.xlsx",
+          "sizeKB": 77
+        },
+        {
+          "kind": "faction",
+          "title": "Emperor S Children Codex",
+          "faction": "Emperor S Children",
+          "version": "f62a37809882",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/emperor's-children.xlsx",
+          "sizeKB": 53
+        },
+        {
+          "kind": "faction",
+          "title": "Genestealer Cults Codex",
+          "faction": "Genestealer Cults",
+          "version": "5c1f21ab7282",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/genestealer-cults.xlsx",
+          "sizeKB": 149
+        },
+        {
+          "kind": "faction",
+          "title": "Grey Knights Codex",
+          "faction": "Grey Knights",
+          "version": "05ccae2ae603",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/grey-knights.xlsx",
+          "sizeKB": 49
+        },
+        {
+          "kind": "faction",
+          "title": "Imperial Agents Codex",
+          "faction": "Imperial Agents",
+          "version": "908a1a1d3b0f",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/imperial-agents.xlsx",
+          "sizeKB": 74
+        },
+        {
+          "kind": "faction",
+          "title": "Imperial Knights Codex",
+          "faction": "Imperial Knights",
+          "version": "729fa22c2ecd",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/imperial-knights.xlsx",
+          "sizeKB": 59
+        },
+        {
+          "kind": "faction",
+          "title": "Leagues Of Votann Codex",
+          "faction": "Leagues Of Votann",
+          "version": "3f8b54fc2db5",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/leagues-of-votann.xlsx",
+          "sizeKB": 54
+        },
+        {
+          "kind": "faction",
+          "title": "Thousand Sons Codex",
+          "faction": "Thousand Sons",
+          "version": "66755bc16943",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/thousand-sons.xlsx",
+          "sizeKB": 54
+        },
+        {
+          "kind": "faction",
+          "title": "Tyranids Codex",
+          "faction": "Tyranids",
+          "version": "59cc332c8eb3",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/tyranids.xlsx",
+          "sizeKB": 61
+        },
+        {
+          "kind": "faction",
+          "title": "World Eaters Codex",
+          "faction": "World Eaters",
+          "version": "d7ce1fee5f5e",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/world-eaters.xlsx",
+          "sizeKB": 49
         }
       ],
       "profile": {
