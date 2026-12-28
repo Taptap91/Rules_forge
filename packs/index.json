@@ -220,6 +220,33 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/world-eaters.xlsx",
           "sizeKB": 49
+        },
+        {
+          "kind": "faction",
+          "title": "Black Templars Codex",
+          "faction": "Black Templars",
+          "version": "77a68eaa192d",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/black-templars.xlsx",
+          "sizeKB": 197
+        },
+        {
+          "kind": "faction",
+          "title": "Blood Angels Codex",
+          "faction": "Blood Angels",
+          "version": "eadbc9b876ab",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/blood-angels.xlsx",
+          "sizeKB": 197
+        },
+        {
+          "kind": "faction",
+          "title": "Space Marines Codex",
+          "faction": "Space Marines",
+          "version": "6f9f67d80e57",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/space-marines.xlsx",
+          "sizeKB": 223
         }
       ],
       "profile": {
