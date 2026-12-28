@@ -323,24 +323,6 @@
         },
         {
           "kind": "missions",
-          "title": "Warhammer Doubles",
-          "version": "fe386ea58a6c",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-doubles/warhammer-doubles.xlsx",
-          "sizeKB": 33,
-          "section": "Chapter Approved"
-        },
-        {
-          "kind": "missions",
-          "title": "Warhammer Event Companion",
-          "version": "55c8058e90e5",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-event-companion/warhammer-event-companion.xlsx",
-          "sizeKB": 33,
-          "section": "Chapter Approved"
-        },
-        {
-          "kind": "missions",
           "title": "Warhammer Teams",
           "version": "72de7a01cd63",
           "description": "",
