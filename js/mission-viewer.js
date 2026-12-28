@@ -4,7 +4,7 @@
  * page shell that shows this (sectioned on the left, content on the right, the same way a faction does) is
  * in factions.js, which calls into tabHTML/TABS here for each section's content.
  */
-import { esc } from "./core.js?v=9.52";
+import { esc } from "./core.js?v=9.53";
 
 const TABS = [["battle", "Battle"], ["dispositions", "Force Dispositions"], ["primaries", "Primary Missions"], ["secondaries", "Secondary Missions"], ["deployments", "Deployments"], ["twists", "Twists"], ["faq", "FAQ"]];
 const vpHTML = v => {
@@ -15,7 +15,7 @@ const vpHTML = v => {
 /* Keywords in capitals (AIRCRAFT, CHARACTER, BATTLELINE) are shown in small caps like the datasheets. */
 const rich = t => esc(t || "").replace(/\b([A-Z]{4,}(?: [A-Z]{4,})*)\b/g, '<span class="mc-kw">$1</span>');
 
-function missionCard(m, type) {
+function missionCard(m, type, id = "") {
   const rules = m.rules.map(r => `<p>${r.label ? `<b>${esc(r.label)}:</b> ` : ""}${rich(r.text)}</p>`).join("");
   const actions = m.actions.map(a => `<div class="mc-action"><div class="mc-action-h">${esc(a.type)}${a.name && a.name.toLowerCase() !== m.name.toLowerCase() ? ` · ${esc(a.name)}` : ""}</div>
       ${[["Starts", a.starts], ["Units", a.units], ["Use limit", a.useLimit], ["Completes", a.completes], ["Effect", a.effect], ["Restrictions", a.restrictions]].filter(([, v]) => v).map(([k, v]) => `<p><b>${k}:</b> ${rich(v)}</p>`).join("")}</div>`).join("");
@@ -24,7 +24,7 @@ function missionCard(m, type) {
       ${b.when ? `<div class="mc-when"><b>When:</b> ${esc(b.when)}</div>` : ""}
       ${b.rows.map(r => `${r.alt ? `<div class="mc-or">or</div>` : ""}<div class="mc-row${r.plus ? " plus" : ""}"><span>${r.plus ? "+ " : ""}${rich(r.text)}</span><span class="mc-vps">${vpHTML(r.vp)}${r.cumulative ? `<span class="mc-cap">Cumulative</span>` : ""}${r.cap ? `<span class="mc-cap">${esc(r.cap.replace(/^\(|\)$/g, "").replace(/^up to/i, "Up to"))}</span>` : ""}</span></div>`).join("")}
     </div>`).join("");
-  return `<article class="mc mc-${type}">
+  return `<article class="mc mc-${type}"${id ? ` data-mp-sec="${id}"` : ""}>
     <header><h3>${esc(m.name)}</h3><span>${type === "primary" ? "Primary Mission" : "Secondary Mission"}${m.fixed ? " · Fixed or Tactical" : ""}</span></header>
     ${m.flavour ? `<p class="mc-flavour">${esc(m.flavour)}</p>` : ""}
     ${m.whenDrawn ? `<p class="mc-drawn"><b>When drawn:</b> ${rich(m.whenDrawn)}</p>` : ""}
@@ -35,30 +35,44 @@ function missionCard(m, type) {
 
 function tabHTML(pack, tab) {
   if (tab === "battle") return `${pack.intro ? `<p class="mc-intro">${esc(pack.intro)}</p>` : ""}
-    <ol class="mc-steps">${pack.sequence.map(s => `<li><div class="mc-step-h"><span>${s.n}</span>${esc(s.title)}</div>${s.text.split("\n").map(p => `<p>${rich(p)}</p>`).join("")}</li>`).join("")}</ol>
-    ${pack.limits?.length ? `<div class="mc-block"><div class="mc-round">Maximum VP</div>${pack.limits.map(l => `<div class="mc-row"><span>${esc(l.source)}${l.perRound ? ` <small class="lb-subtle">(up to ${esc(l.perRound)} per battle round)</small>` : ""}${l.note ? `<small class="lb-subtle"> ${esc(l.note)}</small>` : ""}</span><span class="mc-vps">${vpHTML(l.max)}</span></div>`).join("")}</div>` : ""}`;
+    <ol class="mc-steps">${pack.sequence.map((s, i) => `<li data-mp-sec="s${i}"><div class="mc-step-h"><span>${s.n}</span>${esc(s.title)}</div>${s.text.split("\n").map(p => `<p>${rich(p)}</p>`).join("")}</li>`).join("")}</ol>
+    ${pack.limits?.length ? `<div class="mc-block" data-mp-sec="limits"><div class="mc-round">Maximum VP</div>${pack.limits.map(l => `<div class="mc-row"><span>${esc(l.source)}${l.perRound ? ` <small class="lb-subtle">(up to ${esc(l.perRound)} per battle round)</small>` : ""}${l.note ? `<small class="lb-subtle"> ${esc(l.note)}</small>` : ""}</span><span class="mc-vps">${vpHTML(l.max)}</span></div>`).join("")}</div>` : ""}`;
   if (tab === "dispositions") {
     const order = pack.dispositions[0]?.missions.map(m => m.vs) || [];
     return `<p class="lb-subtle mc-hint">Your Force Disposition (left) against your opponent's (top) gives your Primary Mission.</p>
-      <div class="mc-tablewrap"><table class="mc-table"><thead><tr><th><span class="mc-you">You</span> / Opponent</th>${order.map(o => `<th>${esc(o)}</th>`).join("")}</tr></thead>
+      <div class="mc-tablewrap" data-mp-sec="table"><table class="mc-table"><thead><tr><th><span class="mc-you">You</span> / Opponent</th>${order.map(o => `<th>${esc(o)}</th>`).join("")}</tr></thead>
       <tbody>${pack.dispositions.map(d => `<tr><th>${esc(d.name)}</th>${order.map(o => `<td>${esc(d.missions.find(m => m.vs === o)?.mission || "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-      ${pack.dispositions.map(d => `<article class="mc"><header>${d.icon ? `<img class="mc-icon" src="${d.icon}" alt="" width="40" height="40">` : ""}<h3>${esc(d.name)}</h3><span>Force Disposition</span></header><p class="mc-flavour">${esc(d.flavour)}</p></article>`).join("")}`;
+      ${pack.dispositions.map((d, i) => `<article class="mc" data-mp-sec="d${i}"><header>${d.icon ? `<img class="mc-icon" src="${d.icon}" alt="" width="40" height="40">` : ""}<h3>${esc(d.name)}</h3><span>Force Disposition</span></header><p class="mc-flavour">${esc(d.flavour)}</p></article>`).join("")}`;
   }
-  if (tab === "primaries") return pack.primaries.map(m => missionCard(m, "primary")).join("");
-  if (tab === "secondaries") return pack.secondaries.map(m => missionCard(m, "secondary")).join("");
+  if (tab === "primaries") return pack.primaries.map((m, i) => missionCard(m, "primary", `p${i}`)).join("");
+  if (tab === "secondaries") return pack.secondaries.map((m, i) => missionCard(m, "secondary", `q${i}`)).join("");
   if (tab === "deployments") {
-    const maps = `<div class="mc-maps">${pack.deployments.map(d => `<figure class="mc-map"><figcaption>${esc(d.name)}</figcaption>${d.image ? `<div class="map-frame"><img data-board-crop src="${d.image}" alt="${esc(d.name)} deployment map"></div>` : `<p class="lb-subtle">No map picture was read.</p>`}</figure>`).join("")}</div>`;
+    const maps = `<div class="mc-maps">${pack.deployments.map((d, i) => `<figure class="mc-map" data-mp-sec="m${i}"><figcaption>${esc(d.name)}</figcaption>${d.image ? `<div class="map-frame"><img data-board-crop src="${d.image}" alt="${esc(d.name)} deployment map"></div>` : `<p class="lb-subtle">No map picture was read.</p>`}</figure>`).join("")}</div>`;
     // What each symbol on those maps means, and the recommended terrain layouts for each pair of Force Dispositions.
-    const key = pack.key?.length ? `<h4 class="group-title">Deployment Card Key</h4><div class="mc-block">${pack.key.map(k => `<div class="mc-row mc-key"><span>${k.image ? `<img class="mc-icon" src="${k.image}" alt="" loading="lazy">` : ""}<span><b>${esc(k.name)}</b>${k.description ? `<small class="lb-subtle"> ${esc(k.description)}</small>` : ""}</span></span></div>`).join("")}</div>` : "";
-    const layouts = pack.layouts?.length ? `<h4 class="group-title">Recommended Terrain Layouts</h4><div class="mc-maps">${pack.layouts.map(l => `<figure class="mc-map"><figcaption>${esc(l.disposition)} vs ${esc(l.other)} · Layout ${esc(l.layout)}</figcaption>${l.image ? `<img src="${l.image}" alt="${esc(l.disposition)} vs ${esc(l.other)}, layout ${esc(l.layout)}" loading="lazy">` : ""}</figure>`).join("")}</div>` : "";
+    const key = pack.key?.length ? `<h4 class="group-title" data-mp-sec="key">Deployment Card Key</h4><div class="mc-block">${pack.key.map(k => `<div class="mc-row mc-key"><span>${k.image ? `<img class="mc-icon" src="${k.image}" alt="" loading="lazy">` : ""}<span><b>${esc(k.name)}</b>${k.description ? `<small class="lb-subtle"> ${esc(k.description)}</small>` : ""}</span></span></div>`).join("")}</div>` : "";
+    const layouts = pack.layouts?.length ? `<h4 class="group-title" data-mp-sec="layouts">Recommended Terrain Layouts</h4><div class="mc-maps">${pack.layouts.map(l => `<figure class="mc-map"><figcaption>${esc(l.disposition)} vs ${esc(l.other)} · Layout ${esc(l.layout)}</figcaption>${l.image ? `<img src="${l.image}" alt="${esc(l.disposition)} vs ${esc(l.other)}, layout ${esc(l.layout)}" loading="lazy">` : ""}</figure>`).join("")}</div>` : "";
     return maps + key + layouts;
   }
-  if (tab === "twists") return pack.twists.map(t => `<article class="mc mc-twist"><header><h3>${esc(t.name)}</h3><span>Twist</span></header>${t.flavour ? `<p class="mc-flavour">${esc(t.flavour)}</p>` : ""}${t.text.split("\n").map(p => `<p>${rich(p)}</p>`).join("")}${t.note ? `<p class="mc-note"><b>Designer’s note:</b> ${esc(t.note)}</p>` : ""}</article>`).join("");
-  if (tab === "faq") return pack.faq.map(f => `<div class="mc-faq"><p><b>Q:</b> ${esc(f.q)}</p><p><b>A:</b> ${esc(f.a)}</p></div>`).join("") || `<p class="lb-subtle">No FAQ was found.</p>`;
+  if (tab === "twists") return pack.twists.map((t, i) => `<article class="mc mc-twist" data-mp-sec="w${i}"><header><h3>${esc(t.name)}</h3><span>Twist</span></header>${t.flavour ? `<p class="mc-flavour">${esc(t.flavour)}</p>` : ""}${t.text.split("\n").map(p => `<p>${rich(p)}</p>`).join("")}${t.note ? `<p class="mc-note"><b>Designer’s note:</b> ${esc(t.note)}</p>` : ""}</article>`).join("");
+  if (tab === "faq") return pack.faq.map((f, i) => `<div class="mc-faq" data-mp-sec="f${i}"><p><b>Q:</b> ${esc(f.q)}</p><p><b>A:</b> ${esc(f.a)}</p></div>`).join("") || `<p class="lb-subtle">No FAQ was found.</p>`;
   return "";
 }
 
 /** How many entries a section has, for the count badge next to it in the left list. */
 const sectionCount = (pack, k) => k === "battle" ? pack.sequence.length : (pack[k] || []).length;
 
-export { missionCard, sectionCount, TABS, tabHTML };
+/** What each section holds, for the boxes that unfold under it in the left list: [{ id, name, num }], where id is the
+ *  data-mp-sec the matching element carries in tabHTML, so a tap on the entry can scroll the page to it. */
+function sectionItems(pack, k) {
+  const named = (list, prefix) => (list || []).map((x, i) => ({ id: `${prefix}${i}`, name: x.name }));
+  if (k === "battle") return [...pack.sequence.map((s, i) => ({ id: `s${i}`, name: s.title, num: String(s.n) })), ...(pack.limits?.length ? [{ id: "limits", name: "Maximum VP" }] : [])];
+  if (k === "dispositions") return [{ id: "table", name: "Mission Grid" }, ...named(pack.dispositions, "d")];
+  if (k === "primaries") return named(pack.primaries, "p");
+  if (k === "secondaries") return named(pack.secondaries, "q");
+  if (k === "deployments") return [...named(pack.deployments, "m"), ...(pack.key?.length ? [{ id: "key", name: "Deployment Card Key" }] : []), ...(pack.layouts?.length ? [{ id: "layouts", name: "Recommended Terrain Layouts" }] : [])];
+  if (k === "twists") return named(pack.twists, "w");
+  if (k === "faq") return (pack.faq || []).map((f, i) => ({ id: `f${i}`, name: f.about || f.q }));
+  return [];
+}
+
+export { missionCard, sectionCount, sectionItems, TABS, tabHTML };

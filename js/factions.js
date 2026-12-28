@@ -1,15 +1,15 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.52";
-import { armyData } from "./army.js?v=9.52";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.52";
-import { factionMatches } from "./search.js?v=9.52";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.52";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.52";
-import { sectionCount, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.52";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.52";
-import { libraryHTML } from "./library.js?v=9.52";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.53";
+import { armyData } from "./army.js?v=9.53";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.53";
+import { factionMatches } from "./search.js?v=9.53";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.53";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.53";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.53";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.53";
+import { libraryHTML } from "./library.js?v=9.53";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -125,7 +125,7 @@ function openFactionFromLibrary(f) {
 }
 const missionDocs = () => state.docs.filter(d => d.kind === "missions" && d.structured?.missionPack).sort((a, b) => a.title.localeCompare(b.title));
 function openMissionFromLibrary(docId) {
-  fUI.back = fUI.bundle; fUI.mission = docId; fUI.missionTab = "battle"; fUI.open = false; fUI.home = false; fUI.bundle = null; fUI.rulesDoc = null; fUI.search = "";
+  fUI.back = fUI.bundle; fUI.mission = docId; fUI.missionTab = "battle"; fUI.mpOpen = new Set(["battle"]); fUI.open = false; fUI.home = false; fUI.bundle = null; fUI.rulesDoc = null; fUI.search = "";
   renderFactionsPage();
 }
 /** A Game Pack's box in the Library opens this: its contents split into Rules, Mission Packs and
@@ -361,12 +361,17 @@ function shrinkImage(file, maxW = 96, maxH = 96, type = "image/png") {
 }
 
 /** Left list: one box per section that has anything in it (Battle, Force Dispositions, Primary/Secondary
- *  Missions, Deployments, Twists, FAQ), built from the Core Rules reader's own section-title boxes (.rv-chapters >
- *  .rv-chbtn.section-title) so a mission pack looks and sizes like Core Rules. Each box carries its item count. */
+ *  Missions, Deployments, Twists, FAQ), built from the Core Rules reader's own section boxes (.rv-group >
+ *  .rv-chbtn.section-title) so a mission pack looks and sizes like Core Rules. A box unfolds into its entries
+ *  (.subchapter rows), and tapping an entry scrolls the page on the right to it, as a rule does in Core Rules. */
 function missionLeftHTML(pack) {
   const items = MISSION_TABS.filter(([k]) => sectionCount(pack, k));
-  return `<div class="rv-chapters">${items.map(([k, label]) => `<button type="button" class="rv-chbtn section-title${fUI.missionTab === k ? " on" : ""}" data-fp-mission="${esc(k)}">
-      <span class="rv-name">${esc(label)}</span><span class="rv-num">${sectionCount(pack, k)}</span></button>`).join("")}</div>`;
+  return `<div class="rv-chapters">${items.map(([k, label]) => {
+    const open = fUI.mpOpen.has(k);
+    return `<div class="rv-group${open ? " open" : ""}" data-group="${esc(k)}">
+      <button type="button" class="rv-chbtn section-title${fUI.missionTab === k ? " on" : ""}" data-fp-mission="${esc(k)}" aria-expanded="${open}"><span class="rv-name">${esc(label)}</span><span class="rv-num">${sectionCount(pack, k)}</span><span class="rv-chev" aria-hidden="true">›</span></button>
+      <div class="rv-fold"><div class="rv-foldin">${sectionItems(pack, k).map(it => `<button type="button" class="subchapter" data-mp-item="${esc(it.id)}" data-mp-tab="${esc(k)}"><span class="rv-name">${esc(it.name)}</span><span class="rv-num">${esc(it.num || "")}</span></button>`).join("")}</div></div></div>`;
+  }).join("")}</div>`;
 }
 /** Right pane: the open section in the Core Rules reader's page shape (.rv-page > .rv-sec: underlined title, then the
  *  content), the content wrapped in .mp-text, which sets the reading size the cards inside it follow. */
@@ -436,6 +441,7 @@ function renderFactionsPage() {
   if (fUI.mission) {
     const missionDoc = missions.find(d => d.id === fUI.mission), pack = missionDoc.structured.missionPack;
     if (!MISSION_TABS.some(([k]) => k === fUI.missionTab && sectionCount(pack, k))) fUI.missionTab = MISSION_TABS.find(([k]) => sectionCount(pack, k))?.[0] || "battle";
+    if (!fUI.mpOpen) fUI.mpOpen = new Set([fUI.missionTab]);
     // The same frame Core Rules gets (toolbar with a way back and the game's name, then the list and the reading
     // pane), and on a phone the same slim bar once a section is open.
     const game = [missionDoc.pack?.game || missionDoc.title, missionDoc.pack?.editionTag].filter(Boolean).join(" · ");
@@ -632,9 +638,9 @@ function rvLinkPage(read) {
   secs.forEach(sec => linkRules(sec, rvIndex, sec.dataset.rvSec));
 }
 /** Snaps the reading pane to a rule on the chapter page: no animation, the heading just arrives at the top. */
-function rvJump(read, key) {
-  const sec = read.querySelector(`[data-rv-sec="${CSS.escape(key)}"]`);
-  if (!sec || sec === read.querySelector("[data-rv-sec]")) { read.scrollTop = 0; return; }
+function rvJump(read, key, attr = "data-rv-sec") {
+  const sec = read.querySelector(`[${attr}="${CSS.escape(key)}"]`);
+  if (!sec || sec === read.querySelector(`[${attr}]`)) { read.scrollTop = 0; return; }
   let at;
   const go = () => {
     read.scrollTop += sec.getBoundingClientRect().top - read.getBoundingClientRect().top - parseFloat(getComputedStyle(read).paddingTop);
@@ -752,14 +758,19 @@ function wireFactionsPage() {
     if (bundleOpen) return openBundleFromLibrary(bundleOpen.dataset.bundleOpen);
     const rulesOpen = !e.target.closest(".lib-kebab") && e.target.closest("[data-rules-open]");
     if (rulesOpen) return openRulesFromLibrary(rulesOpen.dataset.rulesOpen);
-    const ms = e.target.closest("[data-fp-mission]");
-    if (ms) {
-      fUI.missionTab = ms.dataset.fpMission;
-      fUI.open = isPhone();
-      const left = view.querySelector(".fp-left"), keep = left?.scrollTop;
-      renderFactionsPage();
-      if (left) view.querySelector(".fp-left").scrollTop = keep;
-      view.querySelector(".fp-right").scrollTop = 0;
+    // A mission pack's contents work like Core Rules': a section box unfolds its entries, and an entry scrolls the page to it.
+    // On a phone a section box only folds and unfolds (the page takes the whole screen once an entry is chosen).
+    const ms = e.target.closest("[data-fp-mission]"), mi = !ms && e.target.closest("[data-mp-item]");
+    if (ms || mi) {
+      const tab = ms ? ms.dataset.fpMission : mi.dataset.mpTab;
+      const group = view.querySelector(`.rv-group[data-group="${CSS.escape(tab)}"]`);
+      const fold = on => { fUI.mpOpen[on ? "add" : "delete"](tab); group?.classList.toggle("open", on); group?.querySelector("[data-fp-mission]")?.setAttribute("aria-expanded", on); };
+      if (ms && (isPhone() || fUI.missionTab === tab)) { fold(!fUI.mpOpen.has(tab)); return; }
+      const left = view.querySelector(".fp-left"), keep = left?.scrollTop, changed = fUI.missionTab !== tab, wasOpen = fUI.open;
+      fUI.missionTab = tab; fUI.mpOpen.add(tab); fUI.open = isPhone();
+      if (changed || fUI.open !== wasOpen) { renderFactionsPage(); if (left) view.querySelector(".fp-left").scrollTop = keep; }
+      const read = view.querySelector(".rv-read");
+      if (mi) rvJump(read, mi.dataset.mpItem, "data-mp-sec"); else read.scrollTop = 0;
       return;
     }
     const wrEl = e.target.closest("[data-wr]");
