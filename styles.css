@@ -1173,6 +1173,8 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .mp-text .mc p, .mp-text .mc-row, .mp-text .mc-steps p, .mp-text .mc-faq p, .mp-text .mc-intro, .mp-text .mc-when, .mp-text .mc-table,
 .mp-text .mc .mc-flavour, .mp-text .mc .mc-intro { font-size: 18px; line-height: 1.6; }
 .mp-text .mc-drawn, .mp-text .mc-note { font-size: 18px !important; }
+/* The line above the Force Dispositions table is set to 16px, a step above the 15px secondary text. */
+.mp-text > .mc-hint { font-size: 16px; }
 .mp-text .mc > header h3 { font-size: 22px; }
 .mp-text .mc-step-h { font-size: 20px; }
 /* In the compact layout the reading pane is narrow (the section list takes half a tablet), so the larger text would be squeezed
