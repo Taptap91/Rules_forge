@@ -1,8 +1,8 @@
 /* RulesForge · excel.js
  * Reading a Game Pack .xlsx (one saved by the HTML2Excel converter, Excel or Numbers) and turning it into faction data.
  */
-import { tidyApostrophes } from "./faction-parser.js?v=9.57";
-import { titleCase } from "./text.js?v=9.57";
+import { tidyApostrophes } from "./faction-parser.js?v=9.58";
+import { titleCase } from "./text.js?v=9.58";
 
 /** Unzips an .xlsx: { path: Uint8Array }. Handles stored and deflated entries. */
 async function unzipEntries(buffer) {
@@ -189,9 +189,14 @@ function coreRulesFromWorkbook(book) {
   const sheet = sheetReader(book);
   const sections = [];
   const names = Object.keys(book), appendix = names.filter(n => /appendix/i.test(n));
-  for (const chapter of names.filter(n => !appendix.includes(n))) {
+  for (const sheetName of names.filter(n => !appendix.includes(n))) {
     let part = "";
-    for (const r of sheet(chapter)) {
+    const rows = sheet(sheetName);
+    // Excel cuts a sheet's name at 31 characters, so a long chapter name ("Monsters And Those Who Hunt Them") reads
+    // short in the sheet's tab; the chapter's own heading row has the whole name.
+    const full = rows.find(r => r.level === "Chapter")?.heading || "";
+    const chapter = sheetName.length >= 31 && full.length > sheetName.length && full.startsWith(sheetName.slice(0, 25)) ? full : sheetName;
+    for (const r of rows) {
       if (r.level === "Subchapter") part = r.heading;   // its own text (and pictures) still belong to it
       const box = r.level === "FAQ" || r.level === "Errata" || r.level === "FAQ/Errata";
       sections.push({ chapter, num: r.section || "", title: box ? `${r.heading} (${r.level})` : r.heading, part, text: r.text || "" });

@@ -7,7 +7,7 @@ its components. The folder a workbook sits in sets its kind:
     factions/    -> kind "faction"   (the faction is read from the workbook's own Datasheets sheet)
     core_rules/  -> kind "core"      (Core Rules)
     updates/     -> kind "updates"
-    chapter-approved/, the-maelstrom/, crusade-mission-packs/ -> kind "missions"  (Mission Pack workbooks, each in a
+    chapter-approved/, the-maelstrom/, crusade-mission-packs/ -> kind "missions"  (Mission Pack workbooks, or "companion" for a rules-style workbook, each in a
                          folder of its own with its images/ folder beside it). The folder's name, as a title, is the
                          section the Game Pack lists it under: "Chapter Approved", "The Maelstrom", "Crusade Mission
                          Packs". The older mission_packs/ still counts, as Chapter Approved.
@@ -77,10 +77,28 @@ def scan_bundle(bundle_dir: Path) -> list[Path]:
     return sorted(p for p in bundle_dir.rglob("*.xlsx") if not p.name.startswith("~$"))
 
 
+def is_mission_workbook(path: Path) -> bool:
+    """True for a Mission Pack workbook (cards and a battle sequence: it has a Primary Missions or Sequence sheet),
+    False for a page of rules text laid out by headings (Dominatus, the Crusade rules, the Crucible of Champions)."""
+    try:
+        book = openpyxl.load_workbook(path, read_only=True)
+    except Exception:
+        return True
+    try:
+        return bool({"Primary Missions", "Sequence"} & set(book.sheetnames))
+    finally:
+        book.close()
+
+
 def kind_for(path: Path, bundle_dir: Path) -> str:
-    """The kind a workbook has, from the folder it sits in (always, so a moved file is never left with an old kind)."""
+    """The kind a workbook has, from the folder it sits in (always, so a moved file is never left with an old kind).
+    The Mission Pack folders (chapter-approved/ and the like) hold both Mission Packs and rules-style documents, which
+    the app reads the way it reads an Event Companion ("companion"), so those are told apart by their sheets."""
     folders = path.relative_to(bundle_dir).parts[:-1]
-    return KIND_BY_FOLDER.get(folders[0].lower() if folders else "", "collection")
+    kind = KIND_BY_FOLDER.get(folders[0].lower() if folders else "", "collection")
+    if kind == "missions" and not is_mission_workbook(path):
+        return "companion"
+    return kind
 
 
 def mission_section(folders) -> str:
@@ -104,7 +122,7 @@ def default_component(rel: str, path: Path, bundle_dir: Path) -> dict:
         item["title"] = title_from_slug(path.stem)
         if kind == "collection":
             item["section"] = title_from_slug(folders[0]) if folders else ""
-        elif kind == "missions":
+        elif kind in ("missions", "companion"):
             item["section"] = mission_section(folders)
     item.update({"version": "", "description": "", "file": rel, "sizeKB": 0})
     return item
@@ -134,9 +152,10 @@ def build() -> dict:
             path = found[rel]
             item = dict(old_components.get(rel) or default_component(rel, path, bundle_dir))
             item["file"] = rel
-            if item.get("kind") == "missions" and not item.get("section"):      # entries made before sections existed
-                item["section"] = mission_section(path.relative_to(bundle_dir).parts[:-1])
             item["kind"] = kind_for(path, bundle_dir)
+            folder_kind = KIND_BY_FOLDER.get((path.relative_to(bundle_dir).parts or ("",))[0].lower())
+            if folder_kind == "missions" and not item.get("section"):      # a Mission Pack folder's items are listed by folder
+                item["section"] = mission_section(path.relative_to(bundle_dir).parts[:-1])
             item["version"] = file_version(path)
             item["sizeKB"] = max(1, round(path.stat().st_size / 1024))
             components.append(item)

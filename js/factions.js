@@ -1,15 +1,15 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.57";
-import { armyData } from "./army.js?v=9.57";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.57";
-import { factionMatches } from "./search.js?v=9.57";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.57";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.57";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.57";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.57";
-import { libraryHTML } from "./library.js?v=9.57";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.58";
+import { armyData } from "./army.js?v=9.58";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.58";
+import { factionMatches } from "./search.js?v=9.58";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.58";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.58";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.58";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.58";
+import { libraryHTML } from "./library.js?v=9.58";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -179,7 +179,12 @@ function bundleSectionsHTML(bundleId) {
   // A companion filed under the Kill Teams section (a kill team dropped as a ready-made chapter workbook, which can
   // only ever be kind "companion") is a team, not an Expansion, so it's kept out of comps here and folded into
   // teamList below instead.
-  const comps = docs.filter(d => d.kind === "companion" && d.pack?.section !== "Kill Teams");
+  // A rules-style document filed in one of the Mission Pack folders (Crusade Mission Packs, The Maelstrom, Dominatus under
+  // Chapter Approved) is listed with that folder's boxes, so it is kept out of the companion lists here.
+  const SECTION_ORDER = ["Chapter Approved", "The Maelstrom", "Crusade Mission Packs"];
+  const inFolderGroup = d => d.kind === "companion" && SECTION_ORDER.includes(d.pack?.section);
+  const comps = docs.filter(d => d.kind === "companion" && d.pack?.section !== "Kill Teams" && !inFolderGroup(d));
+  const folderDocs = docs.filter(inFolderGroup);
   const teamCompanions = docs.filter(d => d.kind === "companion" && d.pack?.section === "Kill Teams");
   const rank = d => [/event companion/i, /doubles/i, /teams/i].findIndex(r => r.test(d.title)) + 1 || 9;
   const dominatus = comps.filter(d => /dominatus/i.test(d.title)).sort((a, b) => a.title.localeCompare(b.title));
@@ -226,9 +231,8 @@ function bundleSectionsHTML(bundleId) {
   // A Game Pack's Mission Pack workbooks are listed under the section of the folder they sit in (Chapter Approved, The
   // Maelstrom, Crusade Mission Packs - see tools/build_pack_index.py), in that order; one with no section, or a
   // section of its own, still gets a group rather than going missing. Kill Team keeps its single Scenarios group.
-  const SECTION_ORDER = ["Chapter Approved", "The Maelstrom", "Crusade Mission Packs"];
   const missionSections = new Map(SECTION_ORDER.map(s => [s, []]));
-  for (const d of missions) {
+  for (const d of [...missions, ...folderDocs].sort((a, b) => a.title.localeCompare(b.title))) {
     const s = d.pack?.section || "Chapter Approved";
     if (!missionSections.has(s)) missionSections.set(s, []);
     missionSections.get(s).push(d);
@@ -236,7 +240,7 @@ function bundleSectionsHTML(bundleId) {
   const companionFlags = (isKT ? comps : dominatus).map(d => companionCard(d, "flag"));
   const scenarios = [...missions.map(missionCard), ...companionFlags].join("");
   const missionGroups = isKT ? column("bs-mis", "Scenarios / Missions", scenarios)
-    : [...missionSections].map(([label, ds]) => column("bs-mis", label, [...ds.map(missionCard), ...(label === "Chapter Approved" ? companionFlags : [])].join(""))).join("");
+    : [...missionSections].map(([label, ds]) => column("bs-mis", label, [...ds.map(d => d.kind === "companion" ? companionCard(d, "flag") : missionCard(d)), ...(label === "Chapter Approved" ? companionFlags : [])].join(""))).join("");
   return `<div class="fp-banner"><div class="fp-banner-text">${HOME_LINK}<div class="fp-banner-kicker">Pack Contents</div><div class="fp-banner-name">${esc(title)}</div></div></div>${searchBarHTML("this Game Pack")}
     <div class="fp-bundle-sections">
       <div class="bs-groups">
