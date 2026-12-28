@@ -80,14 +80,6 @@
           "sizeKB": 82
         },
         {
-          "kind": "core",
-          "title": "Core Rules",
-          "version": "21118ad1f5ab",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/core_rules/core rules.xlsx",
-          "sizeKB": 108
-        },
-        {
           "kind": "faction",
           "title": "Adeptus Mechanicus Codex",
           "faction": "Adeptus Mechanicus",
@@ -368,7 +360,7 @@
         },
         {
           "kind": "companion",
-          "title": "Crucible Of Champions",
+          "title": "Crucible of Champions",
           "section": "The Maelstrom",
           "version": "236593c6baac",
           "description": "",
@@ -423,10 +415,10 @@
         {
           "kind": "core",
           "title": "Core Rules",
-          "version": "4a071d11805e",
+          "version": "21118ad1f5ab",
           "description": "",
-          "file": "warhammer-40k-11th-edition/core_rules/crusade-rules/crusade-rules.xlsx",
-          "sizeKB": 20
+          "file": "warhammer-40k-11th-edition/core-rules/core-rules.xlsx",
+          "sizeKB": 108
         }
       ],
       "profile": {
