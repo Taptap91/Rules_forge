@@ -714,8 +714,10 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
    bottom line. It sits in a slot 30px wider than it is tall, centred in that slot, so every symbol's centre lines up
    whatever its shape; a wide image can use the full slot width. */
 .fp-banner { --mark-gap: 5px; --mark-w: 131px; }   /* 101px tall on desktop + 30px */
-.fp-banner:has(> .fp-banner-mark) { padding-right: calc(30px + var(--mark-w) + 20px); }
-.fp-banner-mark { position: absolute; right: 30px; top: var(--mark-gap); bottom: calc(var(--mark-gap) + 2px); height: calc(100% - 2 * var(--mark-gap) - 2px); width: var(--mark-w); object-fit: contain; object-position: center; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--c1) 60%, transparent)); }
+/* The symbol sits 56px from the right edge on every screen and has 4px of padding above and below, which shrinks the
+   image inside its slot. The banner's text keeps clear of it by the same 56px plus the slot and a gap. */
+.fp-banner:has(> .fp-banner-mark) { padding-right: calc(56px + var(--mark-w) + 20px); }
+.fp-banner-mark { position: absolute; right: 56px; padding: 4px 0; top: var(--mark-gap); bottom: calc(var(--mark-gap) + 2px); height: calc(100% - 2 * var(--mark-gap) - 2px); width: var(--mark-w); object-fit: contain; object-position: center; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--c1) 60%, transparent)); }
 .fp-banner-text { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fp-banner-kicker { font: 700 11px/1 var(--font); letter-spacing: .16em; text-transform: uppercase; color: #000; color: rgba(0, 0, 0, 0); }
 .fp-banner-name { font: 700 30px/1.05 Georgia, "Iowan Old Style", "Palatino Linotype", serif; letter-spacing: .01em; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.55); overflow-wrap: anywhere; }
@@ -727,8 +729,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
   .fp-banner-name { font-size: 24px; }
   .fp-banner-counts { font-size: 15px; }
   .fp-banner { --mark-w: 112px; }   /* 82px tall on phones + 30px */
-  .fp-banner:has(> .fp-banner-mark) { padding-right: calc(16px + var(--mark-w) + 12px); }
-  .fp-banner-mark { right: 16px; }
+  .fp-banner:has(> .fp-banner-mark) { padding-right: calc(56px + var(--mark-w) + 12px); }
 }
 
 /* Parts of an army rule ("[Name] Ability" rules) shown under it on datasheets. */
@@ -908,7 +909,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
   .fp-unitbanner.compact .fp-banner-name { font-size: 19px; }
   .fp-unitbanner.compact .fp-bannerback { min-height: 30px; padding: 3px 12px; }
   .fp-unitbanner.compact { --mark-w: 72px; }
-  .fp-unitbanner.compact:has(> .fp-banner-mark) { padding-right: calc(16px + 72px + 12px); }
+  .fp-unitbanner.compact:has(> .fp-banner-mark) { padding-right: calc(56px + 72px + 12px); }
   .fp-unitbanner:has(> .fp-banner-mark) { transition: padding .28s ease; }
   #view-factions.fp-unitmode .fp-shell.show-detail .fp-right { padding-top: 14px; }
 }
