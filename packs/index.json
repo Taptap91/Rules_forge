@@ -323,15 +323,6 @@
         },
         {
           "kind": "missions",
-          "title": "Warhammer Teams",
-          "version": "72de7a01cd63",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-teams/warhammer-teams.xlsx",
-          "sizeKB": 33,
-          "section": "Chapter Approved"
-        },
-        {
-          "kind": "missions",
           "title": "Mission Deck 2026 27",
           "version": "e48314837348",
           "description": "",
