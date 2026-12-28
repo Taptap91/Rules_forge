@@ -223,15 +223,6 @@
         },
         {
           "kind": "faction",
-          "title": "Black Templars Supplement",
-          "faction": "Black Templars",
-          "version": "828f1adb2c6e",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/factions/black-templars.xlsx",
-          "sizeKB": 196
-        },
-        {
-          "kind": "faction",
           "title": "Blood Angels Supplement",
           "faction": "Blood Angels",
           "version": "a38f17205785",
