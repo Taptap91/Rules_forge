@@ -220,15 +220,6 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/world-eaters.xlsx",
           "sizeKB": 49
-        },
-        {
-          "kind": "faction",
-          "title": "Space Marines Codex",
-          "faction": "Space Marines",
-          "version": "3da43e18ea29",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/factions/space-marines.xlsx",
-          "sizeKB": 222
         }
       ],
       "profile": {
