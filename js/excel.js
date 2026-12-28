@@ -1,8 +1,8 @@
 /* RulesForge · excel.js
  * Reading a Game Pack .xlsx (one saved by the HTML2Excel converter, Excel or Numbers) and turning it into faction data.
  */
-import { tidyApostrophes } from "./faction-parser.js?v=9.48";
-import { titleCase } from "./text.js?v=9.48";
+import { tidyApostrophes } from "./faction-parser.js?v=9.49";
+import { titleCase } from "./text.js?v=9.49";
 
 /** Unzips an .xlsx: { path: Uint8Array }. Handles stored and deflated entries. */
 async function unzipEntries(buffer) {
@@ -254,7 +254,7 @@ function missionPackFromWorkbook(book, image = p => p) {
   const rolls = new Map();
   for (const r of sheet("Twist Table")) (rolls.get(r.twist) || rolls.set(r.twist, []).get(r.twist)).push({ roll: r.roll || "", result: r.result || "" });
   return {
-    title: info.title || "", edition: info.edition || "", intro: info.intro || "", sequence, limits, dispositions,
+    name: info.title || "", title: info.title || "", edition: info.edition || "", intro: info.intro || "", sequence, limits, dispositions,
     primaries: sheet("Primary Missions").map(r => card(r, "Primary")),
     secondaries: sheet("Secondary Missions").map(r => card(r, "Secondary")),
     deployments: sheet("Deployments").map(r => ({ name: r.deployment || "", image: pic(r.map) })),

@@ -1163,20 +1163,21 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .mc-icon { flex: none; width: 40px; height: 40px; object-fit: contain; align-self: center; }
 .mc-key > span { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .mc-map > img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
-/* Mission Pack screen reads like the Core Rules reader (see ".rv-read .fp-text" below): reading text 18px with 1.6 line height,
-   the open section's title 28px, the section list 20px like its chapters, and card and step titles a step above the text.
-   Tags, labels and VP badges keep their own sizes. The !important matches the one on .mc-drawn/.mc-note above. */
-.mp-left .fp-iname { font-size: 20px; }
-.mp-read .fp-head h2 { font-size: 28px; line-height: 1.2; }
-.mp-read .mc p, .mp-read .mc-row, .mp-read .mc-steps p, .mp-read .mc-faq p, .mp-read .mc-intro, .mp-read .mc-when, .mp-read .mc-table,
-.mp-read .mc .mc-flavour, .mp-read .mc .mc-intro { font-size: 18px; line-height: 1.6; }
-.mp-read .mc-drawn, .mp-read .mc-note { font-size: 18px !important; }
-.mp-read .mc > header h3 { font-size: 22px; }
-.mp-read .mc-step-h { font-size: 20px; }
-/* On a phone the larger text would be squeezed into a narrow column beside its VP badges, so the badges drop below it. */
-@media (max-width: 760px) {
-  .mp-read .mc-row { flex-wrap: wrap; row-gap: 6px; }
-  .mp-read .mc-row > span:first-child { flex: 1 1 100%; }
+/* Mission Pack screen is built on the Core Rules reader's frame (.rv-shell, .rv-list, .rv-read - see "A rules document" below), so
+   its toolbar, section boxes, page title and padding come from there. What that frame styles through .fp-text, this does for the
+   cards: reading text 18px with 1.6 line height, cards 14px apart, card and step titles a step above the text. Tags, labels and
+   VP badges keep their own sizes. The !important matches the one on .mc-drawn/.mc-note above. */
+.mp-text { display: flex; flex-direction: column; gap: 14px; font-size: 18px; line-height: 1.6; }
+.mp-text .mc p, .mp-text .mc-row, .mp-text .mc-steps p, .mp-text .mc-faq p, .mp-text .mc-intro, .mp-text .mc-when, .mp-text .mc-table,
+.mp-text .mc .mc-flavour, .mp-text .mc .mc-intro { font-size: 18px; line-height: 1.6; }
+.mp-text .mc-drawn, .mp-text .mc-note { font-size: 18px !important; }
+.mp-text .mc > header h3 { font-size: 22px; }
+.mp-text .mc-step-h { font-size: 20px; }
+/* In the compact layout the reading pane is narrow (the section list takes half a tablet), so the larger text would be squeezed
+   into a thin column beside its VP badges; the badges drop below it instead. */
+@media (max-width: 1279px), (pointer: coarse) and (max-width: 1400px) {
+  .mp-text .mc-row { flex-wrap: wrap; row-gap: 6px; }
+  .mp-text .mc-row > span:first-child { flex: 1 1 100%; }
 }
 .mc-faq { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
 .mc-faq p { margin: 0; font-size: 14px; line-height: 1.5; }
@@ -1572,6 +1573,8 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
    rules column (a few long names wrap there). */
 .fp-left.rv-list { flex: 0 0 min(530px, 50%); padding: 0 0 40px; gap: 0; }
 .rv-list .fp-search-wrap { position: sticky; top: 0; z-index: 1; flex: none; padding: 12px 12px 8px; background: var(--bg); border: 0; }
+/* A list with no search bar above it (a Mission Pack's sections) gets the bar's top room, so its first box clears the toolbar. */
+.rv-list > .rv-chapters:first-child { padding-top: 12px; }
 .rv-chapters { display: flex; flex-direction: column; padding: 0 8px; }
 .rv-chbtn, .subchapter { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-radius: var(--radius); background: none; color: var(--text); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 .rv-chbtn { min-height: 36px; padding: 8px 10px; font-weight: 600; }

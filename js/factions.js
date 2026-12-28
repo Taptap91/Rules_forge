@@ -1,15 +1,15 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.48";
-import { armyData } from "./army.js?v=9.48";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.48";
-import { factionMatches } from "./search.js?v=9.48";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.48";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.48";
-import { sectionCount, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.48";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.48";
-import { libraryHTML } from "./library.js?v=9.48";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.49";
+import { armyData } from "./army.js?v=9.49";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.49";
+import { factionMatches } from "./search.js?v=9.49";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.49";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.49";
+import { sectionCount, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.49";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.49";
+import { libraryHTML } from "./library.js?v=9.49";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -360,24 +360,19 @@ function shrinkImage(file, maxW = 96, maxH = 96, type = "image/png") {
   });
 }
 
-/** A mission pack's own banner: the same kicker/name/kicker shell as Core Rules' banner (rulesBannerHTML
- *  in rules-viewer.js), driven by the doc's own Game Pack metadata — so every mission pack gets this
- *  layout automatically, including any future PDF upload, with nothing to set up per upload. The
- *  section counts this banner used to show are still visible as badges on each tab in missionLeftHTML. */
-function missionBannerHTML(doc, pack) {
-  const edition = doc.pack?.game ? doc.pack.editionTag : "";
-  return `<div class="fp-banner"><div class="fp-banner-text">${HOME_LINK}<div class="fp-banner-kicker">Mission Pack</div><div class="fp-banner-name">${esc(pack.name)}</div>${edition ? `<div class="fp-banner-kicker">${esc(edition)}</div>` : ""}</div></div>`;
-}
-/** Left list: one item per section that has anything in it (Battle, Force Dispositions, Primary/Secondary
- *  Missions, Deployments, Twists, FAQ) — the same left-list/right-detail shell a faction uses. */
+/** Left list: one box per section that has anything in it (Battle, Force Dispositions, Primary/Secondary
+ *  Missions, Deployments, Twists, FAQ), built from the Core Rules reader's own section-title boxes (.rv-chapters >
+ *  .rv-chbtn.section-title) so a mission pack looks and sizes like Core Rules. Each box carries its item count. */
 function missionLeftHTML(pack) {
   const items = MISSION_TABS.filter(([k]) => sectionCount(pack, k));
-  return `<div class="fp-items">${items.map(([k, label]) => `<button type="button" class="fp-item${fUI.missionTab === k ? " on" : ""}" data-fp-mission="${esc(k)}">
-      <span class="fp-iname">${esc(label)}</span><span class="fp-imeta">${sectionCount(pack, k)}</span></button>`).join("")}</div>`;
+  return `<div class="rv-chapters">${items.map(([k, label]) => `<button type="button" class="rv-chbtn section-title${fUI.missionTab === k ? " on" : ""}" data-fp-mission="${esc(k)}">
+      <span class="rv-name">${esc(label)}</span><span class="rv-num">${sectionCount(pack, k)}</span></button>`).join("")}</div>`;
 }
+/** Right pane: the open section in the Core Rules reader's page shape (.rv-page > .rv-sec: underlined title, then the
+ *  content), the content wrapped in .mp-text, which sets the reading size the cards inside it follow. */
 function missionRightHTML(pack) {
   const label = (MISSION_TABS.find(([k]) => k === fUI.missionTab) || [])[1] || "";
-  return `<div class="fp-head"><h2>${esc(label)}</h2></div>${missionTabHTML(pack, fUI.missionTab)}`;
+  return `<div class="rv-page"><section class="rv-sec"><div class="fp-head"><h2>${esc(label)}</h2></div><div class="mp-text">${missionTabHTML(pack, fUI.missionTab)}</div></section></div>`;
 }
 
 function renderFactionsPage() {
@@ -441,9 +436,15 @@ function renderFactionsPage() {
   if (fUI.mission) {
     const missionDoc = missions.find(d => d.id === fUI.mission), pack = missionDoc.structured.missionPack;
     if (!MISSION_TABS.some(([k]) => k === fUI.missionTab && sectionCount(pack, k))) fUI.missionTab = MISSION_TABS.find(([k]) => sectionCount(pack, k))?.[0] || "battle";
-    host.innerHTML = `${missionBannerHTML(missionDoc, pack)}<div class="fp-shell${fUI.open ? " show-detail" : ""}">
-        <div class="fp-left mp-left">${missionLeftHTML(pack)}</div>
-        <div class="fp-right mp-read" id="fpRight">${missionRightHTML(pack)}</div>
+    // The same frame Core Rules gets (toolbar with a way back and the game's name, then the list and the reading
+    // pane), and on a phone the same slim bar once a section is open.
+    const game = [missionDoc.pack?.game || missionDoc.title, missionDoc.pack?.editionTag].filter(Boolean).join(" · ");
+    const top = fUI.open && isPhone()
+      ? `<div class="fp-readbar"><button type="button" class="btn plain fp-readback" data-fp-back>‹ Sections</button><span class="fp-readname">${esc(missionDoc.title || pack.name)}</span></div>`
+      : `<header class="toolbar rv-toolbar"><button type="button" class="btn plain" data-fp-home>‹ Back</button><h1>${esc(missionDoc.title || pack.name)}</h1><span class="rv-game">${esc(game)}</span></header>`;
+    host.innerHTML = `${top}<div class="fp-shell rv-shell${fUI.open ? " show-detail" : ""}">
+        <div class="fp-left rv-list">${missionLeftHTML(pack)}</div>
+        <div class="fp-right rv-read" id="fpRight">${missionRightHTML(pack)}</div>
       </div>`;
     host.classList.add("fp-has-wide");
     applyAccent(host, "");
