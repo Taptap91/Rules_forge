@@ -33,7 +33,7 @@ Edits to `.js`/`.css`/`.html` take effect immediately on page reload.
 
 ## Conventions
 
-- Every import uses a `?v=9.59`-style cache-busting query string. When bumping the version, update
+- Every import uses a `?v=9.60`-style cache-busting query string. When bumping the version, update
   it everywhere alongside `APP_VERSION` in `core.js` and the version shown in the UI together.
 - `state` (from `core.js`) is the single source of in-memory truth; `DB` persists to IndexedDB.
   Don't introduce a second store.

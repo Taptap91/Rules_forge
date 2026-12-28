@@ -1016,7 +1016,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 
 /* 7.3: "Inv" over the save in the shield; hazard sign on army lists; weapon rows without options. */
 .fv-invshield span { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 14px; margin-top: -3px; }
-.fv-invshield small { font: 600 14px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.fv-invshield small { font: 600 12px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
 .lb-hazard { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; vertical-align: -3px; font-weight: 600; }
 .lb-wopt.fixed summary { padding-right: 70px !important; }
 @media (max-width: 1279px), (pointer: coarse) and (max-width: 1400px) { .lb-wopt.fixed .lb-wtitle { padding-right: 60px; } .lb-wopt.fixed > .lb-count { top: 16px; } }
