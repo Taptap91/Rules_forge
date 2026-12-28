@@ -147,7 +147,7 @@ const bundleDocs = bundleId => state.docs.filter(d => d.pack?.bundleId === bundl
  *  Game Pack's Factions section. Anything not listed (every Xenos faction, and any new one the app
  *  doesn't know yet) falls into Xenos. */
 const FACTION_GROUPS = [
-  ["Imperium", ["Adepta Sororitas", "Adeptus Custodes", "Adeptus Mechanicus", "Astra Militarum", "Black Templars", "Blood Angels", "Blood Ravens", "Dark Angels",
+  ["Imperium", ["Adepta Sororitas", "Adeptus Custodes", "Adeptus Mechanicus", "Astra Militarum", "Black Templars", "Blood Angels", "Dark Angels",
     "Deathwatch", "Grey Knights", "Imperial Agents", "Imperial Fists", "Imperial Knights", "Iron Hands", "Raven Guard", "Salamanders", "Space Marines",
     "Space Wolves", "Ultramarines", "White Scars"]],
   ["Chaos", ["Chaos Daemons", "Chaos Knights", "Chaos Space Marines", "Death Guard", "Emperor's Children", "Thousand Sons", "World Eaters"]],
