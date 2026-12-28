@@ -1,15 +1,15 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.56";
-import { armyData } from "./army.js?v=9.56";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.56";
-import { factionMatches } from "./search.js?v=9.56";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.56";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.56";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.56";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.56";
-import { libraryHTML } from "./library.js?v=9.56";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.57";
+import { armyData } from "./army.js?v=9.57";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.57";
+import { factionMatches } from "./search.js?v=9.57";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.57";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.57";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.57";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.57";
+import { libraryHTML } from "./library.js?v=9.57";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -215,25 +215,38 @@ function bundleSectionsHTML(bundleId) {
       ${st.img ? `<img class="lib-mark" src="${esc(st.img)}" alt="">` : ""}
       <div class="lib-text"><div class="lib-name">${esc(d.faction)}</div></div></div>`;
   };
-  // One titled column of boxes. Wide screens lay the columns side by side (see .bs-cols in styles.css).
-  const column = (cls, label, cards) => cards ? `<div class="fp-sgrp bs-col ${cls}"><div class="group-title">${esc(label)}</div><div class="lib-cards">${cards}</div></div>` : "";
+  // One titled group of boxes, stacked down the screen, each group's boxes four to a row (see .fp-faccards in styles.css).
+  const column = (cls, label, cards) => cards ? `<div class="fp-sgrp bs-col ${cls}"><div class="group-title">${esc(label)}</div><div class="lib-cards fp-faccards">${cards}</div></div>` : "";
   // Imperium / Chaos / Xenos only means something where the pack actually has factions in the first two.
   const facToggle = !teamList.some(d => groupFor(d) !== "Xenos") ? "" : `<div class="set-tabs fp-facgroup-tabs" role="tablist" aria-label="Faction group">
       ${["All", ...groups.map(([g]) => g)].map(g => `<button type="button" role="tab" class="set-tab${facGroup === g ? " on" : ""}" aria-selected="${facGroup === g}" data-fp-facgroup="${esc(g)}">${esc(g)}</button>`).join("")}
     </div>`;
   const teamCard = d => (d.kind === "faction" ? facCard(d) : companionCard(d, "users"));
   // A Kill Team's extra chapters are expansions to play, not event rules.
-  const scenarios = [...missions.map(missionCard), ...(isKT ? comps : dominatus).map(d => companionCard(d, "flag"))].join("");
+  // A Game Pack's Mission Pack workbooks are listed under the section of the folder they sit in (Chapter Approved, The
+  // Maelstrom, Crusade Mission Packs - see tools/build_pack_index.py), in that order; one with no section, or a
+  // section of its own, still gets a group rather than going missing. Kill Team keeps its single Scenarios group.
+  const SECTION_ORDER = ["Chapter Approved", "The Maelstrom", "Crusade Mission Packs"];
+  const missionSections = new Map(SECTION_ORDER.map(s => [s, []]));
+  for (const d of missions) {
+    const s = d.pack?.section || "Chapter Approved";
+    if (!missionSections.has(s)) missionSections.set(s, []);
+    missionSections.get(s).push(d);
+  }
+  const companionFlags = (isKT ? comps : dominatus).map(d => companionCard(d, "flag"));
+  const scenarios = [...missions.map(missionCard), ...companionFlags].join("");
+  const missionGroups = isKT ? column("bs-mis", "Scenarios / Missions", scenarios)
+    : [...missionSections].map(([label, ds]) => column("bs-mis", label, [...ds.map(missionCard), ...(label === "Chapter Approved" ? companionFlags : [])].join(""))).join("");
   return `<div class="fp-banner"><div class="fp-banner-text">${HOME_LINK}<div class="fp-banner-kicker">Pack Contents</div><div class="fp-banner-name">${esc(title)}</div></div></div>${searchBarHTML("this Game Pack")}
     <div class="fp-bundle-sections">
-      <div class="bs-cols">
+      <div class="bs-groups">
         ${column("bs-core", "Core Rules", core ? coreCard(core) : "")}
-        ${column("bs-mis", "Scenarios / Missions", scenarios)}
+        ${missionGroups}
         ${column("bs-upd", "Updates & FAQs", updates.map(updateCard).join(""))}
         ${column("bs-comp", "Tournament / Event Rules", isKT ? "" : events.map(d => companionCard(d)).join(""))}
         ${[...collections].filter(([label]) => !(isKT && label === "Kill Teams")).map(([label, ds]) => column("bs-ref", label, ds.map(d => companionCard(d, "book")).join(""))).join("")}
       </div>
-      ${teamList.length ? `<div class="fp-sgrp"><div class="group-title">Factions / Teams</div>${facToggle}<div class="lib-cards fp-faccards">${facs.length ? facs.map(teamCard).join("") : `<p class="fp-empty">Nothing in ${esc(facGroup)}.</p>`}</div></div>` : ""}
+      ${teamList.length ? `<div class="fp-sgrp"><div class="group-title">${isKT ? "Factions / Teams" : "Factions"}</div>${facToggle}<div class="lib-cards fp-faccards">${facs.length ? facs.map(teamCard).join("") : `<p class="fp-empty">Nothing in ${esc(facGroup)}.</p>`}</div></div>` : ""}
       <p class="fp-empty fp-search-none" hidden>Nothing in this Game Pack matches your search.</p>
     </div>`;
 }

@@ -1187,27 +1187,24 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .mc-faq p { margin: 0; font-size: 14px; line-height: 1.5; }
 .fv-flavour { margin: 0 0 8px; font-style: italic; color: var(--text-2); font-size: 15px; }
 
-/* ---------- A Game Pack's sections screen: titled columns that reflow with the width of the screen ---------- */
-/* Wide: Core Rules | Mission Packs (+ Dominatus) | Event Companions, three across, and the factions three across
-   below them. Medium: two columns (Event Companion + Teams on the left, Doubles on the right). Narrow: one. */
+/* ---------- A Game Pack's sections screen: titled groups stacked down the screen, boxes four to a row ---------- */
+/* Core Rules, Chapter Approved, The Maelstrom, Crusade Mission Packs, any others, then Factions. Each group's boxes sit four
+   across (10px between rows, 20px between boxes), then two, then one as the screen narrows. Titles are 16px and the box
+   icons and faction marks 48px here so four fit side by side; the Library's own boxes keep their sizes. */
 .fp-bundle-sections { container: bsec / inline-size; }
-.bs-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 20px; align-items: start; }
-.fp-faccards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 20px; }
+.bs-groups { display: flex; flex-direction: column; gap: 18px; }
+.fp-faccards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 20px; }
 .fp-faccards .fp-empty { grid-column: 1 / -1; }
 .bs-col[hidden] { display: none !important; }
-.bs-cols .lib-card, .fp-faccards .lib-card { padding-right: 22px; }
+.fp-faccards .lib-card { padding-right: 22px; }
+.fp-faccards .lib-name, .fp-faccards .lib-core .lib-name { font-size: 16px; }
+.fp-faccards .lib-mark { width: 48px; height: 48px; }
 @container bsec (max-width: 900px) {
-  .bs-cols, .fp-faccards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bs-comp, .bs-comp > .lib-cards { display: contents; }
-  .bs-comp > .group-title { grid-column: 1 / -1; margin-top: 6px; }
+  .fp-faccards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container bsec (max-width: 600px) {
-  .bs-cols, .fp-faccards { grid-template-columns: minmax(0, 1fr); }
+  .fp-faccards { grid-template-columns: minmax(0, 1fr); }
 }
-/* Kill Team's top row is four columns (Core Rules, Updates, FAQs, Expansions): four across, then two, then one as the space narrows. */
-.bs-cols.bs-kt { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@container bsec (max-width: 900px) { .bs-cols.bs-kt { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@container bsec (max-width: 600px) { .bs-cols.bs-kt { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Battle maps: every map, deployment or terrain, in the same frame, cropped to the board (js/map-crop.js) ---------- */
 .map-frame { width: 100%; max-width: 520px; margin: 0 auto; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--radius); background: #fff; }

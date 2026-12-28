@@ -7,8 +7,10 @@ its components. The folder a workbook sits in sets its kind:
     factions/    -> kind "faction"   (the faction is read from the workbook's own Datasheets sheet)
     core_rules/  -> kind "core"      (Core Rules)
     updates/     -> kind "updates"
-    chapter-approved/ -> kind "missions"  (Mission Pack workbooks - Mission Deck and the other Chapter Approved items -
-                         each in a folder of its own with its images/ folder beside it; the older mission_packs/ still counts)
+    chapter-approved/, the-maelstrom/, crusade-mission-packs/ -> kind "missions"  (Mission Pack workbooks, each in a
+                         folder of its own with its images/ folder beside it). The folder's name, as a title, is the
+                         section the Game Pack lists it under: "Chapter Approved", "The Maelstrom", "Crusade Mission
+                         Packs". The older mission_packs/ still counts, as Chapter Approved.
     any other    -> kind "collection", filed under a section named after that folder
 
 Each component's version is a short hash of its file, so changing a workbook is all it takes for the app to
@@ -34,7 +36,7 @@ PACKS = ROOT / "packs"
 INDEX = PACKS / "index.json"
 
 KIND_BY_FOLDER = {"factions": "faction", "core_rules": "core", "updates": "updates", "mission_packs": "missions",
-                  "chapter-approved": "missions"}
+                  "chapter-approved": "missions", "the-maelstrom": "missions", "crusade-mission-packs": "missions"}
 README = ("The Game Packs catalog. Generated from the files in the packs/ folders by tools/build_pack_index.py "
           "(run automatically by .github/workflows/update-pack-index.yml when a pack file changes). Titles, "
           "factions, descriptions and sections can be edited here by hand and are kept on the next run.")
@@ -81,6 +83,13 @@ def kind_for(path: Path, bundle_dir: Path) -> str:
     return KIND_BY_FOLDER.get(folders[0].lower() if folders else "", "collection")
 
 
+def mission_section(folders) -> str:
+    """The section a Mission Pack workbook is listed under: its folder's name as a title (the old mission_packs/
+    folder was where the Mission Deck lived, so it reads as Chapter Approved)."""
+    name = folders[0] if folders else ""
+    return "Chapter Approved" if name.lower() in ("", "mission_packs") else title_from_slug(name)
+
+
 def default_component(rel: str, path: Path, bundle_dir: Path) -> dict:
     """A new component's defaults, from the folder it sits in and its own workbook."""
     folders = path.relative_to(bundle_dir).parts[:-1]
@@ -95,6 +104,8 @@ def default_component(rel: str, path: Path, bundle_dir: Path) -> dict:
         item["title"] = title_from_slug(path.stem)
         if kind == "collection":
             item["section"] = title_from_slug(folders[0]) if folders else ""
+        elif kind == "missions":
+            item["section"] = mission_section(folders)
     item.update({"version": "", "description": "", "file": rel, "sizeKB": 0})
     return item
 
@@ -123,6 +134,8 @@ def build() -> dict:
             path = found[rel]
             item = dict(old_components.get(rel) or default_component(rel, path, bundle_dir))
             item["file"] = rel
+            if item.get("kind") == "missions" and not item.get("section"):      # entries made before sections existed
+                item["section"] = mission_section(path.relative_to(bundle_dir).parts[:-1])
             item["kind"] = kind_for(path, bundle_dir)
             item["version"] = file_version(path)
             item["sizeKB"] = max(1, round(path.stat().st_size / 1024))
