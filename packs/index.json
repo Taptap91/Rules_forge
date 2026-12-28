@@ -365,6 +365,15 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-teams/warhammer-teams.xlsx",
           "sizeKB": 36
+        },
+        {
+          "kind": "collection",
+          "title": "Crusade Rules",
+          "section": "Crusade Rules",
+          "version": "4a071d11805e",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/crusade-rules/crusade-rules.xlsx",
+          "sizeKB": 20
         }
       ],
       "profile": {
