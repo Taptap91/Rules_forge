@@ -323,14 +323,6 @@
         },
         {
           "kind": "missions",
-          "title": "Dominatus",
-          "version": "481d65a2b89f",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/chapter-approved/dominatus/dominatus.xlsx",
-          "sizeKB": 14
-        },
-        {
-          "kind": "missions",
           "title": "Warhammer Doubles",
           "version": "fe386ea58a6c",
           "description": "",
