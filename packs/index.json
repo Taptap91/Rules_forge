@@ -88,12 +88,11 @@
           "sizeKB": 108
         },
         {
-          "kind": "collection",
+          "kind": "missions",
           "title": "Mission Deck 2026 27",
-          "section": "Mission Deck 2026 27",
           "version": "e48314837348",
           "description": "",
-          "file": "warhammer-40k-11th-edition/mission deck 2026 27/mission deck 2026 27.xlsx",
+          "file": "warhammer-40k-11th-edition/mission_packs/mission deck 2026 27/mission deck 2026 27.xlsx",
           "sizeKB": 38
         }
       ],
