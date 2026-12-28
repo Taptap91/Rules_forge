@@ -309,8 +309,12 @@ a.btn { text-decoration: none; color: var(--text); }
 /* Keywords as outlined tags, starting under the weapon's name (same corner rounding as the faction buttons). */
 .fv-kws { display: flex; flex-wrap: wrap; gap: 4px 6px; }
 .fv-weapons .fv-wkw.fv-kws { grid-column: 1 / -1; padding: 4px 0 10px; }
-.fv-kw { display: inline-block; font-size: 11.5px; line-height: 1.5; color: var(--kw-t, var(--text-2)); padding: 1px 8px; border: 1px solid var(--kw-b, var(--border-strong)); border-radius: var(--radius); white-space: nowrap; }
+/* Keyword tags are 14px on every screen. text-box trims the line box to the capitals' top and the baseline, so the
+   6px above and below the text look the same; without trimming, the font's built-in space below the baseline makes the
+   bottom look deeper. Browsers that can't trim keep the old 1px padding, so the tags don't grow taller there. */
+.fv-kw { display: inline-block; font-size: 14px; line-height: 1.5; text-box: trim-both cap alphabetic; color: var(--kw-t, var(--text-2)); padding: 6px 8px; border: 1px solid var(--kw-b, var(--border-strong)); border-radius: var(--radius); white-space: nowrap; }
 .fv-kw.lb-buffkw { color: #64aaff; border-color: rgba(100,170,255,.45); }
+@supports not (text-box: trim-both cap alphabetic) { .fv-kw { padding-top: 1px; padding-bottom: 1px; } }
 
 /* Abilities: name in its own column so it's easy to find, rules text aligned beside it. */
 .fv-panel { container-type: inline-size; }
@@ -791,7 +795,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 
 /* Core abilities: tags styled like weapon keywords (same size, border and faction colours), each opening a popup. */
 .fv-core-tags { padding: 2px 0; }
-.fv-kw-btn { font: inherit; font-size: 11.5px; line-height: 1.5; background: transparent; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.fv-kw-btn { font: inherit; font-size: 14px; line-height: 1.5; background: transparent; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
 .fv-kw-btn:hover { background: color-mix(in srgb, var(--kw-b, var(--border-strong)) 22%, transparent); color: var(--text); }
 .fv-kw-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--kw-b, var(--border-strong)) 30%, transparent); color: var(--text); }
 .fv-kw-btn:focus-visible { outline: 2px solid var(--kw-b, var(--accent, #0a84ff)); outline-offset: 2px; }
@@ -943,7 +947,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
   .lb-wtitle { min-height: 54px; display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; padding-right: 150px; font-size: 15px; }
   .lb-wopt > .lb-count { top: 6px; }
   .lb-wkws { padding-top: 2px; gap: 8px; }
-  .lb-wkws .fv-kw { font-size: 14px; line-height: 1.2; padding: 7px 12px; border-radius: var(--radius); min-height: 34px; display: inline-flex; align-items: center; }
+  .lb-wkws .fv-kw { font-size: 14px; line-height: 1.2; padding: 7px 8px; border-radius: var(--radius); min-height: 34px; display: inline-flex; align-items: center; }
   .lb-enhopt { grid-template-columns: 32px minmax(0, 1fr); }
 }
 
