@@ -374,6 +374,15 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/crusade-rules/crusade-rules.xlsx",
           "sizeKB": 20
+        },
+        {
+          "kind": "companion",
+          "title": "Crucible Of Champions",
+          "section": "The Maelstrom",
+          "version": "236593c6baac",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/the-maelstrom/crucible-of-champions/crucible-of-champions.xlsx",
+          "sizeKB": 43
         }
       ],
       "profile": {
