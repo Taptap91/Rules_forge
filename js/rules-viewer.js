@@ -208,7 +208,7 @@ const seqHTML = (rows, opts) => `<div class="rf-seq">${rows.map(r => `<div class
 
 /** Text with "[image: images/x.png]" placeholder lines: the pictures sit in the pack's own images folder on GitHub and are shown
  *  in place between the paragraphs around them. */
-const IMG_BASE = "https://raw.githubusercontent.com/Taptap91/Rules_forge/restructure/multi-game-sitemap/packs/";
+const IMG_BASE = "https://raw.githubusercontent.com/Taptap91/Rules_forge/mission-pack-reader/packs/";
 function bodyHTML(text, bundleId, keepCaps, title, docDir) {
   const base = bundleId ? IMG_BASE + bundleId + "/" + (docDir ? docDir + "/" : "") : "";
   // A title inside a rule's text ("Moving in a Straight Line") is a line wholly in bold. It is marked so the reading pane can
