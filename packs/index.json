@@ -316,7 +316,7 @@
         {
           "kind": "missions",
           "title": "Mission Deck 2026 27",
-          "version": "e48314837348",
+          "version": "9852337df48d",
           "description": "",
           "file": "warhammer-40k-11th-edition/chapter-approved/mission-deck-2026-27/mission-deck-2026-27.xlsx",
           "sizeKB": 38,
@@ -326,7 +326,7 @@
           "kind": "companion",
           "title": "Dominatus",
           "section": "Chapter Approved",
-          "version": "a7e6e7b3d73d",
+          "version": "5b29d4baac14",
           "description": "",
           "file": "warhammer-40k-11th-edition/chapter-approved/dominatus/dominatus.xlsx",
           "sizeKB": 32
@@ -335,7 +335,7 @@
           "kind": "missions",
           "title": "Warhammer Doubles",
           "section": "Chapter Approved",
-          "version": "075575ef06f7",
+          "version": "e593746c2f56",
           "description": "",
           "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-doubles/warhammer-doubles.xlsx",
           "sizeKB": 35
@@ -344,7 +344,7 @@
           "kind": "missions",
           "title": "Warhammer Event Companion",
           "section": "Chapter Approved",
-          "version": "72d5c0650d97",
+          "version": "6e20336a3951",
           "description": "",
           "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-event-companion/warhammer-event-companion.xlsx",
           "sizeKB": 35
@@ -353,7 +353,7 @@
           "kind": "missions",
           "title": "Warhammer Teams",
           "section": "Chapter Approved",
-          "version": "1187c5747d0c",
+          "version": "3a9888670291",
           "description": "",
           "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-teams/warhammer-teams.xlsx",
           "sizeKB": 36
@@ -362,7 +362,7 @@
           "kind": "companion",
           "title": "Crucible of Champions",
           "section": "The Maelstrom",
-          "version": "236593c6baac",
+          "version": "c58d20c5e1b3",
           "description": "",
           "file": "warhammer-40k-11th-edition/the-maelstrom/crucible-of-champions/crucible-of-champions.xlsx",
           "sizeKB": 43
@@ -371,7 +371,7 @@
           "kind": "companion",
           "title": "Armageddon",
           "section": "Crusade Mission Packs",
-          "version": "864899f557c9",
+          "version": "0d8cd33ba178",
           "description": "",
           "file": "warhammer-40k-11th-edition/crusade-mission-packs/armageddon/armageddon.xlsx",
           "sizeKB": 59
@@ -380,7 +380,7 @@
           "kind": "companion",
           "title": "Nachmund Gauntlet",
           "section": "Crusade Mission Packs",
-          "version": "33b802af0467",
+          "version": "42e4c482e11f",
           "description": "",
           "file": "warhammer-40k-11th-edition/crusade-mission-packs/nachmund-gauntlet/nachmund-gauntlet.xlsx",
           "sizeKB": 55
@@ -389,7 +389,7 @@
           "kind": "companion",
           "title": "Pariah Nexus",
           "section": "Crusade Mission Packs",
-          "version": "134f6e5f6817",
+          "version": "7f065d5740c8",
           "description": "",
           "file": "warhammer-40k-11th-edition/crusade-mission-packs/pariah-nexus/pariah-nexus.xlsx",
           "sizeKB": 45
@@ -398,7 +398,7 @@
           "kind": "companion",
           "title": "Tyrannic War",
           "section": "Crusade Mission Packs",
-          "version": "957c24cf80a5",
+          "version": "5d642ede1cb2",
           "description": "",
           "file": "warhammer-40k-11th-edition/crusade-mission-packs/tyrannic-war/tyrannic-war.xlsx",
           "sizeKB": 40
@@ -406,7 +406,7 @@
         {
           "kind": "core",
           "title": "Core Rules",
-          "version": "21118ad1f5ab",
+          "version": "eeba164ca5d7",
           "description": "",
           "file": "warhammer-40k-11th-edition/core-rules/core-rules/core-rules.xlsx",
           "sizeKB": 108
@@ -415,7 +415,7 @@
           "kind": "companion",
           "title": "Crusade Rules",
           "section": "Core Rules",
-          "version": "4a071d11805e",
+          "version": "c5c7b554d0b6",
           "description": "",
           "file": "warhammer-40k-11th-edition/core-rules/crusade-rules/crusade-rules.xlsx",
           "sizeKB": 20

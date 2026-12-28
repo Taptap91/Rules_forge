@@ -71,8 +71,11 @@ def faction_in_workbook(path: Path) -> str:
     return ""
 
 
-def file_version(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+def file_version(path: Path, placement: str = "") -> str:
+    """A short hash of the workbook and of where the catalog files it (its path and section). Where it is filed is stored
+    with the installed copy, so moving a file or changing its section has to look like a new version too, or a Game Pack
+    update would skip it and leave the old placement showing."""
+    return hashlib.sha256(path.read_bytes() + placement.encode("utf-8")).hexdigest()[:12]
 
 
 def scan_bundle(bundle_dir: Path) -> list[Path]:
@@ -161,7 +164,7 @@ def build() -> dict:
             item["kind"] = kind_for(path, bundle_dir)
             if item["kind"] in ("missions", "companion") and not item.get("section"):    # listed by folder (see default_component)
                 item["section"] = default_component(rel, path, bundle_dir).get("section", "")
-            item["version"] = file_version(path)
+            item["version"] = file_version(path, "" if item["kind"] == "faction" else f"{rel}|{item.get('section') or ''}")
             item["sizeKB"] = max(1, round(path.stat().st_size / 1024))
             components.append(item)
         if components:
