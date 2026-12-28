@@ -8,10 +8,10 @@
  * entry added to packs/index.json. This module only handles the browsing/downloading side, once a bundle
  * is already published there.
  */
-import { $, DB, esc, icon, openSheet, state, toast } from "./core.js?v=9.63";
-import { importWorkbookBuffer } from "./library.js?v=9.63";
-import { renderAll, showView } from "./main.js?v=9.63";
-import { openBundleFromLibrary } from "./factions.js?v=9.63";
+import { $, DB, esc, icon, openSheet, state, toast } from "./core.js?v=9.64";
+import { importWorkbookBuffer } from "./library.js?v=9.64";
+import { renderAll, showView } from "./main.js?v=9.64";
+import { openBundleFromLibrary } from "./factions.js?v=9.64";
 
 /** Where the catalog and its files live: the repo's own local packs/ folder when running from a local dev
  *  server or opened straight from disk, otherwise this branch's own packs/ folder on GitHub - pinned to
@@ -220,11 +220,21 @@ async function downloadPack(bundle, row, body, mode = "update", only = null) {
     return [];
   }
   const total = toFetch.length;
+  // Progress is a fixed-width label and bar in the row's own corner (see .pk-progress), so the row doesn't change size
+  // as the count changes. The bar's width is a CSS variable (--p, a percentage) that eases to each new value, and it
+  // is moved in three steps per file (started, downloaded, installed) so it keeps creeping while a big file loads.
+  chip.classList?.add("pk-progress");
+  if (chip.innerHTML !== undefined) chip.innerHTML = `<span class="pk-count"></span><span class="pk-bar"><span class="pk-fill"></span></span>`;
+  const countEl = chip.querySelector?.(".pk-count"), fillEl = chip.querySelector?.(".pk-fill");
+  const progress = (word, i, step) => {
+    if (countEl) countEl.textContent = `${word} ${i + 1} of ${total}…`;
+    fillEl?.style.setProperty("--p", String(Math.round(((i + step) / total) * 1000) / 10));
+  };
   const failures = [];
   const gone = [];   // listed in the catalog but no longer published (404): reported apart from real failures
   for (let i = 0; i < total; i++) {
     const c = toFetch[i];
-    chip.textContent = `Downloading ${i + 1} of ${total}…`;
+    progress("Downloading", i, 0.4);
     // Cache-busted by the component's own version, not a fresh one every time: a download of a version
     // already fetched by someone else can still come from the CDN's cache, but a volunteer bumping a
     // component's version (as updating its file should) always reaches GitHub for the new one rather
@@ -241,7 +251,7 @@ async function downloadPack(bundle, row, body, mode = "update", only = null) {
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
       const buffer = await res.arrayBuffer();
       stage = "Installing";
-      chip.textContent = `Installing ${i + 1} of ${total}…`;
+      progress("Installing", i, 0.8);
       await importWorkbookBuffer(buffer, c.file.split("/").pop(), {
         title: c.title,
         kind: c.kind,
@@ -257,6 +267,7 @@ async function downloadPack(bundle, row, body, mode = "update", only = null) {
       failures.push(failure);
       console.error(`[RulesForge] Game Pack install failed: ${bundle.title} / ${c.title} (${c.file})`, failure, err);
     }
+    fillEl?.style.setProperty("--p", String(Math.round(((i + 1) / total) * 1000) / 10));
   }
   renderAll();
   const listed = total - gone.length;   // files the catalog lists and still publishes

@@ -455,6 +455,19 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .pk-name { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pk-meta { font-size: 15px; color: var(--text-2); }
 .pk-get { flex: none; font-size: 16px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+/* While a Game Pack downloads, the row's trailing label becomes a fixed-width status line over a bar, so the row keeps
+   its size whatever the count says. The fill's width is --p (a percentage, set in packs.js) and eases to each new value. */
+.pk-get.pk-progress { width: 176px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600; color: var(--text-2); }
+.pk-progress .pk-count { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk-progress .pk-bar { display: block; height: 6px; border-radius: 999px; background: var(--control); overflow: hidden; }
+.pk-progress .pk-fill { display: block; height: 100%; width: calc(var(--p, 0) * 1%); border-radius: 999px; background: var(--accent); transition: width 1.2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .pk-progress .pk-fill { transition: none; } }
+/* On a phone there isn't room beside the name for 176px: the status drops under it and spans the row, so the row changes
+   size once when the download starts and not again as the count changes. */
+@media (max-width: 760px) {
+  .pk-head:has(.pk-progress) { flex-wrap: wrap; }
+  .pk-get.pk-progress { width: 100%; flex: 1 0 100%; }
+}
 .pk-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: 2px 7px; border-radius: var(--radius); background: var(--control); color: var(--text-2); }
 .pk-tag-new { background: var(--accent-soft); color: var(--accent); }
 /* Bundles stacked on the catalog sheet: a divider between one bundle's row and the next. */
