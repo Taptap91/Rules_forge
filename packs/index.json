@@ -243,10 +243,91 @@
           "kind": "faction",
           "title": "Space Marines Codex",
           "faction": "Space Marines",
-          "version": "b8e00c1c1520",
+          "version": "4ad6c383787b",
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/space-marines.xlsx",
-          "sizeKB": 193
+          "sizeKB": 115
+        },
+        {
+          "kind": "faction",
+          "title": "Dark Angels Codex",
+          "faction": "Dark Angels",
+          "version": "1083f7a97ab9",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/dark-angels.xlsx",
+          "sizeKB": 131
+        },
+        {
+          "kind": "faction",
+          "title": "Deathwatch Codex",
+          "faction": "Deathwatch",
+          "version": "f8e9d0f75ad7",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/deathwatch.xlsx",
+          "sizeKB": 129
+        },
+        {
+          "kind": "faction",
+          "title": "Imperial Fists Codex",
+          "faction": "Imperial Fists",
+          "version": "7972e0f5c0ba",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/imperial-fists.xlsx",
+          "sizeKB": 118
+        },
+        {
+          "kind": "faction",
+          "title": "Iron Hands Codex",
+          "faction": "Iron Hands",
+          "version": "5501e2424509",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/iron-hands.xlsx",
+          "sizeKB": 118
+        },
+        {
+          "kind": "faction",
+          "title": "Raven Guard Codex",
+          "faction": "Raven Guard",
+          "version": "5bbf8a206479",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/raven-guard.xlsx",
+          "sizeKB": 118
+        },
+        {
+          "kind": "faction",
+          "title": "Salamanders Codex",
+          "faction": "Salamanders",
+          "version": "b11cabd8a9c5",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/salamanders.xlsx",
+          "sizeKB": 118
+        },
+        {
+          "kind": "faction",
+          "title": "Space Wolves Codex",
+          "faction": "Space Wolves",
+          "version": "1c07b8cae92e",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/space-wolves.xlsx",
+          "sizeKB": 134
+        },
+        {
+          "kind": "faction",
+          "title": "Ultramarines Codex",
+          "faction": "Ultramarines",
+          "version": "082209206cbf",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/ultramarines.xlsx",
+          "sizeKB": 123
+        },
+        {
+          "kind": "faction",
+          "title": "White Scars Codex",
+          "faction": "White Scars",
+          "version": "40ef8f5b6838",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/white-scars.xlsx",
+          "sizeKB": 118
         }
       ],
       "profile": {
