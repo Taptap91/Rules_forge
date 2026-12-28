@@ -37,8 +37,8 @@
  *  Rule 7  The theme travels with the faction's Excel file (About sheet: faction, colours, symbol), so a pack shared as
  *          Excel looks the same as the PDF it came from.
  */
-import { KNOWN_FACTIONS } from "./core.js?v=9.54";
-import { normName } from "./text.js?v=9.54";
+import { KNOWN_FACTIONS } from "./core.js?v=9.55";
+import { normName } from "./text.js?v=9.55";
 
 const PACK_RULES_VERSION = 1;
 const KIT_DIR = "packs/warhammer-40k-11th-edition/factions-kit/faction_icons/";
@@ -215,7 +215,11 @@ const tidyName = raw => String(raw || "").replace(/[_]+/g, " ").replace(NOISE, "
   .replace(/\b\w/g, c => c.toUpperCase());
 
 /** Rule 2: which faction a pack is, from its contents first. */
-function packFaction({ datasheets = [], title = "", fileName = "", typed = "" }) {
+function packFaction({ datasheets = [], title = "", fileName = "", typed = "", trustTyped = false }) {
+  // A Game Pack's catalog entry names its faction by hand, and that is the name to use when it is an official faction.
+  // Chapter workbooks (Black Templars, Blood Angels, ...) are built from the Space Marines datasheets page, so their
+  // datasheets all carry the same keywords and would otherwise all come out under one name, each replacing the last.
+  if (trustTyped) { const named = canonicalFaction(typed); if (named) return named; }
   const counts = new Map();
   for (const ds of datasheets) {
     const seen = new Set();

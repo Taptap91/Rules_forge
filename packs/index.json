@@ -223,8 +223,8 @@
         },
         {
           "kind": "faction",
-          "title": "Space Marines Codex",
-          "faction": "Space Marines",
+          "title": "Black Templars Supplement",
+          "faction": "Black Templars",
           "version": "828f1adb2c6e",
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/black-templars.xlsx",
@@ -232,8 +232,8 @@
         },
         {
           "kind": "faction",
-          "title": "Space Marines Codex",
-          "faction": "Space Marines",
+          "title": "Blood Angels Supplement",
+          "faction": "Blood Angels",
           "version": "a38f17205785",
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/blood-angels.xlsx",

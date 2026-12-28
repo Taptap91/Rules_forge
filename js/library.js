@@ -1,14 +1,14 @@
 /* RulesForge · library.js
  * Library page: the document list — everything in it comes from a downloaded Game Pack (packs.js).
  */
-import { DB, esc, icon, kebabIcon, KINDS, KNOWN_FACTIONS, openPopMenu, state, toast, uid } from "./core.js?v=9.54";
-import { factionStyle } from "./factions.js?v=9.54";
-import { structuredToLibrary } from "./datasheets.js?v=9.54";
-import { readXlsx, structuredFromWorkbook, coreRulesFromWorkbook, missionPackFromWorkbook } from "./excel.js?v=9.54";
-import { IMG_BASE } from "./rules-viewer.js?v=9.54";
-import { editionLabel, effectiveRules, isReferenceDoc, isRulesDoc } from "./rules-doc.js?v=9.54";
-import { factionMatches } from "./search.js?v=9.54";
-import { packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=9.54";
+import { DB, esc, icon, kebabIcon, KINDS, KNOWN_FACTIONS, openPopMenu, state, toast, uid } from "./core.js?v=9.55";
+import { factionStyle } from "./factions.js?v=9.55";
+import { structuredToLibrary } from "./datasheets.js?v=9.55";
+import { readXlsx, structuredFromWorkbook, coreRulesFromWorkbook, missionPackFromWorkbook } from "./excel.js?v=9.55";
+import { IMG_BASE } from "./rules-viewer.js?v=9.55";
+import { editionLabel, effectiveRules, isReferenceDoc, isRulesDoc } from "./rules-doc.js?v=9.55";
+import { factionMatches } from "./search.js?v=9.55";
+import { packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=9.55";
 
 /** Imports one Game Pack workbook - every Game Pack download (packs.js) goes through this. A "core" component
  *  (the Core Rules workbook) is read by coreRulesFromWorkbook; a "missions" component (the Mission Pack workbook) by missionPackFromWorkbook; every other workbook is a faction, read by
@@ -22,7 +22,7 @@ async function importWorkbookBuffer(buffer, fileName, { faction = "", pack = nul
   const niceName = titleOverride || fileName.replace(/\.xlsx$/i, "").replace(/[_]+/g, " ").trim();
   const data = sortDatasheetAbilities(structuredFromWorkbook(book));
   // Faction pack ruleset, rules 2 and 7: the same faction name, symbol and colours as the PDF the workbook came from.
-  const docFaction = packFaction({ datasheets: data.datasheets, title: data.faction, fileName, typed: faction });
+  const docFaction = packFaction({ datasheets: data.datasheets, title: data.faction, fileName, typed: faction, trustTyped: !!pack });
   const theme = data.theme; delete data.faction; delete data.theme;
   const title = niceName;
   const lib = structuredToLibrary(data, docFaction);
