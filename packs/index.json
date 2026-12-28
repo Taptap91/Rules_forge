@@ -223,15 +223,6 @@
         },
         {
           "kind": "faction",
-          "title": "Blood Angels Supplement",
-          "faction": "Blood Angels",
-          "version": "a38f17205785",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/factions/blood-angels.xlsx",
-          "sizeKB": 196
-        },
-        {
-          "kind": "faction",
           "title": "Space Marines Codex",
           "faction": "Space Marines",
           "version": "3da43e18ea29",
