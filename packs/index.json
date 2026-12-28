@@ -88,14 +88,6 @@
           "sizeKB": 108
         },
         {
-          "kind": "missions",
-          "title": "Mission Deck 2026 27",
-          "version": "e48314837348",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/mission_packs/mission deck 2026 27/mission deck 2026 27.xlsx",
-          "sizeKB": 38
-        },
-        {
           "kind": "faction",
           "title": "Adeptus Mechanicus Codex",
           "faction": "Adeptus Mechanicus",
@@ -142,8 +134,8 @@
         },
         {
           "kind": "faction",
-          "title": "Emperor S Children Codex",
-          "faction": "Emperor S Children",
+          "title": "Emperor's Children Codex",
+          "faction": "Emperor's Children",
           "version": "f62a37809882",
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/emperor's-children.xlsx",
@@ -187,8 +179,8 @@
         },
         {
           "kind": "faction",
-          "title": "Leagues Of Votann Codex",
-          "faction": "Leagues Of Votann",
+          "title": "Leagues of Votann Codex",
+          "faction": "Leagues of Votann",
           "version": "3f8b54fc2db5",
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/leagues-of-votann.xlsx",
@@ -223,7 +215,7 @@
         },
         {
           "kind": "faction",
-          "title": "Black Templars Codex",
+          "title": "Black Templars Supplement",
           "faction": "Black Templars",
           "version": "77a68eaa192d",
           "description": "",
@@ -232,7 +224,7 @@
         },
         {
           "kind": "faction",
-          "title": "Blood Angels Codex",
+          "title": "Blood Angels Supplement",
           "faction": "Blood Angels",
           "version": "eadbc9b876ab",
           "description": "",
@@ -250,7 +242,7 @@
         },
         {
           "kind": "faction",
-          "title": "Dark Angels Codex",
+          "title": "Dark Angels Supplement",
           "faction": "Dark Angels",
           "version": "1083f7a97ab9",
           "description": "",
@@ -259,7 +251,7 @@
         },
         {
           "kind": "faction",
-          "title": "Deathwatch Codex",
+          "title": "Deathwatch Supplement",
           "faction": "Deathwatch",
           "version": "f8e9d0f75ad7",
           "description": "",
@@ -268,7 +260,7 @@
         },
         {
           "kind": "faction",
-          "title": "Imperial Fists Codex",
+          "title": "Imperial Fists Supplement",
           "faction": "Imperial Fists",
           "version": "7972e0f5c0ba",
           "description": "",
@@ -277,7 +269,7 @@
         },
         {
           "kind": "faction",
-          "title": "Iron Hands Codex",
+          "title": "Iron Hands Supplement",
           "faction": "Iron Hands",
           "version": "5501e2424509",
           "description": "",
@@ -286,7 +278,7 @@
         },
         {
           "kind": "faction",
-          "title": "Raven Guard Codex",
+          "title": "Raven Guard Supplement",
           "faction": "Raven Guard",
           "version": "5bbf8a206479",
           "description": "",
@@ -295,7 +287,7 @@
         },
         {
           "kind": "faction",
-          "title": "Salamanders Codex",
+          "title": "Salamanders Supplement",
           "faction": "Salamanders",
           "version": "b11cabd8a9c5",
           "description": "",
@@ -304,7 +296,7 @@
         },
         {
           "kind": "faction",
-          "title": "Space Wolves Codex",
+          "title": "Space Wolves Supplement",
           "faction": "Space Wolves",
           "version": "1c07b8cae92e",
           "description": "",
@@ -313,7 +305,7 @@
         },
         {
           "kind": "faction",
-          "title": "Ultramarines Codex",
+          "title": "Ultramarines Supplement",
           "faction": "Ultramarines",
           "version": "082209206cbf",
           "description": "",
@@ -322,7 +314,7 @@
         },
         {
           "kind": "faction",
-          "title": "White Scars Codex",
+          "title": "White Scars Supplement",
           "faction": "White Scars",
           "version": "40ef8f5b6838",
           "description": "",
@@ -330,40 +322,44 @@
           "sizeKB": 118
         },
         {
-          "kind": "collection",
+          "kind": "missions",
           "title": "Dominatus",
-          "section": "Chapter Approved",
           "version": "481d65a2b89f",
           "description": "",
           "file": "warhammer-40k-11th-edition/chapter-approved/dominatus/dominatus.xlsx",
           "sizeKB": 14
         },
         {
-          "kind": "collection",
+          "kind": "missions",
           "title": "Warhammer Doubles",
-          "section": "Chapter Approved",
           "version": "fe386ea58a6c",
           "description": "",
           "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-doubles/warhammer-doubles.xlsx",
           "sizeKB": 33
         },
         {
-          "kind": "collection",
+          "kind": "missions",
           "title": "Warhammer Event Companion",
-          "section": "Chapter Approved",
           "version": "55c8058e90e5",
           "description": "",
           "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-event-companion/warhammer-event-companion.xlsx",
           "sizeKB": 33
         },
         {
-          "kind": "collection",
+          "kind": "missions",
           "title": "Warhammer Teams",
-          "section": "Chapter Approved",
           "version": "72de7a01cd63",
           "description": "",
           "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-teams/warhammer-teams.xlsx",
           "sizeKB": 33
+        },
+        {
+          "kind": "missions",
+          "title": "Mission Deck 2026 27",
+          "version": "e48314837348",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/chapter-approved/mission-deck-2026-27/mission-deck-2026-27.xlsx",
+          "sizeKB": 38
         }
       ],
       "profile": {

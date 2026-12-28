@@ -29,8 +29,9 @@ const kebabIcon = (size = 22) => `<svg viewBox="0 0 24 24" width="${size}" heigh
 
 const KNOWN_FACTIONS = [
   "Adepta Sororitas", "Adeptus Custodes", "Adeptus Mechanicus", "Astra Militarum",
-  "Black Templars", "Blood Angels", "Dark Angels", "Deathwatch", "Grey Knights",
-  "Imperial Agents", "Imperial Knights", "Space Marines", "Space Wolves",
+  "Black Templars", "Blood Angels", "Blood Ravens", "Dark Angels", "Deathwatch", "Grey Knights",
+  "Imperial Agents", "Imperial Fists", "Imperial Knights", "Iron Hands", "Raven Guard", "Salamanders",
+  "Space Marines", "Space Wolves", "Ultramarines", "White Scars",
   "Chaos Daemons", "Chaos Knights", "Chaos Space Marines", "Death Guard",
   "Emperor's Children", "Thousand Sons", "World Eaters",
   "Aeldari", "Drukhari", "Genestealer Cults", "Leagues of Votann",
@@ -159,6 +160,6 @@ function askText(title, label, value) {
 }
 
 /** Must match <meta name="rf-version"> in index.html; a mismatch means some files on the site are out of date. */
-const APP_VERSION = "9.55";
+const APP_VERSION = "9.56";
 
 export { $, $$, APP_VERSION, askText, confirmSheet, DB, esc, gameFilterHTML, icon, isPhone, kebabIcon, KINDS, KNOWN_FACTIONS, missionPack, openSheet, openPopMenu, closePopMenu, settingsTabsHTML, state, store, toast, uid };

@@ -37,8 +37,8 @@
  *  Rule 7  The theme travels with the faction's Excel file (About sheet: faction, colours, symbol), so a pack shared as
  *          Excel looks the same as the PDF it came from.
  */
-import { KNOWN_FACTIONS } from "./core.js?v=9.55";
-import { normName } from "./text.js?v=9.55";
+import { KNOWN_FACTIONS } from "./core.js?v=9.56";
+import { normName } from "./text.js?v=9.56";
 
 const PACK_RULES_VERSION = 1;
 const KIT_DIR = "packs/warhammer-40k-11th-edition/factions-kit/faction_icons/";
@@ -52,7 +52,9 @@ const FACTION_THEMES = {
   "Astra Militarum": ["#6b7a3a", "#b58a4c"], "Black Templars": ["#1b1b1e", "#e9e6df"], "Blood Angels": ["#b3121b", "#d4a72c"],
   "Dark Angels": ["#1f6b3a", "#f6f4f1"], "Deathwatch": ["#9aa3ad", "#2e2e33"], "Grey Knights": ["#a9b4bf", "#3b6fb6"],
   "Imperial Agents": ["#8a8f96", "#b3262d"], "Imperial Knights": ["#2f5fa8", "#d4a72c"], "Space Marines": ["#2f5fb8", "#d4a72c"],
-  "Space Wolves": ["#7f9bb3", "#d4a72c"], "Chaos Daemons": ["#a3202a", "#7a3fb0"], "Chaos Knights": ["#7a1f1f", "#9aa0a6"],
+  "Space Wolves": ["#7f9bb3", "#d4a72c"], "Blood Ravens": ["#b3262d", "#1b1b1e"], "Imperial Fists": ["#e0b81f", "#1b1b1e"],
+  "Iron Hands": ["#3a3a40", "#b3262d"], "Raven Guard": ["#1b1b1e", "#cfd3d8"], "Salamanders": ["#1f7a3a", "#1b1b1e"],
+  "Ultramarines": ["#2f5fb8", "#d4a72c"], "White Scars": ["#e9e6df", "#b3262d"], "Chaos Daemons": ["#a3202a", "#7a3fb0"], "Chaos Knights": ["#7a1f1f", "#9aa0a6"],
   "Chaos Space Marines": ["#1b1b1e", "#c9a227"], "Death Guard": ["#9aa83f", "#b08d57"], "Emperor's Children": ["#c0399a", "#d9b84a"],
   "Thousand Sons": ["#2f6fc0", "#d4a72c"], "World Eaters": ["#c0201f", "#b08d57"], "Aeldari": ["#1f8a78", "#d9b84a"],
   "Drukhari": ["#6b3a8c", "#2fa88a"], "Genestealer Cults": ["#6a4a9c", "#c9a227"], "Leagues of Votann": ["#c9732f", "#6b7d8c"],
@@ -72,7 +74,9 @@ const ALIASES = {
 };
 /** Sub-factions and the parent whose keyword they also print (ADEPTUS ASTARTES, DARK ANGELS). */
 const PARENT = { "Dark Angels": "Space Marines", "Blood Angels": "Space Marines", "Space Wolves": "Space Marines",
-  "Black Templars": "Space Marines", "Deathwatch": "Space Marines", "Death Guard": "Chaos Space Marines",
+  "Black Templars": "Space Marines", "Deathwatch": "Space Marines",
+  "Blood Ravens": "Space Marines", "Imperial Fists": "Space Marines", "Iron Hands": "Space Marines", "Raven Guard": "Space Marines",
+  "Salamanders": "Space Marines", "Ultramarines": "Space Marines", "White Scars": "Space Marines", "Death Guard": "Chaos Space Marines",
   "Thousand Sons": "Chaos Space Marines", "World Eaters": "Chaos Space Marines", "Emperor's Children": "Chaos Space Marines" };
 
 const KEY = new Map([...KNOWN_FACTIONS.map(f => [normName(f), f]), ...Object.entries(ALIASES).map(([k, f]) => [normName(k), f])]);

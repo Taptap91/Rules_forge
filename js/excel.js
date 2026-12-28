@@ -1,8 +1,8 @@
 /* RulesForge · excel.js
  * Reading a Game Pack .xlsx (one saved by the HTML2Excel converter, Excel or Numbers) and turning it into faction data.
  */
-import { tidyApostrophes } from "./faction-parser.js?v=9.55";
-import { titleCase } from "./text.js?v=9.55";
+import { tidyApostrophes } from "./faction-parser.js?v=9.56";
+import { titleCase } from "./text.js?v=9.56";
 
 /** Unzips an .xlsx: { path: Uint8Array }. Handles stored and deflated entries. */
 async function unzipEntries(buffer) {
@@ -223,7 +223,9 @@ function missionPackFromWorkbook(book, image = p => p) {
   const pic = v => (v ? image(v) : "");
   const info = Object.fromEntries(sheet("Info").map(r => [(r.field || "").toLowerCase(), r.value || ""]));
   const sequence = sheet("Sequence").map(r => ({ n: +r.step || 0, title: r.title || "", text: r.text || "" }));
-  if (!sequence.length || !sheet("Primary Missions").length) throw new Error("this Excel file isn't a Mission Pack workbook (no Sequence or Primary Missions sheet). Convert the mission deck page with the HTML2Excel converter's Mission Packs layout first.");
+  // Warhammer Doubles / Teams / Event Companion carry the mission decks but no battle sequence of their own (their pages don't lay
+  // one out the way the Mission Deck's does), so a pack needs only one of the two; a workbook with neither is empty.
+  if (!sequence.length && !sheet("Primary Missions").length) throw new Error("this Excel file has no missions in it (its Sequence and Primary Missions sheets are empty). Convert the mission deck page with the HTML2Excel converter's Mission Packs layout first.");
   const limits = sheet("Limits").map(r => ({ source: r.source || "", max: r["maximum vp"] || "", perRound: r["per battle round"] || "", note: r.note || "" }));
   const pairings = sheet("Pairings");
   const dispositions = sheet("Dispositions").map(r => ({
