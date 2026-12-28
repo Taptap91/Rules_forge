@@ -329,6 +329,42 @@
           "file": "warhammer-40k-11th-edition/chapter-approved/mission-deck-2026-27/mission-deck-2026-27.xlsx",
           "sizeKB": 38,
           "section": "Chapter Approved"
+        },
+        {
+          "kind": "companion",
+          "title": "Dominatus",
+          "section": "Chapter Approved",
+          "version": "a7e6e7b3d73d",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/chapter-approved/dominatus/dominatus.xlsx",
+          "sizeKB": 32
+        },
+        {
+          "kind": "missions",
+          "title": "Warhammer Doubles",
+          "section": "Chapter Approved",
+          "version": "075575ef06f7",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-doubles/warhammer-doubles.xlsx",
+          "sizeKB": 35
+        },
+        {
+          "kind": "missions",
+          "title": "Warhammer Event Companion",
+          "section": "Chapter Approved",
+          "version": "72d5c0650d97",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-event-companion/warhammer-event-companion.xlsx",
+          "sizeKB": 35
+        },
+        {
+          "kind": "missions",
+          "title": "Warhammer Teams",
+          "section": "Chapter Approved",
+          "version": "1187c5747d0c",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-teams/warhammer-teams.xlsx",
+          "sizeKB": 36
         }
       ],
       "profile": {
