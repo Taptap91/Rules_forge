@@ -1,15 +1,15 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.62";
-import { armyData } from "./army.js?v=9.62";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.62";
-import { factionMatches } from "./search.js?v=9.62";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.62";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.62";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.62";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.62";
-import { libraryHTML } from "./library.js?v=9.62";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.63";
+import { armyData } from "./army.js?v=9.63";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.63";
+import { factionMatches } from "./search.js?v=9.63";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.63";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.63";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.63";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.63";
+import { libraryHTML } from "./library.js?v=9.63";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -182,7 +182,8 @@ function bundleSectionsHTML(bundleId) {
   // A rules-style document filed in one of the Mission Pack folders (Crusade Mission Packs, The Maelstrom, Dominatus under
   // Chapter Approved) is listed with that folder's boxes, so it is kept out of the companion lists here.
   const SECTION_ORDER = ["Chapter Approved", "The Maelstrom", "Crusade Mission Packs"];
-  const inFolderGroup = d => d.kind === "companion" && SECTION_ORDER.includes(d.pack?.section);
+  // The Crusade Rules are filed with the Core Rules (core-rules/crusade-rules/) and sit in that group, beside its box.
+  const inFolderGroup = d => d.kind === "companion" && (d.pack?.section === "Core Rules" || SECTION_ORDER.includes(d.pack?.section));
   const comps = docs.filter(d => d.kind === "companion" && d.pack?.section !== "Kill Teams" && !inFolderGroup(d));
   const folderDocs = docs.filter(inFolderGroup);
   const teamCompanions = docs.filter(d => d.kind === "companion" && d.pack?.section === "Kill Teams");
@@ -232,7 +233,8 @@ function bundleSectionsHTML(bundleId) {
   // Maelstrom, Crusade Mission Packs - see tools/build_pack_index.py), in that order; one with no section, or a
   // section of its own, still gets a group rather than going missing. Kill Team keeps its single Scenarios group.
   const missionSections = new Map(SECTION_ORDER.map(s => [s, []]));
-  for (const d of [...missions, ...folderDocs].sort((a, b) => a.title.localeCompare(b.title))) {
+  const coreCompanions = folderDocs.filter(d => d.pack?.section === "Core Rules");
+  for (const d of [...missions, ...folderDocs.filter(d => !coreCompanions.includes(d))].sort((a, b) => a.title.localeCompare(b.title))) {
     const s = d.pack?.section || "Chapter Approved";
     if (!missionSections.has(s)) missionSections.set(s, []);
     missionSections.get(s).push(d);
@@ -244,7 +246,7 @@ function bundleSectionsHTML(bundleId) {
   return `<div class="fp-banner"><div class="fp-banner-text">${HOME_LINK}<div class="fp-banner-kicker">Pack Contents</div><div class="fp-banner-name">${esc(title)}</div></div></div>${searchBarHTML("this Game Pack")}
     <div class="fp-bundle-sections">
       <div class="bs-groups">
-        ${column("bs-core", "Core Rules", core ? coreCard(core) : "")}
+        ${column("bs-core", "Core Rules", [core ? coreCard(core) : "", ...coreCompanions.map(d => companionCard(d, "book"))].join(""))}
         ${missionGroups}
         ${column("bs-upd", "Updates & FAQs", updates.map(updateCard).join(""))}
         ${column("bs-comp", "Tournament / Event Rules", isKT ? "" : events.map(d => companionCard(d)).join(""))}

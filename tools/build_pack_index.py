@@ -6,7 +6,7 @@ its components. The folder a workbook sits in sets its kind:
 
     factions/    -> kind "faction"   (the faction is read from the workbook's own Datasheets sheet)
     core-rules/  -> core-rules/core-rules/ is kind "core" (the Core Rules, its images/ folder beside the workbook); any
-                    other folder in it (core-rules/crusade-rules/) is a "companion", listed with the Crusade Mission Packs.
+                    other folder in it (core-rules/crusade-rules/) is a "companion", listed beside the Core Rules box.
                     The older core_rules/ still counts as kind "core".
     updates/     -> kind "updates"
     chapter-approved/, the-maelstrom/, crusade-mission-packs/ -> kind "missions"  (Mission Pack workbooks, or "companion" for a rules-style workbook, each in a
@@ -129,8 +129,7 @@ def default_component(rel: str, path: Path, bundle_dir: Path) -> dict:
         if kind == "collection":
             item["section"] = title_from_slug(folders[0]) if folders else ""
         elif kind in ("missions", "companion"):
-            # The Crusade rules sit in core-rules/ but are listed with the Crusade packs they belong to.
-            item["section"] = "Crusade Mission Packs" if folders[:1] == ("core-rules",) else mission_section(folders)
+            item["section"] = mission_section(folders)      # core-rules/ reads "Core Rules": the Crusade rules sit beside the Core Rules box
     item.update({"version": "", "description": "", "file": rel, "sizeKB": 0})
     return item
 
