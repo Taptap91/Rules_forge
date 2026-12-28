@@ -468,6 +468,12 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
   .pk-head:has(.pk-progress) { flex-wrap: wrap; }
   .pk-get.pk-progress { width: 100%; flex: 1 0 100%; }
 }
+/* The box that shows an update's progress when it was started from a Game Pack's menu: it floats at the bottom of the Game
+   Packs screen (.view is its positioning box), 80% of that screen's width and centred, with the same status line and bar. */
+.pk-float { position: absolute; left: 10%; bottom: 18px; width: 80%; z-index: 40; display: flex; flex-direction: column; gap: 8px;
+  padding: 12px 14px; background: var(--panel); border: 1px solid var(--border-strong); border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0,0,0,.4); font-size: 15px; font-weight: 600; color: var(--text); }
+@media (max-width: 1279px), (pointer: coarse) and (max-width: 1400px) { .pk-float { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); } }
 .pk-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: 2px 7px; border-radius: var(--radius); background: var(--control); color: var(--text-2); }
 .pk-tag-new { background: var(--accent-soft); color: var(--accent); }
 /* Bundles stacked on the catalog sheet: a divider between one bundle's row and the next. */

@@ -8,10 +8,10 @@
  * entry added to packs/index.json. This module only handles the browsing/downloading side, once a bundle
  * is already published there.
  */
-import { $, DB, esc, icon, openSheet, state, toast } from "./core.js?v=9.64";
-import { importWorkbookBuffer } from "./library.js?v=9.64";
-import { renderAll, showView } from "./main.js?v=9.64";
-import { openBundleFromLibrary } from "./factions.js?v=9.64";
+import { $, DB, esc, icon, openSheet, state, toast } from "./core.js?v=9.65";
+import { importWorkbookBuffer } from "./library.js?v=9.65";
+import { renderAll, showView } from "./main.js?v=9.65";
+import { openBundleFromLibrary } from "./factions.js?v=9.65";
 
 /** Where the catalog and its files live: the repo's own local packs/ folder when running from a local dev
  *  server or opened straight from disk, otherwise this branch's own packs/ folder on GitHub - pinned to
@@ -188,12 +188,24 @@ async function openPacksSheet() {
   });
 }
 
+/** The floating progress box for an update started from a Game Pack's menu: it sits at the bottom of the Game Packs screen,
+ *  80% of that screen's width (see .pk-float), and downloadPack fills it the same way as a row's corner. */
+function floatBox() {
+  const box = document.createElement("div");
+  box.className = "pk-float";
+  box.setAttribute("role", "status");
+  ($("#view-factions") || document.body).appendChild(box);
+  return box;
+}
+
 /** mode "redownload" replaces every component in the bundle, same as a first-time download. mode "update"
  *  only fetches components that are missing or whose catalog version differs from what's installed —
  *  anything already matching the catalog is left alone (and not even fetched). */
 async function downloadPack(bundle, row, body, mode = "update", only = null) {
   row?.classList.add("busy");
-  const chip = row?.querySelector(".pk-get") || { textContent: "" };   // opened from a Game Pack's menu there's no row to show progress on
+  // Started from a row on the catalog sheet, progress shows in that row's corner. Started from a Game Pack's menu there is no
+  // row, so a floating box over the Game Packs screen shows it instead (floatBox, made once there are files to fetch).
+  let chip = row?.querySelector(".pk-get") || null;
   // The catalog is the source of truth: anything installed that it no longer lists is removed first, so the
   // Library and every count match what the Game Pack actually contains. (Not when only one box was clicked.)
   const stale = only ? [] : staleDocs(bundle);
@@ -223,9 +235,10 @@ async function downloadPack(bundle, row, body, mode = "update", only = null) {
   // Progress is a fixed-width label and bar in the row's own corner (see .pk-progress), so the row doesn't change size
   // as the count changes. The bar's width is a CSS variable (--p, a percentage) that eases to each new value, and it
   // is moved in three steps per file (started, downloaded, installed) so it keeps creeping while a big file loads.
-  chip.classList?.add("pk-progress");
-  if (chip.innerHTML !== undefined) chip.innerHTML = `<span class="pk-count"></span><span class="pk-bar"><span class="pk-fill"></span></span>`;
-  const countEl = chip.querySelector?.(".pk-count"), fillEl = chip.querySelector?.(".pk-fill");
+  chip ??= floatBox();
+  chip.classList.add("pk-progress");
+  chip.innerHTML = `<span class="pk-count"></span><span class="pk-bar"><span class="pk-fill"></span></span>`;
+  const countEl = chip.querySelector(".pk-count"), fillEl = chip.querySelector(".pk-fill");
   const progress = (word, i, step) => {
     if (countEl) countEl.textContent = `${word} ${i + 1} of ${total}…`;
     fillEl?.style.setProperty("--p", String(Math.round(((i + step) / total) * 1000) / 10));
@@ -269,6 +282,7 @@ async function downloadPack(bundle, row, body, mode = "update", only = null) {
     }
     fillEl?.style.setProperty("--p", String(Math.round(((i + 1) / total) * 1000) / 10));
   }
+  if (!row) chip.remove();   // the floating box goes before the result toast, which appears in the same spot
   renderAll();
   const listed = total - gone.length;   // files the catalog lists and still publishes
   const installedCount = listed - failures.length;
