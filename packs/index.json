@@ -383,6 +383,51 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/the-maelstrom/crucible-of-champions/crucible-of-champions.xlsx",
           "sizeKB": 43
+        },
+        {
+          "kind": "companion",
+          "title": "Armageddon",
+          "section": "Crusade Mission Packs",
+          "version": "864899f557c9",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/crusade-mission-packs/armageddon/armageddon.xlsx",
+          "sizeKB": 59
+        },
+        {
+          "kind": "companion",
+          "title": "Crusade Rules",
+          "section": "Crusade Mission Packs",
+          "version": "4a071d11805e",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/crusade-mission-packs/crusade-rules/crusade-rules.xlsx",
+          "sizeKB": 20
+        },
+        {
+          "kind": "companion",
+          "title": "Nachmund Gauntlet",
+          "section": "Crusade Mission Packs",
+          "version": "33b802af0467",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/crusade-mission-packs/nachmund-gauntlet/nachmund-gauntlet.xlsx",
+          "sizeKB": 55
+        },
+        {
+          "kind": "companion",
+          "title": "Pariah Nexus",
+          "section": "Crusade Mission Packs",
+          "version": "134f6e5f6817",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/crusade-mission-packs/pariah-nexus/pariah-nexus.xlsx",
+          "sizeKB": 45
+        },
+        {
+          "kind": "companion",
+          "title": "Tyrannic War",
+          "section": "Crusade Mission Packs",
+          "version": "957c24cf80a5",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/crusade-mission-packs/tyrannic-war/tyrannic-war.xlsx",
+          "sizeKB": 40
         }
       ],
       "profile": {
