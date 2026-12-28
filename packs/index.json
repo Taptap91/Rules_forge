@@ -419,6 +419,14 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/crusade-mission-packs/tyrannic-war/tyrannic-war.xlsx",
           "sizeKB": 40
+        },
+        {
+          "kind": "core",
+          "title": "Core Rules",
+          "version": "4a071d11805e",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/core_rules/crusade-rules/crusade-rules.xlsx",
+          "sizeKB": 20
         }
       ],
       "profile": {
