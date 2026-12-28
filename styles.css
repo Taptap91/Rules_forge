@@ -966,6 +966,11 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fv-statrow.has-inv .fv-stats { column-gap: 11px; }
 .fv-statrow .fv-stats .lab { font-size: 15px; }
 .fv-statrow .fv-stats .val { font-size: 17px; font-weight: 600; }
+/* The line under M T Sv W Ld Oc matches the one under "Ranged Weapons" / "Melee Weapons" (.fv-wh): 1px --border-strong,
+   6px below the labels and 10px above the values. It's one full-width row rather than a border on each label, because the
+   stat grid's wider column gap would otherwise break it into dashes. The grid's 6px row gap gives the space above; the
+   4px margin tops up the space below to the weapon table's 10px (6px margin + 4px row gap). */
+.fv-stats .fv-ssep { grid-column: 1 / -1; height: 0; border-top: 1px solid var(--border-strong); margin-bottom: 4px; }
 .fv-invshield { flex: 0 0 auto; position: relative; width: 52px; height: 60px; margin: 0 auto; padding: 0 12px; box-sizing: content-box; display: grid; place-items: center; }
 .fv-invshield svg { position: absolute; inset: 0; margin: auto; width: 52px; height: 60px; fill: color-mix(in srgb, var(--kw-b, var(--accent)) 18%, transparent); stroke: var(--kw-b, var(--border-strong)); stroke-width: 2.2; }
 .fv-invshield span { position: relative; font: 700 17px/1 var(--font); color: var(--text); font-variant-numeric: tabular-nums; }
@@ -1011,7 +1016,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 
 /* 7.3: "Inv" over the save in the shield; hazard sign on army lists; weapon rows without options. */
 .fv-invshield span { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 14px; margin-top: -3px; }
-.fv-invshield small { font: 600 9px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.fv-invshield small { font: 600 14px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
 .lb-hazard { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; vertical-align: -3px; font-weight: 600; }
 .lb-wopt.fixed summary { padding-right: 70px !important; }
 @media (max-width: 1279px), (pointer: coarse) and (max-width: 1400px) { .lb-wopt.fixed .lb-wtitle { padding-right: 60px; } .lb-wopt.fixed > .lb-count { top: 16px; } }
