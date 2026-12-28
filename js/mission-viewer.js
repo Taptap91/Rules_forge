@@ -4,7 +4,7 @@
  * page shell that shows this (sectioned on the left, content on the right, the same way a faction does) is
  * in factions.js, which calls into tabHTML/TABS here for each section's content.
  */
-import { esc } from "./core.js?v=9.50";
+import { esc } from "./core.js?v=9.51";
 
 const TABS = [["battle", "Battle"], ["dispositions", "Force Dispositions"], ["primaries", "Primary Missions"], ["secondaries", "Secondary Missions"], ["deployments", "Deployments"], ["twists", "Twists"], ["faq", "FAQ"]];
 const vpHTML = v => {
@@ -40,7 +40,7 @@ function tabHTML(pack, tab) {
   if (tab === "dispositions") {
     const order = pack.dispositions[0]?.missions.map(m => m.vs) || [];
     return `<p class="lb-subtle">Your Force Disposition (left) against your opponent's (top) gives your Primary Mission.</p>
-      <div class="mc-tablewrap"><table class="mc-table"><thead><tr><th>You \\ Opponent</th>${order.map(o => `<th>${esc(o)}</th>`).join("")}</tr></thead>
+      <div class="mc-tablewrap"><table class="mc-table"><thead><tr><th><span class="mc-you">You</span> / Opponent</th>${order.map(o => `<th>${esc(o)}</th>`).join("")}</tr></thead>
       <tbody>${pack.dispositions.map(d => `<tr><th>${esc(d.name)}</th>${order.map(o => `<td>${esc(d.missions.find(m => m.vs === o)?.mission || "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
       ${pack.dispositions.map(d => `<article class="mc"><header>${d.icon ? `<img class="mc-icon" src="${d.icon}" alt="" width="40" height="40">` : ""}<h3>${esc(d.name)}</h3><span>Force Disposition</span></header><p class="mc-flavour">${esc(d.flavour)}</p></article>`).join("")}`;
   }
