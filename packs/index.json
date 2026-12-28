@@ -243,10 +243,10 @@
           "kind": "faction",
           "title": "Space Marines Codex",
           "faction": "Space Marines",
-          "version": "6f9f67d80e57",
+          "version": "b8e00c1c1520",
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/space-marines.xlsx",
-          "sizeKB": 223
+          "sizeKB": 193
         }
       ],
       "profile": {
