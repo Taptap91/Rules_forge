@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.83";
-import { armyData } from "./army.js?v=9.83";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.83";
-import { factionMatches } from "./search.js?v=9.83";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.83";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.83";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.83";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.83";
-import { libraryHTML } from "./library.js?v=9.83";
-import { packScreenOf } from "./games.js?v=9.83";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.84";
+import { armyData } from "./army.js?v=9.84";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.84";
+import { factionMatches } from "./search.js?v=9.84";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.84";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.84";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.84";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.84";
+import { libraryHTML } from "./library.js?v=9.84";
+import { packScreenOf } from "./games.js?v=9.84";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -180,14 +180,17 @@ new MutationObserver(placePills).observe(document.getElementById("factionsHost")
 
 /** Plays a short entrance on part of the Pack Contents screen just after it re-renders, so a change inside the screen reads as a
  *  change rather than a flash: `"mode"` slides the whole body in from the side the new tab sits on (Armies is on the right of the
- *  switch, Rules and Missions on the left), `"army"` lets the right pane rise and fade in, and `"group"` fades the list and pane.
+ *  switch, Rules and Missions on the left), `"army"` lets the right pane rise and fade in, and `"group"` slides the list and pane in
+ *  the direction the pill moved (further along the tabs arrives from the right).
  *  It only plays in: the screen answers a tap at once, with nothing to wait for. Reduced motion is handled in the CSS. */
-function playPackIn(kind) {
+function playPackIn(kind, dir) {
   const root = document.querySelector("#factionsHost .fp-packscreen");
   if (!root) return;
-  const targets = kind === "mode" ? [[root.querySelector(".fp-pk-body"), `fp-pk-in-${fUI.packMode === "rules" ? "left" : "right"}`]]
+  // `dir` is the way the switch's pill travelled: "right" means the new content arrives from the right.
+  const side = `fp-pk-in-${dir || (fUI.packMode === "rules" ? "left" : "right")}`;
+  const targets = kind === "mode" ? [[root.querySelector(".fp-pk-body"), side]]
     : kind === "army" ? [[root.querySelector(".fp-pk-right"), "fp-pk-in-up"]]
-    : [[root.querySelector(".fp-pk-list"), "fp-pk-in-fade"], [root.querySelector(".fp-pk-right"), "fp-pk-in-up"]];
+    : [[root.querySelector(".fp-pk-list"), side], [root.querySelector(".fp-pk-right"), side]];
   for (const [el, cls] of targets) {
     if (!el) continue;
     el.classList.remove("fp-pk-in-left", "fp-pk-in-right", "fp-pk-in-up", "fp-pk-in-fade");
@@ -1064,7 +1067,12 @@ function wireFactionsPage() {
       return;
     }
     const grp = e.target.closest("[data-fp-facgroup]");
-    if (grp) { fUI.facGroup = grp.dataset.fpFacgroup; fUI.packArmy = null; fUI.search = ""; renderFactionsPage(); playPackIn("group"); }
+    if (grp) {
+      // Direction follows the pill: a group further along (Imperium, Chaos, Xenos) arrives from the right, an earlier one from the left.
+      const order = [...view.querySelectorAll(".fp-pk-tabs [data-fp-facgroup]")].map(b => b.dataset.fpFacgroup);
+      const dir = order.indexOf(grp.dataset.fpFacgroup) >= order.indexOf(view.querySelector(".fp-pk-tabs .on")?.dataset.fpFacgroup) ? "right" : "left";
+      fUI.facGroup = grp.dataset.fpFacgroup; fUI.packArmy = null; fUI.search = ""; renderFactionsPage(); playPackIn("group", dir);
+    }
   });
   // Phones and tablets: swipe right (finger or trackpad) on the datasheet to go back to the list.
   onSwipeRight(view, e => !!e.target.closest(".fp-shell.show-detail .fp-right"), () => { if (fUI.open) animateBack(() => { fUI.open = false; renderFactionsPage(); }); });

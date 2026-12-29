@@ -1261,6 +1261,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
    Armies: the Imperium / Chaos / Xenos list, and on the right a "Combat Patrol" then a "Codex" heading (chapter size, underlined
    the full width) with a full-width box under each. Rules and Missions: the sections as a jump list, each a heading with its boxes. */
 .fp-packscreen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.fp-packscreen { overflow-x: clip; }
 .fp-pk-top { display: flex; align-items: center; gap: 12px; flex: none; padding: 14px 24px; }
 .fp-pk-top .segmented { flex: none; flex-wrap: nowrap; }
 .fp-pk-top .segmented button { white-space: nowrap; }
@@ -1298,13 +1299,13 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-pill-go { transition: transform .28s cubic-bezier(.2, .7, .2, 1), width .28s cubic-bezier(.2, .7, .2, 1); }
 .fp-pk-top .segmented.has-pill > button[aria-pressed="true"], .fp-pk-tabs.has-pill > .set-tab.on { background: transparent; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .fp-pill-go { transition: none; } }
-/* Short entrances inside the Pack Contents screen (played from playPackIn): a change of side slides in from where its tab sits, a different army rises into the right pane, and a new faction group fades. 0.2s, 12px at most. */
-.fp-pk-in-left { animation: fpPkInLeft .22s cubic-bezier(.2, .7, .2, 1); }
-.fp-pk-in-right { animation: fpPkInRight .22s cubic-bezier(.2, .7, .2, 1); }
+/* Short entrances inside the Pack Contents screen (played from playPackIn): a change of side or of faction group slides in from the direction the pill travelled (36px, 0.28s, the same length as the pill's glide), and a different army rises into the right pane. The screen clips the sideways travel so nothing spills out. */
+.fp-pk-in-left { animation: fpPkInLeft .28s cubic-bezier(.2, .7, .2, 1); }
+.fp-pk-in-right { animation: fpPkInRight .28s cubic-bezier(.2, .7, .2, 1); }
 .fp-pk-in-up { animation: fpPkInUp .2s ease-out; }
 .fp-pk-in-fade { animation: fpPkInFade .2s ease-out; }
-@keyframes fpPkInLeft { from { transform: translateX(-16px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-@keyframes fpPkInRight { from { transform: translateX(16px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fpPkInLeft { from { transform: translateX(-36px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fpPkInRight { from { transform: translateX(36px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 @keyframes fpPkInUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 @keyframes fpPkInFade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
