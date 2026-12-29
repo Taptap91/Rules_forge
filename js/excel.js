@@ -1,8 +1,8 @@
 /* RulesForge · excel.js
  * Reading a Game Pack .xlsx (one saved by the HTML2Excel converter, Excel or Numbers) and turning it into faction data.
  */
-import { tidyApostrophes } from "./faction-parser.js?v=9.69";
-import { titleCase } from "./text.js?v=9.69";
+import { tidyApostrophes } from "./faction-parser.js?v=9.70";
+import { titleCase } from "./text.js?v=9.70";
 
 /** Unzips an .xlsx: { path: Uint8Array }. Handles stored and deflated entries. */
 async function unzipEntries(buffer) {
@@ -188,10 +188,16 @@ function structuredFromWorkbook(book) {
 function coreRulesFromWorkbook(book) {
   const sheet = sheetReader(book);
   const sections = [];
+  // A sheet holding nothing but a "Section" row is a title for the chapter sheets after it (Crucible of Champions' "Reference"
+  // holds one sheet per faction): the reader lists those chapters under a box of that name, as the Core Rules' sections are.
+  const partOf = {}, titles = [];
+  let section = "";
   const names = Object.keys(book), appendix = names.filter(n => /appendix/i.test(n));
   for (const sheetName of names.filter(n => !appendix.includes(n))) {
     let part = "";
     const rows = sheet(sheetName);
+    if (rows.length && rows.every(r => r.level === "Section")) { section = rows[0].heading || sheetName; titles.push(sheetName); }
+    else if (section) partOf[sheetName] = section;
     // Excel cuts a sheet's name at 31 characters, so a long chapter name ("Monsters And Those Who Hunt Them") reads
     // short in the sheet's tab; the chapter's own heading row has the whole name.
     const full = rows.find(r => r.level === "Chapter")?.heading || "";
@@ -213,7 +219,7 @@ function coreRulesFromWorkbook(book) {
   });
   extra.sort((a, b) => (a.num.slice(0, 2) || "99").localeCompare(b.num.slice(0, 2) || "99"));   // stable: page order within a chapter
   sections.push(...extra);
-  return { sections };
+  return { sections, partOf, partTitles: titles };
 }
 
 /** Rebuilds a mission pack - the shape js/mission-viewer.js and the Battle tracker read (battle sequence, VP limits,

@@ -1670,7 +1670,8 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-group .rv-ch .rv-chbtn { font-weight: 500; }
 .rv-group.open > .rv-chbtn .rv-chev { transform: rotate(90deg); }
 .rv-group.open > .rv-fold { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition: grid-template-rows .3s ease, opacity .3s ease; }
-.rv-group > .rv-fold > .rv-foldin { padding-left: 8px; }
+/* 4px between a section's box and the first chapter under it. */
+.rv-group > .rv-fold > .rv-foldin { padding: 4px 0 0 8px; }
 .rv-chapters:not(.searching) .rv-group:not(.open) .rv-fold { visibility: hidden; }
 .rv-group[hidden] { display: none; }
 .rv-ch.open .rv-chev { transform: rotate(90deg); }

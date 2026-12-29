@@ -3,12 +3,12 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.69";
-import { blockPlain, cardOf, richHTML, seqRowOf, sheetOf, softenCaps, tableOf } from "./text.js?v=9.69";
-import { renderCard } from "./card-templates.js?v=9.69";
-
+import { esc, icon } from "./core.js?v=9.70";
+import { blockPlain, cardOf, richHTML, seqRowOf, sheetOf, softenCaps, tableOf } from "./text.js?v=9.70";
+import { renderCard } from "./card-templates.js?v=9.70";
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
-const ruleKey = s => `${s.num || ""}|${s.title}`;
+/** A page is found by its number and title; a page with no number (the companion documents) also by its chapter, since Crucible of Champions has an "01 – Archetype" under every faction. */
+const ruleKey = s => s.num ? `${s.num}|${s.title}` : `|${s.title}${s.chapter ? `|${s.chapter}` : ""}`;
 
 /** When a subsection's title repeats its own position as a leading "N. " (e.g. num "02.03", title
  *  "3. Abilities"), that numbering is redundant once the "##.##" number is already shown, so it's
@@ -44,7 +44,7 @@ const partName = c => String(c || "").toLowerCase().replace(/\band\b/g, "&");
  *  after the rules chapters they add to, marked "(Appendix)" (see excel.js), and make a section of their own. */
 const isAppendix = c => / \(Appendix\)$/.test(c || "");
 /** The section a chapter ("07 The Battle Round") belongs to, if any. */
-const partOfChapter = (doc, chapter) => { if (isAppendix(chapter)) return partsFor(doc).length ? "Appendix" : null; const n = +(/^\d+/.exec(chapter || "")?.[0] || 0); return partsFor(doc).find(([, from, to]) => n >= from && n <= to)?.[0] || null; };
+const partOfChapter = (doc, chapter) => { if (doc?.structured?.partOf?.[chapter]) return doc.structured.partOf[chapter]; if (isAppendix(chapter)) return partsFor(doc).length ? "Appendix" : null; const n = +(/^\d+/.exec(chapter || "")?.[0] || 0); return partsFor(doc).find(([, from, to]) => n >= from && n <= to)?.[0] || null; };
 
 function sectionsGrouped(doc) {
   const groups = [];
@@ -55,7 +55,7 @@ function sectionsGrouped(doc) {
     byChapter.get(key).items.push(s);
   }
   // A section's own sheet ("Basic Rules") is only its title: the list draws that itself, with nothing to read.
-  const titles = new Set(partsFor(doc).map(([name]) => partName(name)));
+  const titles = new Set([...partsFor(doc).map(([name]) => partName(name)), ...(doc.structured.partTitles || []).map(partName)]);
   return groups.filter(g => !titles.has(partName(g.chapter)));
 }
 
@@ -94,10 +94,10 @@ function rulesLeftHTML(doc, selKey, openCh, openParts) {
     const head = g.items.find(isChapterRow), kids = g.items.filter(s => s !== head);
     if (!g.chapter) return list(g.items);
     const { num, name } = chapterParts(g.chapter);
-    const label = `<span class="rv-chnum">${esc(num)}</span><span class="${num || isAppendix(g.chapter) ? "chapters" : "rv-name"}">${esc(softenCaps(name))}</span>`;
+    const label = `<span class="rv-chnum">${esc(num)}</span><span class="${num || isAppendix(g.chapter) || partOfChapter(doc, g.chapter) ? "chapters" : "rv-name"}">${esc(softenCaps(name))}</span>`;
     // A companion (Crusade Rules, Crucible of Champions, the Crusade mission packs...) has no printed sections to group its chapters
     // under, so each chapter is a section box itself, as the Core Rules' sections are: its pages unfold beneath it.
-    const box = doc.kind === "companion" ? " section-title" : "";
+    const box = doc.kind === "companion" && !partOfChapter(doc, g.chapter) ? " section-title" : "";
     // A chapter that is only its own text has nothing to unfold: its row opens that text.
     if (head && !kids.length) return `<div class="rv-ch"><button type="button" class="rv-chbtn${box || (partsFor(doc).length && g.chapter === "Introduction" ? " section-title" : "")}${ruleKey(head) === selKey ? " on" : ""}" data-rv-rule="${esc(ruleKey(head))}" data-search="${esc(ruleSearchText(head))}">${label}</button></div>`;
     const open = g.chapter === openCh;
