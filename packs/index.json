@@ -662,6 +662,15 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/zarkans-daemonkin.xlsx",
           "sizeKB": 18
+        },
+        {
+          "kind": "collection",
+          "title": "Combat Patrol Missions",
+          "section": "Combat Patrol",
+          "version": "2b078c75d0be",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrol-missions/combat-patrol-missions.xlsx",
+          "sizeKB": 8
         }
       ],
       "profile": {
