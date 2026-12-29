@@ -625,6 +625,10 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 /* The submenu boxes (Epic Characters ... Other Datasheets) are 8px taller at top and bottom than the 3px/5px they had, so they read as boxes
    to tap. Below an open one, its last unit is 16px from the next box (the 4px list gap plus this 12px) rather than 12px. */
 .fp-fac-list .fp-grp .fp-grp > summary { padding: 8px 0; }
+/* The boxes under a selected item (an army rule's sections, a detachment's Stratagems and Enhancements) read at 18px like the Datasheets
+   submenus. The gap between the Datasheets submenu boxes is the 10px the other submenu boxes have (6px here plus the list's 4px). */
+.fp-fac-list .fp-subbox { font-size: 18px; }
+.fp-fac-list .fp-grp .fp-grp { margin-top: 6px; }
 .fp-fac-list .fp-grp .fp-grp[open] + .fp-grp { margin-top: 12px; }
 /* Under a selected detachment: the arrow is indented 20px from its name box, and every gap in this block is 10px. */
 .fp-subs { display: flex; flex-direction: column; gap: 10px; padding: 6px 0 4px 20px; }
