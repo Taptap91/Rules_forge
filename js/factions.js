@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.81";
-import { armyData } from "./army.js?v=9.81";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.81";
-import { factionMatches } from "./search.js?v=9.81";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.81";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.81";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.81";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.81";
-import { libraryHTML } from "./library.js?v=9.81";
-import { packScreenOf } from "./games.js?v=9.81";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.82";
+import { armyData } from "./army.js?v=9.82";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.82";
+import { factionMatches } from "./search.js?v=9.82";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.82";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.82";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.82";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.82";
+import { libraryHTML } from "./library.js?v=9.82";
+import { packScreenOf } from "./games.js?v=9.82";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -178,14 +178,14 @@ function rememberPack() {
   const root = document.querySelector("#factionsHost .fp-packscreen");
   fUI.packKeep = root ? { listX: root.querySelector(".fp-pk-list")?.scrollLeft || 0, list: root.querySelector(".fp-pk-list")?.scrollTop || 0, right: root.querySelector(".fp-pk-right")?.scrollTop || 0 } : null;
 }
-/** Scrolls the Rules and Missions pane so a section's heading sits exactly 24px below the top of the panel (the pane's own padding),
+/** Scrolls the Rules and Missions pane so a section's heading sits exactly 16px below the top of the panel (the Rules and Missions pane's own top padding),
  *  however far down the section is. A section near the end of a short page can't normally reach the top, so a spacer under the last
  *  section (`.fp-pk-tail`) is grown by exactly the shortfall first; every section then lands the same way. */
 function packJumpTo(pane, sec) {
   if (!pane || !sec) return;
   const tail = pane.querySelector(".fp-pk-tail");
   tail?.style.setProperty("height", "0px");
-  const top = sec.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 24;
+  const top = sec.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 16;
   const short = top - (pane.scrollHeight - pane.clientHeight);
   if (tail && short > 0) tail.style.setProperty("height", `${Math.ceil(short)}px`);
   pane.scrollTo({ top: Math.max(0, top), behavior: prefersReducedMotion() ? "instant" : "smooth" });

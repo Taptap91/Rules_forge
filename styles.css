@@ -1301,6 +1301,8 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 }
 .fp-pk-army { display: flex; flex-direction: column; gap: 24px; }
 /* Spare room under the last Rules and Missions section so any section can be scrolled to 24px from the top; its height is set when a section is picked. The -24px cancels the pane's row gap, so it adds nothing until it grows. */
+/* Rules and Missions sections sit 16px from the top of the panel, at rest and after a jump (the Armies side keeps its 24px). */
+.fp-packscreen[data-pkmode="rules"] .fp-pk-right { padding-top: 16px; }
 .fp-pk-tail { flex: none; height: 0; margin-top: -24px; }
 .fp-csec { display: flex; flex-direction: column; gap: 8px; }
 .fp-csec[hidden], .fp-pk-army[hidden] { display: none; }
