@@ -1683,6 +1683,15 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-text .rf-table thead th p, .fp-text .rf-table thead th strong { font-size: 11px; font-weight: 700; line-height: 1.4; }
 .fp-text .rf-table.rf-short th:not(:first-child), .fp-text .rf-table.rf-short td:not(:first-child) { width: 1%; white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; }
 .fp-text .rf-table .rf-die { width: 24px; height: 24px; vertical-align: middle; }
+/* A Crusade world (Death Guard's Hive World, Agri World, Forge World) as Wahapedia draws it: a title bar over a table whose rows are a label
+   and a row of boxes, the filled ones being the value. The bar takes the faction's colour where there is one (--acc, set on a faction's
+   screens) and the panel colour elsewhere; it sits flush on the table, which loses its top margin and rounded top corners. */
+.fp-text .rf-bar { margin: 10px 0 0; padding: 8px 14px; font-size: 16px; font-weight: 700; color: var(--text); background: color-mix(in srgb, var(--acc, var(--border-strong)) 45%, var(--sidebar)); border: 1px solid var(--border); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; }
+.fp-text .rf-bar + .rf-table-box { margin-top: 0; border-radius: 0 0 var(--radius) var(--radius); }
+.fp-text .rf-pips { display: inline-flex; gap: 4px; vertical-align: middle; }
+.fp-text .rf-pips i { width: 28px; height: 14px; border-radius: var(--radius); background: var(--control); border: 1px solid var(--border-strong); }
+.fp-text .rf-pips i.on { background: var(--acc, var(--text-2)); border-color: var(--acc, var(--text-2)); }
+.fp-text .rf-table td:has(> .rf-pips) { white-space: nowrap; }
 /* A weapon's keyword tags (the datasheet's .fv-kw) sit under its name. */
 .fp-text .rf-table .rf-wkws { margin-top: 6px; }
 /* the reader's own paragraph spacing (.rv-read .fp-text p) is for running text; inside a table box or a sheet's key/value rows it would
@@ -1876,18 +1885,26 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
    size it was when its column hugged it. The second row takes up the height of a tall picture, which keeps the text from being spread down the left column. */
 :is(.rv-read, .fv-figs) .rv-fig { container-type: inline-size; }
 @container (min-width: 560px) {
-  :is(.rv-read, .fv-figs) .rv-fig:not(.rv-fig-small) .rv-fig-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
-  :is(.rv-read, .fv-figs) .rv-fig:not(.rv-fig-small) .rv-fig-grid > * { grid-column: 1; min-width: 0; padding-right: 32px; }
-  :is(.rv-read, .fv-figs) .rv-fig:not(.rv-fig-small) .rv-fig-grid > .rv-fig-pic { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; padding: 0 0 0 32px; border-left: 1px solid rgba(255,255,255,.5); }
+  :is(.rv-read, .fv-figs) .rv-fig:not(.rv-fig-small):not(.rv-fig-wide) .rv-fig-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
+  :is(.rv-read, .fv-figs) .rv-fig:not(.rv-fig-small):not(.rv-fig-wide) .rv-fig-grid > * { grid-column: 1; min-width: 0; padding-right: 32px; }
+  :is(.rv-read, .fv-figs) .rv-fig:not(.rv-fig-small):not(.rv-fig-wide) .rv-fig-grid > .rv-fig-pic { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; padding: 0 0 0 32px; border-left: 1px solid rgba(255,255,255,.5); }
   /* 8px down, to meet the top of the lettering rather than the top of the line's box */
-  :is(.rv-read, .fv-figs) .rv-fig:not(.rv-fig-small) .fp-text img.fp-img.rv-pic, :is(.rv-read, .fv-figs) .fp-text .rv-fig:not(.rv-fig-small) .rv-fig-pic img.fp-img.rv-pic { width: calc(min(var(--nw), 85% + 20px) * var(--sc, 1)); margin: 8px auto 0; }
-  .rv-read .rv-sec .fp-text > .rv-fig:last-child:not(.rv-fig-small) .rv-fig-pic img.fp-img { margin-bottom: 0; }
+  :is(.rv-read, .fv-figs) .rv-fig:not(.rv-fig-small):not(.rv-fig-wide) .fp-text img.fp-img.rv-pic, :is(.rv-read, .fv-figs) .fp-text .rv-fig:not(.rv-fig-small):not(.rv-fig-wide) .rv-fig-pic img.fp-img.rv-pic { width: calc(min(var(--nw), 85% + 20px) * var(--sc, 1)); margin: 8px auto 0; }
+  .rv-read .rv-sec .fp-text > .rv-fig:last-child:not(.rv-fig-small):not(.rv-fig-wide) .rv-fig-pic img.fp-img { margin-bottom: 0; }
   /* A picture with no text beside it (Death Guard's 2nd Battle Round diagram sits between two that have) takes the size of the pictures beside text:
      85% of the right-hand column's content width plus 20px, which works out as 42.5% of the rule's width less 7px. */
   /* It sits in the picture column like the others: that column's picture is centred between its 32px padding and the pane's right edge,
      so its centre is 75% of the width plus 16px across, and the margin pulls its left edge back by half its own width. */
-  .fv-figs .fp-text > img.fp-img.rv-pic { --w: calc(min(var(--nw), 42.5% - 7px) * var(--sc, 1)); width: var(--w); display: block; margin: 8px 0 0 calc(75% + 16px - var(--w) / 2); }
+  .fv-figs .fp-text > img.fp-img.rv-pic:not(.rv-wide) { --w: calc(min(var(--nw), 42.5% - 7px) * var(--sc, 1)); width: var(--w); display: block; margin: 8px 0 0 calc(75% + 16px - var(--w) / 2); }
 }
+/* A picture at least 1.5 times as wide as it is tall (a banner, a track, a table graphic) never goes in the right-hand column: it would be
+   squeezed to half the pane. Its rule keeps one column, text first, and the picture comes last, 16px under the text (the gap between
+   paragraphs), at the same size and centring a picture has on its own. The rule is set by the picture's natural size, so applyLayout
+   in js/rules-viewer.js adds .rv-wide to it and .rv-fig-wide to the rule. */
+.rv-fig-wide .rv-fig-grid { display: flex; flex-direction: column; gap: 16px; }
+.rv-fig-wide .rv-fig-grid > :empty { display: none; }
+.rv-fig-wide .rv-fig-grid > .rv-fig-pic { order: 1; }
+.rv-fig-wide .fp-text img.fp-img.rv-pic, .fp-text .rv-fig-wide .rv-fig-pic img.fp-img.rv-pic { margin: 0 auto; }
 /* No reading-width cap: the rule fills the pane up to its own padding. With the linked-rule panel open the pane
    is narrower, and the text narrows with it. */
 .rv-read > * { width: 100%; }

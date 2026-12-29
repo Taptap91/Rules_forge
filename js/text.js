@@ -1,7 +1,7 @@
 /* RulesForge · text.js
  * Text clean-up and formatting: titles, keywords, rich text (**bold**) and simple Markdown.
  */
-import { esc } from "./core.js?v=10.00";
+import { esc } from "./core.js?v=10.01";
 
 const letterCount = s => (s.match(/[A-Za-z]/g) || []).length;
 /** Rejoins apostrophes a PDF split off ("NURGLE ’ S GIFT" → "NURGLE’S GIFT", "Nurgle ’ S" → "Nurgle’s"). */
@@ -58,13 +58,16 @@ const blockOf = (kind, line) => { const m = new RegExp(`^\\[${kind}: ([^\\]]+)\\
 const tableOf = line => blockOf("table", line), sheetOf = line => blockOf("sheet", line);
 /** Every string inside a block, as one line of plain text: what a search matches. */
 const blockPlain = line => { const o = tableOf(line) || sheetOf(line); const out = []; const walk = v => { if (typeof v === "string") out.push(v); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === "object") Object.values(v).forEach(walk); }; walk(o); return out.join(" "); };
-const stripRich = s => String(s || "").replace(/\[(?:icon|die): [^\]]+\]/g, "").replace(/\{c:#[0-9a-f]{6}\|([^}]*)\}/gi, "$1").replace(/\*\*/g, "").replace(/(^|[^*])\*([^*\s][^*\n]*?)\*(?!\*)/g, "$1$2");/** Rich text (**bold**, "• " bullets, \n paragraphs) → HTML. */
+const stripRich = s => String(s || "").replace(/\[(?:icon|die|pips|bar): [^\]]+\]/g, "").replace(/\{c:#[0-9a-f]{6}\|([^}]*)\}/gi, "$1").replace(/\*\*/g, "").replace(/(^|[^*])\*([^*\s][^*\n]*?)\*(?!\*)/g, "$1$2");/** Rich text (**bold**, "• " bullets, \n paragraphs) → HTML. */
 /** A d6 face ("[die: 1]" .. "[die: 6]", from a sequence row's "Unmodified" condition) as a small inline pip-dot icon,
  *  matching the app's own line-icon style rather than relying on a Unicode die-face glyph the viewer's font may lack. */
 const DIE_DOTS = { 1: [[50, 50]], 2: [[30, 30], [70, 70]], 3: [[30, 30], [50, 50], [70, 70]],
   4: [[30, 30], [70, 30], [30, 70], [70, 70]], 5: [[30, 30], [70, 30], [50, 50], [30, 70], [70, 70]],
   6: [[30, 30], [70, 30], [30, 50], [70, 50], [30, 70], [70, 70]] };
 const dieSVG = n => `<svg class="rf-die" viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="18" fill="none" stroke="currentColor" stroke-width="8"/>${(DIE_DOTS[n] || []).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="currentColor"/>`).join("")}</svg>`;
+/** A characteristic drawn as a row of boxes, some filled ("[pips: 3/6]": three of six), as Wahapedia draws a Crusade world's Fecundity,
+ *  Population Density and Vulnerability. It carries its value as a label for a screen reader, since the boxes have no text. */
+const pipsHTML = (n, of) => `<span class="rf-pips" role="img" aria-label="${n} of ${of}">${Array.from({ length: Math.min(of, 12) }, (_, i) => `<i${i < n ? ' class="on"' : ""}></i>`).join("")}</span>`;
 /** Keywords printed in capitals ("DEATH GUARD INFANTRY model only") shown with capital first letters ("Death Guard Infantry"). */
 const KEEP_CAPS = new Set(["FAQ", "CP", "OC", "AP", "WS", "BS", "SV", "LD", "HQ", "VP", "DP", "FNP", "OK", "II", "III", "IV", "AM", "PM"]);
 const softenCaps = s => fixApostrophes(s).replace(/(?<![\w’'])[A-Z][A-Z’'-]+(?:(?:\s+|\s*\/\s*)[A-Z][A-Z’'-]+)*(?![\w’'])/g,
@@ -79,7 +82,8 @@ const capWords = s => String(s ?? "").replace(/(^|[\s(\/–-])([a-z])([\w’']*)
 function richInline(t, opts = {}) {
   const soften = opts.keepCaps ? (x => x) : softenCaps;   // keepCaps: names printed in capitals (Kill Team units and models) stay in capitals
   const icons = h => (opts.iconBase ? h.replace(/\[icon: ([^\]]+)\]/g, (_, f) => `<img class="rf-icon" alt="" src="${opts.iconBase + f}">`) : h.replace(/\[icon: [^\]]+\]/g, ""))
-    .replace(/\[die: ([1-6])\]/g, (_, n) => dieSVG(+n));
+    .replace(/\[die: ([1-6])\]/g, (_, n) => dieSVG(+n))
+    .replace(/\[pips: (\d+)\/(\d+)\]/g, (_, n, of) => pipsHTML(+n, +of));
   return icons(esc(soften(t).replace(/(\w) +([,.;:])(?=\s|$)/g, "$1$2").replace(/(\S) +\)/g, "$1)")).replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<em>$2</em>").replace(/\{c:(#[0-9a-f]{6})\|([^}]*)\}/gi, (_, c, x) => `<span class="rf-col" style="--rf-c:${c}">${x}</span>`));
 }
 
@@ -89,6 +93,8 @@ function richHTML(text, opts = {}) {
   for (const line of String(text || "").split("\n").filter(l => l.trim())) {
     if (line.startsWith("• ")) { if (!list) { html += "<ul>"; list = true; } html += `<li>${inline(line.slice(2))}</li>`; continue; }
     if (list) { html += "</ul>"; list = false; }
+    const bar = /^\[bar: (.+)\]$/.exec(line.trim());     // a title bar over a table (a Crusade world's name)
+    if (bar) { html += `<div class="rf-bar">${inline(bar[1])}</div>`; continue; }
     html += /^\*[^*].*[^*]\*$/.test(line.trim()) ? `<p class="rf-note">${inline(line)}</p>` : `<p>${inline(line)}</p>`;   // a wholly italic line is a note
   }
   return html + (list ? "</ul>" : "");

@@ -1,19 +1,19 @@
 /* RulesForge · main.js
  * Start-up, page switching and event wiring.
  */
-import "./map-crop.js?v=10.00";
-import "./custom.js?v=10.00";
-import { $, $$, confirmSheet, DB, esc, KNOWN_FACTIONS, state, store, toast } from "./core.js?v=10.00";
-import { factionsInLibrary, openLibraryMenu } from "./library.js?v=10.00";
-import { checkBundle, openPacksSheet, refreshBundle } from "./packs.js?v=10.00";
-import { renderCollections, wireCollections } from "./collections.js?v=10.00";
-import * as core from "./core.js?v=10.00";
-import { goHome, openStyleSheet, renderFactionsPage, wireFactionsPage } from "./factions.js?v=10.00";
-import { renderListsPage, renderSaved, wireListBuilder } from "./list-editor.js?v=10.00";
-import { askForAccountOnce, openPlayerSheet, renderBattlePage, wireBattlePage } from "../battle/battle.js?v=10.00";
-import { fixApostrophes } from "./text.js?v=10.00";
-import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=10.00";
-import { PACK_RULES_VERSION, loadFactionKit, packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=10.00";
+import "./map-crop.js?v=10.01";
+import "./custom.js?v=10.01";
+import { $, $$, confirmSheet, DB, esc, KNOWN_FACTIONS, state, store, toast } from "./core.js?v=10.01";
+import { factionsInLibrary, openLibraryMenu } from "./library.js?v=10.01";
+import { checkBundle, openPacksSheet, refreshBundle } from "./packs.js?v=10.01";
+import { renderCollections, wireCollections } from "./collections.js?v=10.01";
+import * as core from "./core.js?v=10.01";
+import { goHome, openStyleSheet, renderFactionsPage, wireFactionsPage } from "./factions.js?v=10.01";
+import { renderListsPage, renderSaved, wireListBuilder } from "./list-editor.js?v=10.01";
+import { askForAccountOnce, openPlayerSheet, renderBattlePage, wireBattlePage } from "../battle/battle.js?v=10.01";
+import { fixApostrophes } from "./text.js?v=10.01";
+import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=10.01";
+import { PACK_RULES_VERSION, loadFactionKit, packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=10.01";
 
 function renderAll() {
   renderSaved();
