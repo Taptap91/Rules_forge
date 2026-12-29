@@ -346,6 +346,8 @@ a.btn { text-decoration: none; color: var(--text); }
 /* Detachment rule entries have no name column, so their text takes the full width. */
 .fv-ab.fv-ab-solo { grid-template-columns: minmax(0, 1fr); }
 .fv-ab + .fv-ab { border-top: 1px solid var(--border); }
+/* Items that follow a section's own text (the Plagues under Afflicted's paragraph) are divided from it by the same line as they are from each other. */
+.fv-rich + .fv-ab { border-top: 1px solid var(--border); margin-top: 12px; }
 .fv-ab:first-child { padding-top: 2px; }
 .fv-ab:last-child { padding-bottom: 2px; }
 .fv-ab-name { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.35; }
@@ -1841,7 +1843,9 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
   .rv-read .rv-sec .fp-text > .rv-fig:last-child:not(.rv-fig-small) .rv-fig-pic img.fp-img { margin-bottom: 0; }
   /* A picture with no text beside it (Death Guard's 2nd Battle Round diagram sits between two that have) takes the size of the pictures beside text:
      85% of the right-hand column's content width plus 20px, which works out as 42.5% of the rule's width less 7px. */
-  .fv-figs .fp-text > img.fp-img.rv-pic { width: calc(min(var(--nw), 42.5% - 7px) * var(--sc, 1)); display: block; margin: 8px auto 0; }
+  /* It sits in the picture column like the others: that column's picture is centred between its 32px padding and the pane's right edge,
+     so its centre is 75% of the width plus 16px across, and the margin pulls its left edge back by half its own width. */
+  .fv-figs .fp-text > img.fp-img.rv-pic { --w: calc(min(var(--nw), 42.5% - 7px) * var(--sc, 1)); width: var(--w); display: block; margin: 8px 0 0 calc(75% + 16px - var(--w) / 2); }
 }
 /* No reading-width cap: the rule fills the pane up to its own padding. With the linked-rule panel open the pane
    is narrower, and the text narrows with it. */
