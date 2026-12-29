@@ -621,6 +621,8 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-subbox { flex: 1; min-width: 0; display: block; text-align: left; font: 600 13px/1.3 var(--font); color: var(--text); padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); cursor: pointer; }
 .fp-subbox:hover { border-color: var(--border-strong); background: var(--panel-2); }
 .fp-subbox.on { border-color: var(--accent); background: var(--accent-soft); }
+/* A heading chosen under an army rule scrolls its block to the top of the column, with 16px of room above it (js/factions.js, armySectionsHTML). */
+[data-fp-secbox] { scroll-margin-top: 16px; }
 .fp-disp { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
 .fp-disp-sym { color: var(--accent); font-size: 16px; line-height: 1; }
 .fp-subbox > summary::-webkit-details-marker { display: none; }
@@ -1819,21 +1821,23 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-num { flex: none; font-size: 14px; font-weight: 700; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .rv-part { padding: 8px 10px 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .rv-shell .fp-right.rv-read { flex: 1 1 0; padding: 24px 32px 48px; }
+/* The same picture layout is used inside a faction's army rule (.fv-figs, see armySectionsHTML in js/factions.js), so its diagrams sit
+   beside their text the way Core Rules' do. */
 /* A rule's pictures show at 85% of the room they have (and never more than 85% of their own size). */
-.rv-read .fp-text img.fp-img.rv-pic, .rv-side .fp-text img.fp-img.rv-pic { width: calc(min(var(--nw), 100%) * .85 * var(--sc, 1)); }
+:is(.rv-read, .fv-figs) .fp-text img.fp-img.rv-pic, .rv-side .fp-text img.fp-img.rv-pic { width: calc(min(var(--nw), 100%) * .85 * var(--sc, 1)); }
 /* A rule's picture sits to the right of its text when the reading pane is wide enough for both (the container query
    measures the pane, so opening the linked-rule panel stacks them again). The title is outside the grid, so its underline
    runs across both. A dividing line runs down the middle of the pane, with the text 32px (the pane's own side padding)
    short of it. The picture is centred between the line and the pane's edge: the column's 32px left padding matches the
    pane's right padding, so centring it in what's left does that. Its width, 85% of the column plus 20px, keeps it the
    size it was when its column hugged it. The second row takes up the height of a tall picture, which keeps the text from being spread down the left column. */
-.rv-read .rv-fig { container-type: inline-size; }
+:is(.rv-read, .fv-figs) .rv-fig { container-type: inline-size; }
 @container (min-width: 560px) {
-  .rv-read .rv-fig:not(.rv-fig-small) .rv-fig-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
-  .rv-read .rv-fig:not(.rv-fig-small) .rv-fig-grid > * { grid-column: 1; min-width: 0; padding-right: 32px; }
-  .rv-read .rv-fig:not(.rv-fig-small) .rv-fig-grid > .rv-fig-pic { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; padding: 0 0 0 32px; border-left: 1px solid rgba(255,255,255,.5); }
+  :is(.rv-read, .fv-figs) .rv-fig:not(.rv-fig-small) .rv-fig-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
+  :is(.rv-read, .fv-figs) .rv-fig:not(.rv-fig-small) .rv-fig-grid > * { grid-column: 1; min-width: 0; padding-right: 32px; }
+  :is(.rv-read, .fv-figs) .rv-fig:not(.rv-fig-small) .rv-fig-grid > .rv-fig-pic { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; padding: 0 0 0 32px; border-left: 1px solid rgba(255,255,255,.5); }
   /* 8px down, to meet the top of the lettering rather than the top of the line's box */
-  .rv-read .rv-fig:not(.rv-fig-small) .fp-text img.fp-img.rv-pic, .rv-read .fp-text .rv-fig:not(.rv-fig-small) .rv-fig-pic img.fp-img.rv-pic { width: calc(min(var(--nw), 85% + 20px) * var(--sc, 1)); margin: 8px auto 0; }
+  :is(.rv-read, .fv-figs) .rv-fig:not(.rv-fig-small) .fp-text img.fp-img.rv-pic, :is(.rv-read, .fv-figs) .fp-text .rv-fig:not(.rv-fig-small) .rv-fig-pic img.fp-img.rv-pic { width: calc(min(var(--nw), 85% + 20px) * var(--sc, 1)); margin: 8px auto 0; }
   .rv-read .rv-sec .fp-text > .rv-fig:last-child:not(.rv-fig-small) .rv-fig-pic img.fp-img { margin-bottom: 0; }
 }
 /* No reading-width cap: the rule fills the pane up to its own padding. With the linked-rule panel open the pane
@@ -1849,12 +1853,12 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-read .fp-text p.rv-subhead { padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.5); }
 /* 36px from whatever is above to a title inside a rule. A block with a picture doesn't let margins through its edges,
    so there the space goes on the block, and its own last line and picture drop theirs to avoid adding to it. */
-.rv-read .fp-text p.rv-subhead, .rv-read .fp-text .rv-fig:has(> .rv-subhead),
+.rv-read .fp-text p.rv-subhead, :is(.rv-read, .fv-figs) .fp-text .rv-fig:has(> .rv-subhead),
 .rv-read .fp-text .rv-note:has(> .rv-subhead:first-child) { margin-top: 36px; }
-.rv-read .fp-text .rv-fig { margin-bottom: 16px; }
-.rv-read .fp-text .rv-fig .rv-fig-grid > :last-child > :last-child,
-.rv-read .fp-text .rv-fig .rv-fig-grid > :last-child > ul:last-child > li:last-child,
-.rv-read .fp-text .rv-fig .rv-fig-grid > .rv-fig-pic:has(+ :empty) img.fp-img { margin-bottom: 0; }
+:is(.rv-read, .fv-figs) .fp-text .rv-fig { margin-bottom: 16px; }
+:is(.rv-read, .fv-figs) .fp-text .rv-fig .rv-fig-grid > :last-child > :last-child,
+:is(.rv-read, .fv-figs) .fp-text .rv-fig .rv-fig-grid > :last-child > ul:last-child > li:last-child,
+:is(.rv-read, .fv-figs) .fp-text .rv-fig .rv-fig-grid > .rv-fig-pic:has(+ :empty) img.fp-img { margin-bottom: 0; }
 /* No extra space where nothing but a title is above: at the start of a rule or a boxed note, or straight under another title. */
 .rv-read .fp-text .rv-fig > p.rv-subhead,
 .rv-read .fp-text > p.rv-subhead:first-child, .rv-read .fp-text > .rv-fig:first-child,

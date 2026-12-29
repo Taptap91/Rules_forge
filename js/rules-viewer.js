@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.86";
-import { blockPlain, cardOf, richHTML, seqRowOf, sheetOf, softenCaps, tableOf } from "./text.js?v=9.86";
-import { renderCard } from "./card-templates.js?v=9.86";
+import { esc, icon } from "./core.js?v=9.87";
+import { blockPlain, cardOf, richHTML, seqRowOf, sheetOf, softenCaps, tableOf } from "./text.js?v=9.87";
+import { renderCard } from "./card-templates.js?v=9.87";
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 /** A page is found by its number and title; a page with no number (the companion documents) also by its chapter, since Crucible of Champions has an "01 – Archetype" under every faction. */
 const ruleKey = s => s.num ? `${s.num}|${s.title}` : `|${s.title}${s.chapter ? `|${s.chapter}` : ""}`;
@@ -413,7 +413,7 @@ function applyLayout(img) {
   // an icon-sized picture (a turn marker, a phase symbol) stays in the line of text instead of taking a column of its own
   if (img.naturalWidth < 200) img.closest(".rv-fig")?.classList.add("rv-fig-small");
   // In the rules reader the stylesheet sizes pictures (.rv-pic), so they follow the pane as it narrows; it only needs the natural width.
-  else if (img.closest(".rv-read, .rv-side")) {
+  else if (img.closest(".rv-read, .rv-side, .fv-figs")) {
     img.classList.add("rv-pic");
     img.style.width = "";
     img.style.setProperty("--nw", img.naturalWidth + "px");
@@ -575,4 +575,4 @@ function rulesSideHTML(section, doc) {
     <button type="button" class="btn primary rv-open" data-rv-open="${esc(ruleKey(section))}">Open This Rule</button></div>`;
 }
 
-export { IMG_BASE, linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped };
+export { IMG_BASE, bodyHTML, linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped };

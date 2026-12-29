@@ -1,8 +1,8 @@
 /* RulesForge · excel.js
  * Reading a Game Pack .xlsx (one saved by the HTML2Excel converter, Excel or Numbers) and turning it into faction data.
  */
-import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=9.86";
-import { titleCase } from "./text.js?v=9.86";
+import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=9.87";
+import { titleCase } from "./text.js?v=9.87";
 
 /** Unzips an .xlsx: { path: Uint8Array }. Handles stored and deflated entries. */
 async function unzipEntries(buffer) {
@@ -174,9 +174,17 @@ function structuredFromWorkbook(book) {
     fromExcel: true,
   }));
   // Ka'tah-style boxes ("[Name] Ability") are filed under the army rule they belong to as soon as they are read.
-  const armyRules = groupArmyRules(sheet("Abilities").filter(a => a.name).map(a => ({
-    name: a.name, special: false, text: a.description || "", rich: "", ...(a.legend ? { flavour: a.legend } : {}),
-  })));
+  // An army rule that isn't one card (Death Guard's Nurgle's Gift) has its sub-sections in the Abilities_sections sheet, one row
+  // each in page order: level 2 is a heading of the rule, level 3 a named item inside it. Their text is rich text and may hold
+  // "[image: images/x.avif]" lines. Linked to the rule by its id.
+  const abSections = byKey(sheet("Abilities_sections"), "ability_id");
+  const sectionsOf = a => (abSections.get(String(a.id ?? "").trim()) || []).filter(x => x.heading || x.description)
+    .sort((x, y) => (+x.line || 0) - (+y.line || 0))
+    .map(x => ({ heading: x.heading || "", level: +x.level === 3 ? 3 : 2, text: x.description || "", ...fl(x) }));
+  const armyRules = groupArmyRules(sheet("Abilities").filter(a => a.name).map(a => {
+    const sections = sectionsOf(a);
+    return { name: a.name, special: false, text: a.description || "", rich: "", ...(a.legend ? { flavour: a.legend } : {}), ...(sections.length ? { sections } : {}) };
+  }));
   // A Combat Patrol is one ready-made force, not an army: no Detachments sheet, but its own rules, Enhancements, Stratagems,
   // Primary Mission and the list of units it is made of. They are kept together so the faction page can show the force
   // as it is printed (see factions.js) instead of as a detachment to choose.

@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.86";
-import { armyData } from "./army.js?v=9.86";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.86";
-import { factionMatches } from "./search.js?v=9.86";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.86";
-import { keywordList, normName, richHTML, richInline, softenCaps } from "./text.js?v=9.86";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.86";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.86";
-import { libraryHTML } from "./library.js?v=9.86";
-import { packScreenOf } from "./games.js?v=9.86";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.87";
+import { armyData } from "./army.js?v=9.87";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.87";
+import { factionMatches } from "./search.js?v=9.87";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.87";
+import { keywordList, normName, richHTML, richInline, softenCaps } from "./text.js?v=9.87";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.87";
+import { bodyHTML, linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.87";
+import { libraryHTML } from "./library.js?v=9.87";
+import { packScreenOf } from "./games.js?v=9.87";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -105,7 +105,9 @@ function factionContent(f) {
   // The list shows each army rule once; "[Name] Ability" rules appear inside the rule they belong to.
   // A Combat Patrol (one ready-made force, no detachments) carries its own rules, mission, enhancements and unit list.
   const patrol = docs.map(d => d.structured.patrol).find(Boolean) || null;
-  return { armyRules, topRules: armyRules.filter(r => !r.partOf), detachments, datasheets, priced, patrol };
+  // Where the faction's workbook sits in its Game Pack: an army rule's pictures are in that folder's images/ (see armySectionsHTML).
+  const pack = docs.find(d => d.pack?.bundleId)?.pack || null;
+  return { armyRules, topRules: armyRules.filter(r => !r.partOf), detachments, datasheets, priced, patrol, pack };
 }
 
 /* ---------- Faction buttons: colours and symbol ---------- */
@@ -753,8 +755,11 @@ function leftHTML(c) {
       <span class="fp-irow"><span class="fp-iname">${esc(softenCaps(d.name))}</span>${uq ? `<span class="fp-uq"><span class="fp-uq-k">Unique</span><span class="fp-uq-v">${esc(uq)}</span></span>` : ""}${dp ? `<span class="fp-dp">${dp} DP</span>` : ""}</span></button>`;
   };
   const pts = ds => { const u = c.priced.get(normName(ds.name)); const o = u?.options || ds.points || []; return o.length ? `${Math.min(...o.map(p => p.points))} pts` : ""; };
-  return `${group("army", "Army Rules", c.topRules.map(r => { const ps = armyRuleParts(r, c.armyRules);
-      return item("army", normName(r.name), r.name, r.special ? "Special move" : ps.length ? `${ps.length} ${pluralKind(ps[0].kind, ps.length)}` : "", searchBlob(r, ps)); }))}
+  // An army rule with sub-sections (Nurgle's Gift: Contagion Range, Afflicted) opens a list of them under itself while it is selected.
+  // Choosing one scrolls the rule's page to it.
+  return `${group("army", "Army Rules", c.topRules.map(r => { const ps = armyRuleParts(r, c.armyRules), k = normName(r.name);
+      const it = item("army", k, r.name, r.special ? "Special move" : ps.length ? `${ps.length} ${pluralKind(ps[0].kind, ps.length)}` : "", searchBlob(r, ps));
+      return r.sections?.length ? `<div class="fp-detwrap" data-name="${esc(k)}">${it}${fUI.sel?.t === "army" && fUI.sel.k === k ? armySubsHTML(r) : ""}</div>` : it; }))}
     ${c.patrol ? patrolLeftHTML(c, item, group) : ""}
     ${group("det", "Detachments", c.detachments.map(d => { const k = normName(d.name);
       return `<div class="fp-detwrap" data-name="${esc(k)}">${detItem(d)}${inDet(k) ? detSubsHTML(d) : ""}</div>`; }))}
@@ -773,10 +778,27 @@ function dispositionList(text) {
     return `<span class="fp-fd-name">${esc(t)}</span><img class="fp-fd-icon" src="${DISP_DIR}${file}" alt="">`;
   }).join("")}</div>`;
 }
+/** One box in a list under a selected item, with the bent arrow beside it. `attrs` is the button's own attributes. */
+const subRowHTML = (title, attrs, on = false) => `<div class="fp-subrow"><svg class="fp-arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1v8.5h8"/><path d="M8.5 6.5 11 9l-2.5 2.5"/></svg><button type="button" class="fp-subbox${on ? " on" : ""}" ${attrs}>${title}</button></div>`;
 function detSubsHTML(d) {
   const k = normName(d.name);
-  const box = (t, title, n) => `<div class="fp-subrow"><svg class="fp-arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1v8.5h8"/><path d="M8.5 6.5 11 9l-2.5 2.5"/></svg><button type="button" class="fp-subbox${fUI.sel?.t === t && fUI.sel.k === k ? " on" : ""}" data-fp="${t}" data-k="${esc(k)}">${title}</button></div>`;
+  const box = (t, title, n) => subRowHTML(title, `data-fp="${t}" data-k="${esc(k)}"`, fUI.sel?.t === t && fUI.sel.k === k);
   return `<div class="fp-subs">${box("dstrat", "Stratagems", d.stratagems.length)}${box("denh", "Enhancements & Upgrades", d.enhancements.length)}</div>`;
+}
+/** Under a selected army rule in the list: one box for each of its headings (level 2). The index is the section's place in the rule,
+ *  which armySectionsHTML puts on the matching block of the page (data-fp-secbox). */
+const armySubsHTML = r => `<div class="fp-subs">${r.sections.map((x, i) => x.level === 2 && x.heading ? subRowHTML(esc(softenCaps(x.heading)), `data-fp-sec="${i}"`) : "").join("")}</div>`;
+
+/** An army rule's sub-sections for the right column: each heading (level 2) is a panel holding its flavour (in italics), its text and the
+ *  named items under it (level 3, e.g. the three Plagues). Text with pictures goes through the Core Rules' own reader so the pictures sit
+ *  beside their text the same way (.fv-figs); the pictures are in the images/ folder beside the faction's workbook in the Game Pack. */
+function armySectionsHTML(r, pack) {
+  const groups = [];
+  r.sections.forEach((x, i) => { if (x.level === 3 && groups.length) groups[groups.length - 1].items.push(x); else groups.push({ x, i, items: [] }); });
+  const flav = x => x.flavour ? `<p class="fv-flavour">${richInline(x.flavour, { keepCaps: true })}</p>` : "";
+  const body = text => /^\[image: /m.test(text) && pack?.bundleId ? `<div class="fv-figs"><div class="fv-rich fp-text">${bodyHTML(text, pack.bundleId, false, "", pack.docDir)}</div></div>` : richHTML(text);
+  return groups.map(g => panelHTML(g.x.heading ? esc(softenCaps(g.x.heading)) : "", `${flav(g.x)}${g.x.text ? `<div class="fv-rich">${body(g.x.text)}</div>` : ""}${g.items.map(it =>
+    `<div class="fv-ab"><div class="fv-ab-name">${esc(softenCaps(it.heading))}</div>${flav(it)}<div class="fv-rich">${richHTML(it.text)}</div></div>`).join("")}`, "").replace("<section ", `<section data-fp-secbox="${g.i}" `)).join("");
 }
 
 function rightHTML(c) {
@@ -787,7 +809,8 @@ function rightHTML(c) {
     if (!r) return "";
     const ps = armyRuleParts(r, c.armyRules);
     return `<div class="fp-head"><h2>${esc(softenCaps(r.name))}</h2><div class="fp-sub">Army Rule${r.special ? " · Special move" : ""}${ps.length ? ` · ${ps.length} ${esc(pluralKind(ps[0].kind, ps.length))}` : ""} · ${esc(fUI.faction)}</div></div>
-      ${panelHTML("", `${r.flavour && c.patrol ? `<p class="fv-flavour">${richInline(r.flavour, { keepCaps: true })}</p>` : ""}<div class="fv-rich fv-army fp-text">${richHTML(r.rich || r.text)}</div>`)}
+      ${panelHTML("", `${r.flavour ? `<p class="fv-flavour">${richInline(r.flavour, { keepCaps: true })}</p>` : ""}<div class="fv-rich fv-army fp-text">${richHTML(r.rich || r.text)}</div>`)}
+      ${r.sections?.length ? armySectionsHTML(r, c.pack) : ""}
       ${ps.length ? panelHTML(esc(pluralKind(ps[0].kind, ps.length)), ps.map(p => `<div class="fv-ab"><div class="fv-ab-name">${esc(softenCaps(p.name))}</div><div class="fv-rich">${richHTML(p.rich || p.text)}</div></div>`).join("")) : ""}`;
   }
   if (c.patrol && s.t === "pmission") {
@@ -1033,6 +1056,9 @@ function wireFactionsPage() {
   document.addEventListener("keydown", e => { if (e.key === "Escape" && fUI.rulesDoc && fUI.rvSide) rvShowSide(view, null); });
   view.addEventListener("click", e => {
     if (fUI.rulesDoc && rvClick(view, e)) return;
+    // A heading under the selected army rule: the rule's page scrolls to it.
+    const sec = e.target.closest("[data-fp-sec]");
+    if (sec) { view.querySelector(`.fp-right [data-fp-secbox="${sec.dataset.fpSec}"]`)?.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" }); return; }
     const it = e.target.closest("[data-fp]");
     if (it) {
       // Clicking a detachment that's already open closes it; anything else selects as before.

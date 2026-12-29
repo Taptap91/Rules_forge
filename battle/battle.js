@@ -3,11 +3,11 @@
  * A record keeps both players' names as they were when the battle was played: your player name (Settings → Player)
  * and, when two devices are synced, your opponent's. Without a name, "You" and "Opponent" are shown.
  */
-import { $, esc, gameFilterHTML, openSheet, settingsTabsHTML, store, toast } from "../js/core.js?v=9.86";
-import { gameOfFaction, installedGames } from "../js/games.js?v=9.86";
-import { factionStyle } from "../js/factions.js?v=9.86";
-import { renderSetup, resumeSetup, wireSetup } from "./setup.js?v=9.86";
-import { pausedBattles } from "./tracker.js?v=9.86";
+import { $, esc, gameFilterHTML, openSheet, settingsTabsHTML, store, toast } from "../js/core.js?v=9.87";
+import { gameOfFaction, installedGames } from "../js/games.js?v=9.87";
+import { factionStyle } from "../js/factions.js?v=9.87";
+import { renderSetup, resumeSetup, wireSetup } from "./setup.js?v=9.87";
+import { pausedBattles } from "./tracker.js?v=9.87";
 
 /* A battle record:
    { id, date: ms, you: { name, faction, score }, opponent: { name, faction, score }, ...more to come with the battle itself } */
