@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.88";
-import { armyData } from "./army.js?v=9.88";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.88";
-import { factionMatches } from "./search.js?v=9.88";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.88";
-import { keywordList, normName, richHTML, richInline, softenCaps } from "./text.js?v=9.88";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.88";
-import { bodyHTML, linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.88";
-import { libraryHTML } from "./library.js?v=9.88";
-import { packScreenOf } from "./games.js?v=9.88";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.89";
+import { armyData } from "./army.js?v=9.89";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.89";
+import { factionMatches } from "./search.js?v=9.89";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.89";
+import { keywordList, normName, richHTML, richInline, softenCaps } from "./text.js?v=9.89";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.89";
+import { bodyHTML, linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.89";
+import { libraryHTML } from "./library.js?v=9.89";
+import { packScreenOf } from "./games.js?v=9.89";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -794,7 +794,7 @@ function detSubsHTML(d) {
 const armySubsHTML = r => `<div class="fp-subs">${r.sections.map((x, i) => x.level === 2 && x.heading ? subRowHTML(esc(softenCaps(x.heading)), `data-fp-sec="${i}"`) : "").join("")}</div>`;
 
 /** An army rule's sub-sections for the right column: each heading (level 2) is a panel holding its flavour (in italics), its text and the
- *  named items under it (level 3, e.g. the three Plagues). Text with pictures goes through the Core Rules' own reader so the pictures sit
+ *  named items under it (level 3, e.g. the three Plagues; each is a full-width stack - name, flavour, text - because a section without pictures has no use for columns). Text with pictures goes through the Core Rules' own reader so the pictures sit
  *  beside their text the same way (.fv-figs); the pictures are in the images/ folder beside the faction's workbook in the Game Pack. */
 function armySectionsHTML(r, pack) {
   const groups = [];
@@ -802,7 +802,7 @@ function armySectionsHTML(r, pack) {
   const flav = x => x.flavour ? `<p class="fv-flavour">${richInline(x.flavour, { keepCaps: true })}</p>` : "";
   const body = text => /^\[(?:image|table): /m.test(text) && pack?.bundleId ? `<div class="fv-figs"><div class="fv-rich fp-text">${bodyHTML(text, pack.bundleId, false, "", pack.docDir)}</div></div>` : richHTML(text);
   return groups.map(g => panelHTML(g.x.heading ? esc(softenCaps(g.x.heading)) : "", `${flav(g.x)}${g.x.text ? `<div class="fv-rich">${body(g.x.text)}</div>` : ""}${g.items.map(it =>
-    `<div class="fv-ab"><div class="fv-ab-name">${esc(softenCaps(it.heading))}</div>${flav(it)}<div class="fv-rich">${richHTML(it.text)}</div></div>`).join("")}`, "").replace("<section ", `<section data-fp-secbox="${g.i}" `)).join("");
+    `<div class="fv-ab fv-ab-solo"><div class="fv-ab-name">${esc(softenCaps(it.heading))}</div>${flav(it)}<div class="fv-rich">${richHTML(it.text)}</div></div>`).join("")}`, "").replace("<section ", `<section data-fp-secbox="${g.i}" `)).join("");
 }
 
 function rightHTML(c) {

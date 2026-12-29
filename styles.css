@@ -1839,6 +1839,9 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
   /* 8px down, to meet the top of the lettering rather than the top of the line's box */
   :is(.rv-read, .fv-figs) .rv-fig:not(.rv-fig-small) .fp-text img.fp-img.rv-pic, :is(.rv-read, .fv-figs) .fp-text .rv-fig:not(.rv-fig-small) .rv-fig-pic img.fp-img.rv-pic { width: calc(min(var(--nw), 85% + 20px) * var(--sc, 1)); margin: 8px auto 0; }
   .rv-read .rv-sec .fp-text > .rv-fig:last-child:not(.rv-fig-small) .rv-fig-pic img.fp-img { margin-bottom: 0; }
+  /* A picture with no text beside it (Death Guard's 2nd Battle Round diagram sits between two that have) takes the size of the pictures beside text:
+     85% of the right-hand column's content width plus 20px, which works out as 42.5% of the rule's width less 7px. */
+  .fv-figs .fp-text > img.fp-img.rv-pic { width: calc(min(var(--nw), 42.5% - 7px) * var(--sc, 1)); display: block; margin: 8px auto 0; }
 }
 /* No reading-width cap: the rule fills the pane up to its own padding. With the linked-rule panel open the pane
    is narrower, and the text narrows with it. */
