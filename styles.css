@@ -1254,6 +1254,15 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 /* An errata note under an entry's text (an enhancement): set off with a rule above and a small label, like the other notes in a panel. */
 .fv-errata { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
 .fv-errata-k { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+/* The FAQs: a grid of two columns shared by every row - the first just wide enough for "Q:" or "A:", the second the text, 36px apart.
+   A question sits on a box the colour of the sidebar, running across both columns (24px above and below, 16px at the sides); its answer
+   has the same padding without the box, so the letters line up. Rows take the columns from the grid (subgrid). */
+.fv-faq { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 36px; }
+.fv-faq-q, .fv-faq-a { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding: 24px 16px; align-items: baseline; }
+.fv-faq-q { background: var(--sidebar); border-radius: var(--radius); }
+.fv-faq-q .fv-rich { font-weight: 600; }
+.fv-faq-k { font-size: 16px; font-weight: 700; color: var(--text); }
+.fv-faq-a .fv-faq-k { color: var(--red); }
 
 /* ---------- A Game Pack's sections screen: titled groups stacked down the screen, boxes four to a row ---------- */
 /* Core Rules, Chapter Approved, The Maelstrom, Crusade Mission Packs, any others, then Factions. Each group's boxes sit four
