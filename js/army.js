@@ -1,13 +1,13 @@
 /* RulesForge · army.js
  * Army rules and list legality (battle sizes, detachments, enhancements, attachments).
  */
-import { DB, state, toast } from "./core.js?v=9.79";
-import { gameOfList, listDocs, profileOfList } from "./games.js?v=9.79";
-import { detUnique, keywordGrants, tidyDatasheet, viewerDatasheet } from "./datasheets.js?v=9.79";
-import { attackBuffs, loadoutIssues, loadoutOf, loadoutProblem, weaponSummary } from "./loadout.js?v=9.79";
-import { factionMatches } from "./search.js?v=9.79";
-import { keywordList, normName, stripRich, } from "./text.js?v=9.79";
-import { battleSizes, compareEditions } from "./rules-doc.js?v=9.79";
+import { DB, state, toast } from "./core.js?v=9.80";
+import { gameOfList, listDocs, profileOfList } from "./games.js?v=9.80";
+import { detUnique, keywordGrants, tidyDatasheet, viewerDatasheet } from "./datasheets.js?v=9.80";
+import { attackBuffs, loadoutIssues, loadoutOf, loadoutProblem, weaponSummary } from "./loadout.js?v=9.80";
+import { factionMatches } from "./search.js?v=9.80";
+import { keywordList, normName, stripRich, } from "./text.js?v=9.80";
+import { battleSizes, compareEditions } from "./rules-doc.js?v=9.80";
 
 /* Lists are built from the structured faction data (converted faction workbooks).
    Battle sizes (points, detachment points, enhancement and unit limits) come from the Core Rules in the Library,

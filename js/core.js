@@ -161,6 +161,6 @@ function askText(title, label, value) {
 }
 
 /** Must match <meta name="rf-version"> in index.html; a mismatch means some files on the site are out of date. */
-const APP_VERSION = "9.79";
+const APP_VERSION = "9.80";
 
 export { $, $$, APP_VERSION, askText, confirmSheet, DB, esc, gameFilterHTML, icon, isPhone, kebabIcon, KINDS, KNOWN_FACTIONS, missionPack, openSheet, openPopMenu, closePopMenu, settingsTabsHTML, state, store, toast, uid };

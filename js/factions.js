@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.79";
-import { armyData } from "./army.js?v=9.79";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.79";
-import { factionMatches } from "./search.js?v=9.79";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.79";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.79";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.79";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.79";
-import { libraryHTML } from "./library.js?v=9.79";
-import { packScreenOf } from "./games.js?v=9.79";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.80";
+import { armyData } from "./army.js?v=9.80";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.80";
+import { factionMatches } from "./search.js?v=9.80";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.80";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.80";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.80";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.80";
+import { libraryHTML } from "./library.js?v=9.80";
+import { packScreenOf } from "./games.js?v=9.80";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -159,6 +159,18 @@ function goBack() {
 function rememberPack() {
   const root = document.querySelector("#factionsHost .fp-packscreen");
   fUI.packKeep = root ? { listX: root.querySelector(".fp-pk-list")?.scrollLeft || 0, list: root.querySelector(".fp-pk-list")?.scrollTop || 0, right: root.querySelector(".fp-pk-right")?.scrollTop || 0 } : null;
+}
+/** Scrolls the Rules and Missions pane so a section's heading sits exactly 24px below the top of the panel (the pane's own padding),
+ *  however far down the section is. A section near the end of a short page can't normally reach the top, so a spacer under the last
+ *  section (`.fp-pk-tail`) is grown by exactly the shortfall first; every section then lands the same way. */
+function packJumpTo(pane, sec) {
+  if (!pane || !sec) return;
+  const tail = pane.querySelector(".fp-pk-tail");
+  tail?.style.setProperty("height", "0px");
+  const top = sec.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop - 24;
+  const short = top - (pane.scrollHeight - pane.clientHeight);
+  if (tail && short > 0) tail.style.setProperty("height", `${Math.ceil(short)}px`);
+  pane.scrollTo({ top: Math.max(0, top), behavior: prefersReducedMotion() ? "instant" : "smooth" });
 }
 function restorePackScroll(keep) {
   if (!keep) return;
@@ -355,7 +367,7 @@ function bundleSectionsHTML(bundleId) {
       ? `<div class="fp-pk-list">${sections.map(([label, html], i) => `<button type="button" class="fp-pk-row${i === (fUI.packJump || 0) ? " on" : ""}" data-fp-jump="${i}" data-jumpkey="${i}"><span class="fp-pk-name">${esc(label)}</span><span class="fp-pk-count">${(html.match(/class="lib-card/g) || []).length}</span></button>`).join("")}</div>`
       : `<div class="set-tabs fp-pk-tabs" role="tablist" aria-label="Faction group">${groupNames.map(g => `<button type="button" role="tab" class="set-tab${group === g ? " on" : ""}" aria-selected="${group === g}" data-fp-facgroup="${esc(g)}">${esc(g)}</button>`).join("")}</div><div class="fp-pk-list">${rows}</div>`;
     const right = mode === "rules"
-      ? sections.map(([label, html], i) => `<section class="fp-csec" data-sec="${i}">${heading(label)}<div class="fp-stack">${html}</div></section>`).join("")
+      ? sections.map(([label, html], i) => `<section class="fp-csec" data-sec="${i}">${heading(label)}<div class="fp-stack">${html}</div></section>`).join("") + `<div class="fp-pk-tail" aria-hidden="true"></div>`
       : `<div class="fp-pk-army">${armyPane}</div><p class="fp-empty fp-pk-hint" hidden></p>`;
     const chip = mode === "armies" && army ? `<span class="fp-pk-chip">${esc(army.name)}<button type="button" data-fp-armyclear aria-label="Clear army">×</button></span>` : "";
     return `<div class="fp-banner"><div class="fp-banner-text">${HOME_LINK}<div class="fp-banner-kicker">Pack Contents</div><div class="fp-banner-name">${esc(title)}</div></div></div>
@@ -1006,7 +1018,7 @@ function wireFactionsPage() {
     if (pkJump) {
       fUI.packJump = +pkJump.dataset.fpJump;
       for (const r of view.querySelectorAll("[data-fp-jump]")) r.classList.toggle("on", r === pkJump);
-      view.querySelector(`.fp-csec[data-sec="${fUI.packJump}"]`)?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+      packJumpTo(view.querySelector(".fp-pk-right"), view.querySelector(`.fp-csec[data-sec="${fUI.packJump}"]`));
       return;
     }
     const grp = e.target.closest("[data-fp-facgroup]");
