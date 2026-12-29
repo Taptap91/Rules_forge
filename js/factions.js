@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.77";
-import { armyData } from "./army.js?v=9.77";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.77";
-import { factionMatches } from "./search.js?v=9.77";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.77";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.77";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.77";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.77";
-import { libraryHTML } from "./library.js?v=9.77";
-import { packScreenOf } from "./games.js?v=9.77";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.78";
+import { armyData } from "./army.js?v=9.78";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.78";
+import { factionMatches } from "./search.js?v=9.78";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.78";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.78";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.78";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.78";
+import { libraryHTML } from "./library.js?v=9.78";
+import { packScreenOf } from "./games.js?v=9.78";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -326,7 +326,7 @@ function bundleSectionsHTML(bundleId) {
     };
     const rows = armyList.map(a => {
       const st = factionStyle(a.name);
-      return `<button type="button" class="fp-pk-row${army === a ? " on" : ""}" data-fp-army="${esc(a.name)}" data-group="${esc(a.group)}" data-name="${esc([a.name, ...a.patrols.map(p => p.faction)].join(" ").toLowerCase())}" style="--c1:${st.c1};--c2:${st.c2}"><span class="fp-pk-sw"></span><span class="fp-pk-name">${esc(a.name)}</span></button>`;
+      return `<button type="button" class="fp-pk-row${army === a ? " on" : ""}" data-fp-army="${esc(a.name)}" data-group="${esc(a.group)}" data-name="${esc([a.name, ...a.patrols.map(p => p.faction)].join(" ").toLowerCase())}" style="--c1:${st.c1};--c2:${st.c2}"><span class="fp-pk-sw">${st.img ? `<img src="${esc(st.img)}" alt="">` : ""}</span><span class="fp-pk-name">${esc(a.name)}</span></button>`;
     }).join("");
     const heading = t => `<h2 class="fp-chead">${esc(t)}</h2>`;
     const armyPane = army
