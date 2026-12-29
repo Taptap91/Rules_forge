@@ -757,10 +757,10 @@
           "kind": "faction",
           "title": "Death Guard Codex",
           "faction": "Death Guard",
-          "version": "7a2316aa8eed",
+          "version": "5479c49d0db6",
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/death-guard/death-guard.xlsx",
-          "sizeKB": 73
+          "sizeKB": 85
         }
       ],
       "profile": {
