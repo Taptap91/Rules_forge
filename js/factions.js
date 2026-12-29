@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.80";
-import { armyData } from "./army.js?v=9.80";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.80";
-import { factionMatches } from "./search.js?v=9.80";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.80";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.80";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.80";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.80";
-import { libraryHTML } from "./library.js?v=9.80";
-import { packScreenOf } from "./games.js?v=9.80";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.81";
+import { armyData } from "./army.js?v=9.81";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.81";
+import { factionMatches } from "./search.js?v=9.81";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.81";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.81";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.81";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.81";
+import { libraryHTML } from "./library.js?v=9.81";
+import { packScreenOf } from "./games.js?v=9.81";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -153,6 +153,24 @@ function goHome() { fUI.home = true; fUI.mission = null; fUI.bundle = null; fUI.
 function goBack() {
   if (fUI.back && bundleDocs(fUI.back).length) { const keep = fUI.packKeep; openBundleFromLibrary(fUI.back, true); restorePackScroll(keep); }
   else goHome();
+}
+/** Plays a short entrance on part of the Pack Contents screen just after it re-renders, so a change inside the screen reads as a
+ *  change rather than a flash: `"mode"` slides the whole body in from the side the new tab sits on (Armies is on the right of the
+ *  switch, Rules and Missions on the left), `"army"` lets the right pane rise and fade in, and `"group"` fades the list and pane.
+ *  It only plays in: the screen answers a tap at once, with nothing to wait for. Reduced motion is handled in the CSS. */
+function playPackIn(kind) {
+  const root = document.querySelector("#factionsHost .fp-packscreen");
+  if (!root) return;
+  const targets = kind === "mode" ? [[root.querySelector(".fp-pk-body"), `fp-pk-in-${fUI.packMode === "rules" ? "left" : "right"}`]]
+    : kind === "army" ? [[root.querySelector(".fp-pk-right"), "fp-pk-in-up"]]
+    : [[root.querySelector(".fp-pk-list"), "fp-pk-in-fade"], [root.querySelector(".fp-pk-right"), "fp-pk-in-up"]];
+  for (const [el, cls] of targets) {
+    if (!el) continue;
+    el.classList.remove("fp-pk-in-left", "fp-pk-in-right", "fp-pk-in-up", "fp-pk-in-fade");
+    void el.offsetWidth; // restart the animation if the same change is made twice in a row
+    el.classList.add(cls);
+    el.addEventListener("animationend", () => el.classList.remove(cls), { once: true });
+  }
 }
 /** Opening an army, mission pack or rules document from the Pack Contents screen replaces that screen, so its scroll
  *  positions are noted first; Back puts the same army, mode and scroll place on screen again instead of starting afresh. */
@@ -1010,10 +1028,10 @@ function wireFactionsPage() {
     if (e.target.closest("[data-fp-back]")) { animateBack(() => { if (!isPhone() && unitMode()) fUI.sel = null; fUI.open = false; renderFactionsPage(); }); return; }
     if (e.target.closest("[data-fp-style]")) openStyleSheet(fUI.faction);
     const pkMode = e.target.closest("[data-fp-packmode]");
-    if (pkMode) { fUI.packMode = pkMode.dataset.fpPackmode; fUI.search = ""; renderFactionsPage(); return; }
+    if (pkMode) { if (fUI.packMode === pkMode.dataset.fpPackmode) return; fUI.packMode = pkMode.dataset.fpPackmode; fUI.search = ""; renderFactionsPage(); playPackIn("mode"); return; }
     const pkArmy = e.target.closest("[data-fp-army]");
-    if (pkArmy) { fUI.packArmy = pkArmy.dataset.fpArmy; fUI.facGroup = pkArmy.dataset.group; fUI.search = ""; const list = view.querySelector(".fp-pk-list"), keep = list?.scrollTop; renderFactionsPage(); const again = view.querySelector(".fp-pk-list"); if (again && !pkArmy.hidden) again.scrollTop = keep; return; }
-    if (e.target.closest("[data-fp-armyclear]")) { fUI.packArmy = ""; renderFactionsPage(); view.querySelector("[data-fp-search]")?.focus(); return; }
+    if (pkArmy) { const same = fUI.packArmy === pkArmy.dataset.fpArmy && !fUI.search; fUI.packArmy = pkArmy.dataset.fpArmy; fUI.facGroup = pkArmy.dataset.group; fUI.search = ""; const list = view.querySelector(".fp-pk-list"), keep = list?.scrollTop; renderFactionsPage(); const again = view.querySelector(".fp-pk-list"); if (again && !pkArmy.hidden) again.scrollTop = keep; if (!same) playPackIn("army"); return; }
+    if (e.target.closest("[data-fp-armyclear]")) { fUI.packArmy = ""; renderFactionsPage(); playPackIn("army"); view.querySelector("[data-fp-search]")?.focus(); return; }
     const pkJump = e.target.closest("[data-fp-jump]");
     if (pkJump) {
       fUI.packJump = +pkJump.dataset.fpJump;
@@ -1022,7 +1040,7 @@ function wireFactionsPage() {
       return;
     }
     const grp = e.target.closest("[data-fp-facgroup]");
-    if (grp) { fUI.facGroup = grp.dataset.fpFacgroup; fUI.packArmy = null; fUI.search = ""; renderFactionsPage(); }
+    if (grp) { fUI.facGroup = grp.dataset.fpFacgroup; fUI.packArmy = null; fUI.search = ""; renderFactionsPage(); playPackIn("group"); }
   });
   // Phones and tablets: swipe right (finger or trackpad) on the datasheet to go back to the list.
   onSwipeRight(view, e => !!e.target.closest(".fp-shell.show-detail .fp-right"), () => { if (fUI.open) animateBack(() => { fUI.open = false; renderFactionsPage(); }); });
