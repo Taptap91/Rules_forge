@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.87";
-import { armyData } from "./army.js?v=9.87";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.87";
-import { factionMatches } from "./search.js?v=9.87";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.87";
-import { keywordList, normName, richHTML, richInline, softenCaps } from "./text.js?v=9.87";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.87";
-import { bodyHTML, linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.87";
-import { libraryHTML } from "./library.js?v=9.87";
-import { packScreenOf } from "./games.js?v=9.87";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.88";
+import { armyData } from "./army.js?v=9.88";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.88";
+import { factionMatches } from "./search.js?v=9.88";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.88";
+import { keywordList, normName, richHTML, richInline, softenCaps } from "./text.js?v=9.88";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.88";
+import { bodyHTML, linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.88";
+import { libraryHTML } from "./library.js?v=9.88";
+import { packScreenOf } from "./games.js?v=9.88";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -107,7 +107,9 @@ function factionContent(f) {
   const patrol = docs.map(d => d.structured.patrol).find(Boolean) || null;
   // Where the faction's workbook sits in its Game Pack: an army rule's pictures are in that folder's images/ (see armySectionsHTML).
   const pack = docs.find(d => d.pack?.bundleId)?.pack || null;
-  return { armyRules, topRules: armyRules.filter(r => !r.partOf), detachments, datasheets, priced, patrol, pack };
+  // The faction's Crusade Rules, a list of chapters (see structuredFromWorkbook); each is shown like an army rule with sections.
+  const crusade = docs.flatMap(d => d.structured.crusade || []).filter(ch => add("c", ch));
+  return { armyRules, topRules: armyRules.filter(r => !r.partOf), detachments, datasheets, priced, patrol, pack, crusade };
 }
 
 /* ---------- Faction buttons: colours and symbol ---------- */
@@ -763,6 +765,8 @@ function leftHTML(c) {
     ${c.patrol ? patrolLeftHTML(c, item, group) : ""}
     ${group("det", "Detachments", c.detachments.map(d => { const k = normName(d.name);
       return `<div class="fp-detwrap" data-name="${esc(k)}">${detItem(d)}${inDet(k) ? detSubsHTML(d) : ""}</div>`; }))}
+    ${group("crusade", "Crusade Rules", c.crusade.map(ch => { const k = normName(ch.name), it = item("crusade", k, ch.name, "", searchBlob(ch));
+      return ch.sections.length ? `<div class="fp-detwrap" data-name="${esc(k)}">${it}${fUI.sel?.t === "crusade" && fUI.sel.k === k ? armySubsHTML(ch) : ""}</div>` : it; }))}
     ${groups.map(g => group(g.title, g.title, g.items.sort((a, b) => a.name.localeCompare(b.name)).map(ds => item("unit", normName(ds.name), ds.name, pts(ds), searchBlob(ds))))).join("")}
     <div class="fp-none fp-search-none" hidden>Nothing matches your search.</div>`;
 }
@@ -796,7 +800,7 @@ function armySectionsHTML(r, pack) {
   const groups = [];
   r.sections.forEach((x, i) => { if (x.level === 3 && groups.length) groups[groups.length - 1].items.push(x); else groups.push({ x, i, items: [] }); });
   const flav = x => x.flavour ? `<p class="fv-flavour">${richInline(x.flavour, { keepCaps: true })}</p>` : "";
-  const body = text => /^\[image: /m.test(text) && pack?.bundleId ? `<div class="fv-figs"><div class="fv-rich fp-text">${bodyHTML(text, pack.bundleId, false, "", pack.docDir)}</div></div>` : richHTML(text);
+  const body = text => /^\[(?:image|table): /m.test(text) && pack?.bundleId ? `<div class="fv-figs"><div class="fv-rich fp-text">${bodyHTML(text, pack.bundleId, false, "", pack.docDir)}</div></div>` : richHTML(text);
   return groups.map(g => panelHTML(g.x.heading ? esc(softenCaps(g.x.heading)) : "", `${flav(g.x)}${g.x.text ? `<div class="fv-rich">${body(g.x.text)}</div>` : ""}${g.items.map(it =>
     `<div class="fv-ab"><div class="fv-ab-name">${esc(softenCaps(it.heading))}</div>${flav(it)}<div class="fv-rich">${richHTML(it.text)}</div></div>`).join("")}`, "").replace("<section ", `<section data-fp-secbox="${g.i}" `)).join("");
 }
@@ -812,6 +816,13 @@ function rightHTML(c) {
       ${panelHTML("", `${r.flavour ? `<p class="fv-flavour">${richInline(r.flavour, { keepCaps: true })}</p>` : ""}<div class="fv-rich fv-army fp-text">${richHTML(r.rich || r.text)}</div>`)}
       ${r.sections?.length ? armySectionsHTML(r, c.pack) : ""}
       ${ps.length ? panelHTML(esc(pluralKind(ps[0].kind, ps.length)), ps.map(p => `<div class="fv-ab"><div class="fv-ab-name">${esc(softenCaps(p.name))}</div><div class="fv-rich">${richHTML(p.rich || p.text)}</div></div>`).join("")) : ""}`;
+  }
+  if (s.t === "crusade") {
+    const ch = c.crusade.find(x => normName(x.name) === s.k);
+    if (!ch) return "";
+    return `<div class="fp-head"><h2>${esc(softenCaps(ch.name))}</h2><div class="fp-sub">Crusade Rules · ${esc(fUI.faction)}</div></div>
+      ${ch.text ? panelHTML("", `<div class="fv-figs"><div class="fv-rich fp-text">${bodyHTML(ch.text, c.pack?.bundleId, false, "", c.pack?.docDir)}</div></div>`) : ""}
+      ${ch.sections.length ? armySectionsHTML(ch, c.pack) : ""}`;
   }
   if (c.patrol && s.t === "pmission") {
     const m = c.patrol.missions.find(x => normName(x.name) === s.k);

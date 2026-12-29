@@ -1,8 +1,8 @@
 /* RulesForge · excel.js
  * Reading a Game Pack .xlsx (one saved by the HTML2Excel converter, Excel or Numbers) and turning it into faction data.
  */
-import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=9.87";
-import { titleCase } from "./text.js?v=9.87";
+import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=9.88";
+import { titleCase } from "./text.js?v=9.88";
 
 /** Unzips an .xlsx: { path: Uint8Array }. Handles stored and deflated entries. */
 async function unzipEntries(buffer) {
@@ -185,13 +185,25 @@ function structuredFromWorkbook(book) {
     const sections = sectionsOf(a);
     return { name: a.name, special: false, text: a.description || "", rich: "", ...(a.legend ? { flavour: a.legend } : {}), ...(sections.length ? { sections } : {}) };
   }));
+  // A faction's Crusade Rules (Boons of Nurgle, Crusade Relics ...) come from the Crusade_rules sheet in page order: a "Chapter" row
+  // starts a chapter, each "Sub-heading" row after it is one of its headings, and a "Continued" row carries on the text of the row
+  // before it (a text too long for one cell). The chapter that only lists the others (the one named "Crusade Rules") is left out:
+  // the left list is that list. Each chapter has the same shape as an army rule with sections, so the page shows it the same way.
+  const crusade = [];
+  for (const r of sheet("Crusade_rules").filter(x => x.heading || x.description).sort((x, y) => (+x.line || 0) - (+y.line || 0))) {
+    const level = String(r.level || "").trim().toLowerCase(), text = r.description || "", last = crusade[crusade.length - 1];
+    if (level === "chapter" || !last) crusade.push({ name: r.heading || r.chapter || "", text, sections: [], chapter: r.chapter || "" });
+    else if (level === "continued") { const tail = last.sections[last.sections.length - 1] || last; tail.text = `${tail.text}\n${text}`; }
+    else last.sections.push({ heading: r.heading || "", level: 2, text });
+  }
+  const crusadeRules = crusade.filter(c => String(c.name).trim().toLowerCase() !== "crusade rules");
   // A Combat Patrol is one ready-made force, not an army: no Detachments sheet, but its own rules, Enhancements, Stratagems,
   // Primary Mission and the list of units it is made of. They are kept together so the faction page can show the force
   // as it is printed (see factions.js) instead of as a detachment to choose.
   const patrol = sheet("Detachments").some(d => d.name) ? null : readPatrol(sheet, fl, num);
   const faction = dsRows.find(d => d.faction)?.faction || sheet("Detachments").find(d => d.faction)?.faction
     || sheet("Abilities").find(a => a.faction)?.faction || "";
-  return { datasheets, detachments, armyRules, faction, theme: null, ...(patrol ? { patrol } : {}) };
+  return { datasheets, detachments, armyRules, faction, theme: null, ...(crusadeRules.length ? { crusade: crusadeRules } : {}), ...(patrol ? { patrol } : {}) };
 }
 
 /** The parts of a Combat Patrol workbook (null for any other workbook): Primary Mission cards (one row per scoring block,
