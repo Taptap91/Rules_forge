@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.73";
-import { blockPlain, cardOf, richHTML, seqRowOf, sheetOf, softenCaps, tableOf } from "./text.js?v=9.73";
-import { renderCard } from "./card-templates.js?v=9.73";
+import { esc, icon } from "./core.js?v=9.74";
+import { blockPlain, cardOf, richHTML, seqRowOf, sheetOf, softenCaps, tableOf } from "./text.js?v=9.74";
+import { renderCard } from "./card-templates.js?v=9.74";
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 /** A page is found by its number and title; a page with no number (the companion documents) also by its chapter, since Crucible of Champions has an "01 – Archetype" under every faction. */
 const ruleKey = s => s.num ? `${s.num}|${s.title}` : `|${s.title}${s.chapter ? `|${s.chapter}` : ""}`;
@@ -226,9 +226,23 @@ function cellHTML(c, tag, rich, pic) {
 }
 // short values under the first column (a weapon's A, BS, S, AP, D; a roll's result) sit centred and narrow, text-heavy tables left-aligned
 const isNumeric = tb => !!(tb.r || []).length && tb.r.every(r => r.length > 2 && r.slice(1).every(c => String(typeof c === "string" ? c : c.t || "").length <= 9));
+/** A weapon's keywords in capitals as the rules print them ("Rapid Fire 1", "Anti-Infantry 4+", "Twin-Linked"): the pages mix "Twin-linked" and "anti-infantry". */
+const kwTitle = k => k.trim().replace(/(^|[\s-])([a-z])/g, (_, a, b) => a + b.toUpperCase());
+/** The keywords line of a weapon row ("Rapid Fire 2, anti-infantry 4+"), split on commas outside brackets. */
+const kwSplit = line => line.split(/,\s*(?![^(]*\))/).map(kwTitle).filter(Boolean);
+/** A weapons table's first cell is "**Name**" over "*keyword, keyword*". The keywords are drawn as a datasheet draws them: outlined
+ *  tags in the faction's colours (the page's accent, see rvAccent in factions.js), each opening its Core Rules text in the same popup. */
+function weaponCell(c, rich) {
+  const m = typeof c === "string" && /^\*\*(.+?)\*\*\n\*(.+)\*$/s.exec(c.trim());
+  if (!m) return null;
+  const tags = kwSplit(m[2]).map(k => `<button type="button" class="fv-kw fv-kw-btn" data-core="${esc(k)}" aria-haspopup="dialog">${esc(k)}</button>`).join("");
+  return `<td>${rich(`**${m[1]}**`)}<div class="fv-kws rf-wkws">${tags}</div></td>`;
+}
+/** A weapons table ("Ranged Weapons", "Pistols", "Melee Weapons") is told by its AP column. */
+const isWeapons = tb => (tb.h?.[0] || []).some(c => /^ap$/i.test(String(typeof c === "string" ? c : c.t || "").replace(/[*_]/g, "").trim()));
 const tableHTML = (tb, rich, pic) => `<div class="rf-table-box">${tb.t ? `<div class="rf-table-title">${rich(tb.t)}</div>` : ""}<div class="rf-table-scroll"><table class="rf-table${isNumeric(tb) ? " rf-short" : ""}">
   ${(tb.h || []).length ? `<thead>${tb.h.map(r => `<tr>${r.map(c => cellHTML(c, "th", rich, pic)).join("")}</tr>`).join("")}</thead>` : ""}
-  <tbody>${(tb.r || []).map(r => `<tr>${r.map(c => cellHTML(c, "td", rich, pic)).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+  <tbody>${(tb.r || []).map(r => `<tr>${r.map((c, i) => (i === 0 && isWeapons(tb) && weaponCell(c, rich)) || cellHTML(c, "td", rich, pic)).join("")}</tr>`).join("")}</tbody></table></div></div>`;
 
 /** A datasheet block (see sheetOf in text.js): the name, the stat line in a row of boxes with the invulnerable save beside
  *  it, the sheet's parts under their small headings, then its keywords. */

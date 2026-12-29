@@ -1525,6 +1525,8 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-text .rf-table thead th p, .fp-text .rf-table thead th strong { font-size: 11px; font-weight: 700; line-height: 1.4; }
 .fp-text .rf-table.rf-short th:not(:first-child), .fp-text .rf-table.rf-short td:not(:first-child) { width: 1%; white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; }
 .fp-text .rf-table .rf-die { width: 24px; height: 24px; vertical-align: middle; }
+/* A weapon's keyword tags (the datasheet's .fv-kw) sit under its name. */
+.fp-text .rf-table .rf-wkws { margin-top: 6px; }
 /* the reader's own paragraph spacing (.rv-read .fp-text p) is for running text; inside a table box or a sheet's key/value rows it would
    leave a gap under every cell */
 .rv-read .fp-text .rf-table p, .rv-read .fp-text .rf-table-title p, .rv-read .fp-text .rf-sheet-kv p { margin: 0; }

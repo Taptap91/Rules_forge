@@ -1,7 +1,7 @@
 /* RulesForge · search.js
  * Faction tag matching, shared across the app (datasheets, army lists, library, the faction picker).
  */
-import { normName } from "./text.js?v=9.73";
+import { normName } from "./text.js?v=9.74";
 
 function factionMatches(tag, wanted) {
   const a = normName(tag || ""), b = normName(wanted || "");

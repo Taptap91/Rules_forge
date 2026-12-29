@@ -1,15 +1,15 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.73";
-import { armyData } from "./army.js?v=9.73";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.73";
-import { factionMatches } from "./search.js?v=9.73";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.73";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.73";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.73";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.73";
-import { libraryHTML } from "./library.js?v=9.73";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.74";
+import { armyData } from "./army.js?v=9.74";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.74";
+import { factionMatches } from "./search.js?v=9.74";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.74";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.74";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.74";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.74";
+import { libraryHTML } from "./library.js?v=9.74";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -651,8 +651,15 @@ let rvIndex = null;
 const rvDoc = () => state.docs.find(d => d.id === fUI.rulesDoc);
 const rvRule = key => rvDoc()?.structured.sections.find(s => ruleKey(s) === key);
 
+/** A page of Crucible of Champions' Reference is one faction's (its chapter is the faction's name), so its weapon keywords take that
+ *  faction's colours, as they do on a datasheet; every other page keeps the app's own. */
+function rvAccent(read) {
+  const doc = rvDoc(), chapter = rvRule(fUI.ruleSel)?.chapter;
+  applyAccent(read, doc?.kind === "companion" && chapter && partOfChapter(doc, chapter) ? chapter : "");
+}
 /** Links the rules text on the page. A chapter page holds several rules, and each skips links to itself only. */
 function rvLinkPage(read) {
+  rvAccent(read);
   const secs = read.querySelectorAll("[data-rv-sec]");
   if (!secs.length) return linkRules(read, rvIndex, fUI.ruleSel);
   secs.forEach(sec => linkRules(sec, rvIndex, sec.dataset.rvSec));
