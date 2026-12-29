@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.90";
-import { armyData } from "./army.js?v=9.90";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.90";
-import { factionMatches } from "./search.js?v=9.90";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.90";
-import { keywordList, normName, richHTML, richInline, softenCaps } from "./text.js?v=9.90";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.90";
-import { bodyHTML, linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.90";
-import { libraryHTML } from "./library.js?v=9.90";
-import { packScreenOf } from "./games.js?v=9.90";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.91";
+import { armyData } from "./army.js?v=9.91";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.91";
+import { factionMatches } from "./search.js?v=9.91";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.91";
+import { keywordList, normName, richHTML, richInline, softenCaps } from "./text.js?v=9.91";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.91";
+import { bodyHTML, linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.91";
+import { libraryHTML } from "./library.js?v=9.91";
+import { packScreenOf } from "./games.js?v=9.91";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -109,7 +109,9 @@ function factionContent(f) {
   const pack = docs.find(d => d.pack?.bundleId)?.pack || null;
   // The faction's Crusade Rules, a list of chapters (see structuredFromWorkbook); each is shown like an army rule with sections.
   const crusade = docs.flatMap(d => d.structured.crusade || []).filter(ch => add("c", ch));
-  return { armyRules, topRules: armyRules.filter(r => !r.partOf), detachments, datasheets, priced, patrol, pack, crusade };
+  // The FAQ_Errata sheet's questions and answers (see structuredFromWorkbook), shown as one box in the list.
+  const faq = docs.flatMap(d => d.structured.faq || []).filter(x => add("q", { name: x.q }));
+  return { armyRules, topRules: armyRules.filter(r => !r.partOf), detachments, datasheets, priced, patrol, pack, crusade, faq };
 }
 
 /* ---------- Faction buttons: colours and symbol ---------- */
@@ -767,6 +769,7 @@ function leftHTML(c) {
       return `<div class="fp-detwrap" data-name="${esc(k)}">${detItem(d)}${inDet(k) ? detSubsHTML(d) : ""}</div>`; }))}
     ${group("crusade", "Crusade Rules", c.crusade.map(ch => { const k = normName(ch.name), it = item("crusade", k, ch.name, "", searchBlob(ch));
       return ch.sections.length ? `<div class="fp-detwrap" data-name="${esc(k)}">${it}${fUI.sel?.t === "crusade" && fUI.sel.k === k ? armySubsHTML(ch) : ""}</div>` : it; }))}
+    ${group("faq", "FAQs & Errata", c.faq.length ? [item("faq", "all", "Questions and Answers", `${c.faq.length}`, c.faq.map(x => x.q + " " + x.a).join(" "))] : [])}
     ${groups.map(g => group(g.title, g.title, g.items.sort((a, b) => a.name.localeCompare(b.name)).map(ds => item("unit", normName(ds.name), ds.name, pts(ds), searchBlob(ds))))).join("")}
     <div class="fp-none fp-search-none" hidden>Nothing matches your search.</div>`;
 }
@@ -805,9 +808,18 @@ function armySectionsHTML(r, pack) {
     `<div class="fv-ab fv-ab-solo"><div class="fv-ab-name">${esc(softenCaps(it.heading))}</div>${flav(it)}<div class="fv-rich">${richHTML(it.text)}</div></div>`).join("")}`, "").replace("<section ", `<section data-fp-secbox="${g.i}" `)).join("");
 }
 
+/** An official correction printed with a rule (the workbook's "errata" column): the lines of text, in a panel of its own under the rule. */
+const errataPanel = text => panelHTML("Errata", `<div class="fv-rich">${richHTML(text)}</div>`);
+/** The same, as a note inside an entry (an enhancement), under its text. */
+const errataNote = text => `<div class="fv-errata"><span class="fv-errata-k">Errata</span>${richHTML(text)}</div>`;
+
 function rightHTML(c) {
   const s = fUI.sel;
   if (!s) return `<div class="fp-empty">Choose an army rule, detachment or unit on the left.</div>`;
+  if (s.t === "faq") {
+    return `<div class="fp-head"><h2>Questions and Answers</h2><div class="fp-sub">FAQs &amp; Errata · ${esc(fUI.faction)}</div></div>
+      ${panelHTML("", c.faq.map(x => `<div class="fv-ab fv-ab-solo"><div class="fv-ab-name">${richInline(x.q)}</div><div class="fv-rich">${richHTML(x.a)}</div></div>`).join(""))}`;
+  }
   if (s.t === "army") {
     const r = c.armyRules.find(x => normName(x.name) === s.k);
     if (!r) return "";
@@ -815,6 +827,7 @@ function rightHTML(c) {
     return `<div class="fp-head"><h2>${esc(softenCaps(r.name))}</h2><div class="fp-sub">Army Rule${r.special ? " · Special move" : ""}${ps.length ? ` · ${ps.length} ${esc(pluralKind(ps[0].kind, ps.length))}` : ""} · ${esc(fUI.faction)}</div></div>
       ${panelHTML("", `${r.flavour ? `<p class="fv-flavour">${richInline(r.flavour, { keepCaps: true })}</p>` : ""}<div class="fv-rich fv-army fp-text">${richHTML(r.rich || r.text)}</div>`)}
       ${r.sections?.length ? armySectionsHTML(r, c.pack) : ""}
+      ${r.errata ? errataPanel(r.errata) : ""}
       ${ps.length ? panelHTML(esc(pluralKind(ps[0].kind, ps.length)), ps.map(p => `<div class="fv-ab"><div class="fv-ab-name">${esc(softenCaps(p.name))}</div><div class="fv-rich">${richHTML(p.rich || p.text)}</div></div>`).join("")) : ""}`;
   }
   if (s.t === "crusade") {
@@ -859,7 +872,7 @@ function rightHTML(c) {
           return `<div class="fv-strat"><div class="fv-strat-head"><span class="fv-strat-name">${esc(softenCaps(st.name))}</span>${cp ? ` - ${esc(cp)}` : ""}</div><div class="fv-rich">${fl(st) + richHTML(st.rich || labelled(st.text))}</div></div>`; })
       : d.enhancements.map(e => { const pts = enhPts(e) != null ? `${enhPts(e)} pts` : "";
           const head = [softenCaps(e.name), e.type, pts].filter(Boolean).map(esc).join(" - ");
-          return `<div class="fv-strat"><div class="fv-strat-head"><span class="fv-strat-name">${head}</span></div><div class="fv-rich">${fl(e) + richHTML(e.rich || e.text)}</div></div>`; });
+          return `<div class="fv-strat"><div class="fv-strat-head"><span class="fv-strat-name">${head}</span></div><div class="fv-rich">${fl(e) + richHTML(e.rich || e.text)}${e.errata ? errataNote(e.errata) : ""}</div></div>`; });
     return `<div class="fp-head"><h2>${strat ? "Stratagems" : "Enhancements & Upgrades"}</h2><div class="fp-sub">${esc(d.name)}</div></div>
       ${items.length ? panelHTML("", items.join("")) : `<div class="fp-empty">None in this ${patrolPart ? "Combat Patrol" : "detachment"}.</div>`}`;
   }
@@ -879,6 +892,7 @@ function rightHTML(c) {
       ${d.description ? panelHTML("", `<div class="fv-rich fp-text">${richHTML(d.description)}</div>`, "fv-panel-flush") : ""}
       ${rules.length ? panelHTML(rules.map(r => esc(softenCaps(r.name))).join(" · "), rules.map(r => `<div class="fv-ab fv-ab-solo"><div class="fv-rich">${fl(r) + richHTML(r.rich || r.text)}</div></div>`).join(""), "fv-panel-flush") : ""}
       ${d.force_disposition ? panelHTML("", `<h3 class="fp-fd-head">Force Disposition</h3><div class="fp-fd-rule"></div>${dispositionList(d.force_disposition)}`, "fv-panel-flush") : ""}
+      ${d.errata ? errataPanel(d.errata) : ""}
       `;
   }
   const ds = c.datasheets.find(x => normName(x.name) === s.k);

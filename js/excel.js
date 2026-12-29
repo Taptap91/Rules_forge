@@ -1,8 +1,8 @@
 /* RulesForge · excel.js
  * Reading a Game Pack .xlsx (one saved by the HTML2Excel converter, Excel or Numbers) and turning it into faction data.
  */
-import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=9.90";
-import { titleCase } from "./text.js?v=9.90";
+import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=9.91";
+import { titleCase } from "./text.js?v=9.91";
 
 /** Unzips an .xlsx: { path: Uint8Array }. Handles stored and deflated entries. */
 async function unzipEntries(buffer) {
@@ -166,10 +166,10 @@ function structuredFromWorkbook(book) {
   const fl = r => (r.legend || "").trim() ? { flavour: r.legend.trim() } : {};
   const detachments = sheet("Detachments").filter(d => d.name).map(d => ({
     name: tidyApostrophes(d.name), dp: `${(d.dp || "1").replace(/\s+/g, "")}DP`,
-    unique: "", description: "",
+    unique: "", description: "", ...(d.errata ? { errata: d.errata } : {}),
     rules: (detRules.get(d.id) || []).map(r => ({ name: r.name || "", text: r.description || "", rich: "", ...fl(r) })),
         force_disposition: (detRules.get(d.id) || []).map(r => r.force_disposition).find(Boolean) || "",
-    enhancements: (enhRows.get(d.id) || []).map(e => ({ name: e.name || "", points: num(e.cost), type: e.type || "", text: e.description || "", rich: "", ...fl(e) })),
+    enhancements: (enhRows.get(d.id) || []).map(e => ({ name: e.name || "", points: num(e.cost), type: e.type || "", text: e.description || "", rich: "", ...(e.errata ? { errata: e.errata } : {}), ...fl(e) })),
     stratagems: (stratRows.get(d.id) || []).map(s => ({ name: s.name || "", cp: String(s.cp_cost || ""), category: "", text: s.description || "", rich: "", ...fl(s) })),
     fromExcel: true,
   }));
@@ -183,7 +183,7 @@ function structuredFromWorkbook(book) {
     .map(x => ({ heading: x.heading || "", level: +x.level === 3 ? 3 : 2, text: x.description || "", ...fl(x) }));
   const armyRules = groupArmyRules(sheet("Abilities").filter(a => a.name).map(a => {
     const sections = sectionsOf(a);
-    return { name: a.name, special: false, text: a.description || "", rich: "", ...(a.legend ? { flavour: a.legend } : {}), ...(sections.length ? { sections } : {}) };
+    return { name: a.name, special: false, text: a.description || "", rich: "", ...(a.legend ? { flavour: a.legend } : {}), ...(a.errata ? { errata: a.errata } : {}), ...(sections.length ? { sections } : {}) };
   }));
   // A faction's Crusade Rules (Boons of Nurgle, Crusade Relics ...) come from the Crusade_rules sheet in page order: a "Chapter" row
   // starts a chapter, each "Sub-heading" row after it is one of its headings, and a "Continued" row carries on the text of the row
@@ -196,14 +196,25 @@ function structuredFromWorkbook(book) {
     else if (level === "continued") { const tail = last.sections[last.sections.length - 1] || last; tail.text = `${tail.text}\n${text}`; }
     else last.sections.push({ heading: r.heading || "", level: 2, text });
   }
-  const crusadeRules = crusade.filter(c => String(c.name).trim().toLowerCase() !== "crusade rules");
+  // The chapter named "Crusade Rules" is the section's introduction (what the rules are, then a list of the chapters below with a line about
+  // each). It used to be dropped on the grounds that the left list is that list, but its text is more than the names, so it is kept as the
+  // first box, called "Introduction" because the group above it already says "Crusade Rules".
+  const crusadeRules = crusade.map(c => String(c.name).trim().toLowerCase() === "crusade rules" ? { ...c, name: "Introduction" } : c).filter(c => c.name || c.text || c.sections.length);
   // A Combat Patrol is one ready-made force, not an army: no Detachments sheet, but its own rules, Enhancements, Stratagems,
   // Primary Mission and the list of units it is made of. They are kept together so the faction page can show the force
   // as it is printed (see factions.js) instead of as a detachment to choose.
   const patrol = sheet("Detachments").some(d => d.name) ? null : readPatrol(sheet, fl, num);
   const faction = dsRows.find(d => d.faction)?.faction || sheet("Detachments").find(d => d.faction)?.faction
     || sheet("Abilities").find(a => a.faction)?.faction || "";
-  return { datasheets, detachments, armyRules, faction, theme: null, ...(crusadeRules.length ? { crusade: crusadeRules } : {}), ...(patrol ? { patrol } : {}) };
+  // The FAQ_Errata sheet: the faction's rules questions and their answers. Wahapedia lists some twice (once with straight and once with curly
+  // apostrophes), so a question already seen is skipped.
+  const faqSeen = new Set(), faq = [];
+  for (const r of sheet("FAQ_Errata")) {
+    const q = (r.question_details || "").trim(), a = (r.answer_details || "").trim(), key = q.replace(/[’']/g, "'").toLowerCase();
+    if (!q && !a || faqSeen.has(key)) continue;
+    faqSeen.add(key); faq.push({ q, a });
+  }
+  return { datasheets, detachments, armyRules, faction, theme: null, ...(crusadeRules.length ? { crusade: crusadeRules } : {}), ...(faq.length ? { faq } : {}), ...(patrol ? { patrol } : {}) };
 }
 
 /** The parts of a Combat Patrol workbook (null for any other workbook): Primary Mission cards (one row per scoring block,

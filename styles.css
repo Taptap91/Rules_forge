@@ -1240,6 +1240,9 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .mc-faq { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
 .mc-faq p { margin: 0; font-size: 14px; line-height: 1.5; }
 .fv-flavour { margin: 0 0 8px; font-style: italic; color: var(--text-2); font-size: 15px; }
+/* An errata note under an entry's text (an enhancement): set off with a rule above and a small label, like the other notes in a panel. */
+.fv-errata { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.fv-errata-k { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 
 /* ---------- A Game Pack's sections screen: titled groups stacked down the screen, boxes four to a row ---------- */
 /* Core Rules, Chapter Approved, The Maelstrom, Crusade Mission Packs, any others, then Factions. Each group's boxes sit four
