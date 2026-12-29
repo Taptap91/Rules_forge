@@ -457,10 +457,10 @@
           "section": "Combat Patrols",
           "group": "Imperium",
           "parent": "Adeptus Custodes",
-          "version": "e87c6b1be095",
+          "version": "e67928ca0b55",
           "description": "",
           "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/aquilan-talon.xlsx",
-          "sizeKB": 16
+          "sizeKB": 19
         },
         {
           "kind": "faction",

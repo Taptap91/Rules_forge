@@ -1,15 +1,15 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.75";
-import { armyData } from "./army.js?v=9.75";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.75";
-import { factionMatches } from "./search.js?v=9.75";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.75";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.75";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.75";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.75";
-import { libraryHTML } from "./library.js?v=9.75";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.76";
+import { armyData } from "./army.js?v=9.76";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.76";
+import { factionMatches } from "./search.js?v=9.76";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.76";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.76";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.76";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.76";
+import { libraryHTML } from "./library.js?v=9.76";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -75,7 +75,9 @@ function factionContent(f) {
   // Points as the list builder uses them (the newest Munitorum Field Manual wins over the pack).
   const priced = new Map(armyData(f).units.map(u => [u.key, u]));
   // The list shows each army rule once; "[Name] Ability" rules appear inside the rule they belong to.
-  return { armyRules, topRules: armyRules.filter(r => !r.partOf), detachments, datasheets, priced };
+  // A Combat Patrol (one ready-made force, no detachments) carries its own rules, mission, enhancements and unit list.
+  const patrol = docs.map(d => d.structured.patrol).find(Boolean) || null;
+  return { armyRules, topRules: armyRules.filter(r => !r.partOf), detachments, datasheets, priced, patrol };
 }
 
 /* ---------- Faction buttons: colours and symbol ---------- */
@@ -513,6 +515,20 @@ function shrinkBanner(e) {
  *  abilities) is ever missed. */
 const searchBlob = (...parts) => JSON.stringify(parts).toLowerCase();
 
+/** A Combat Patrol's own groups on the left, between its Army Rules and its datasheets: the Primary Mission, the Detachment Rule,
+ *  Enhancements & Upgrades, Stratagems and the list of units the force is made of. */
+function patrolLeftHTML(c, item, group) {
+  const p = c.patrol;
+  return `${group("pmission", "Primary Mission", p.missions.map(m => item("pmission", normName(m.name), m.name, "", searchBlob(m))))}
+    ${group("prule", p.rules.length > 1 ? "Detachment Rules" : "Detachment Rule", p.rules.map(r => item("prule", normName(r.name), r.name, "", searchBlob(r))))}
+    ${p.enhancements.length || p.stratagems.length ? group("pextra", "Enhancements & Stratagems", [
+      p.enhancements.length ? item("penh", "all", "Enhancements & Upgrades", String(p.enhancements.length), searchBlob(p.enhancements)) : "",
+      p.stratagems.length ? item("pstrat", "all", "Stratagems", String(p.stratagems.length), searchBlob(p.stratagems)) : ""].filter(Boolean)) : ""}
+    ${p.units.length ? group("punits", "Units", [item("punits", "all", "Units in This Combat Patrol", String(p.units.reduce((n, u) => n + u.count, 0)), searchBlob(p.units))]) : ""}`;
+}
+/** WHEN / TARGET / EFFECT labels in bold, as a stratagem prints them. */
+const labelled = t => String(t || "").replace(/^(WHEN|TARGET|EFFECT|RESTRICTIONS?):/gm, "**$1:**");
+
 function leftHTML(c) {
   const item = (t, k, name, meta = "", search = "") => `<button type="button" class="fp-item${fUI.sel?.t === t && fUI.sel.k === k ? " on" : ""}" data-fp="${t}" data-k="${esc(k)}" data-name="${esc(normName(name))}" data-search="${esc(searchBlob(name, search))}">
       <span class="fp-iname">${esc(softenCaps(name))}</span>${meta ? `<span class="fp-imeta">${esc(meta)}</span>` : ""}</button>`;
@@ -535,6 +551,7 @@ function leftHTML(c) {
   const pts = ds => { const u = c.priced.get(normName(ds.name)); const o = u?.options || ds.points || []; return o.length ? `${Math.min(...o.map(p => p.points))} pts` : ""; };
   return `${group("army", "Army Rules", c.topRules.map(r => { const ps = armyRuleParts(r, c.armyRules);
       return item("army", normName(r.name), r.name, r.special ? "Special move" : ps.length ? `${ps.length} ${pluralKind(ps[0].kind, ps.length)}` : "", searchBlob(r, ps)); }))}
+    ${c.patrol ? patrolLeftHTML(c, item, group) : ""}
     ${group("det", "Detachments", c.detachments.map(d => { const k = normName(d.name);
       return `<div class="fp-detwrap" data-name="${esc(k)}">${detItem(d)}${inDet(k) ? detSubsHTML(d) : ""}</div>`; }))}
     ${groups.map(g => group(g.title, g.title, g.items.sort((a, b) => a.name.localeCompare(b.name)).map(ds => item("unit", normName(ds.name), ds.name, pts(ds), searchBlob(ds))))).join("")}
@@ -566,26 +583,47 @@ function rightHTML(c) {
     if (!r) return "";
     const ps = armyRuleParts(r, c.armyRules);
     return `<div class="fp-head"><h2>${esc(softenCaps(r.name))}</h2><div class="fp-sub">Army Rule${r.special ? " · Special move" : ""}${ps.length ? ` · ${ps.length} ${esc(pluralKind(ps[0].kind, ps.length))}` : ""} · ${esc(fUI.faction)}</div></div>
-      ${panelHTML("", `<div class="fv-rich fv-army fp-text">${richHTML(r.rich || r.text)}</div>`)}
+      ${panelHTML("", `${r.flavour && c.patrol ? `<p class="fv-flavour">${esc(r.flavour)}</p>` : ""}<div class="fv-rich fv-army fp-text">${richHTML(r.rich || r.text)}</div>`)}
       ${ps.length ? panelHTML(esc(pluralKind(ps[0].kind, ps.length)), ps.map(p => `<div class="fv-ab"><div class="fv-ab-name">${esc(softenCaps(p.name))}</div><div class="fv-rich">${richHTML(p.rich || p.text)}</div></div>`).join("")) : ""}`;
   }
-  if (s.t === "dstrat" || s.t === "denh") {
-    const d = c.detachments.find(x => normName(x.name) === s.k);
+  if (c.patrol && s.t === "pmission") {
+    const m = c.patrol.missions.find(x => normName(x.name) === s.k);
+    if (!m) return "";
+    return `<div class="fp-head"><h2>${esc(softenCaps(m.name))}</h2><div class="fp-sub">Primary Mission · ${esc(fUI.faction)}</div></div>
+      ${m.flavour ? `<p class="fv-flavour">${esc(m.flavour)}</p>` : ""}
+      ${m.blocks.map(b => panelHTML(esc(b.round || "Scoring"), `${b.when ? `<div class="fv-rich"><p><strong>WHEN:</strong> ${esc(b.when)}</p></div>` : ""}
+        <div class="fv-pm-scores">${b.scoring.map(x => `<div class="fv-pm-score"><span class="fv-rich">${richHTML(x.text)}</span>${x.vp ? `<span class="fv-pm-vp">${esc(x.vp)}</span>` : ""}</div>`).join("")}</div>`)).join("")}`;
+  }
+  if (c.patrol && s.t === "prule") {
+    const r = c.patrol.rules.find(x => normName(x.name) === s.k);
+    if (!r) return "";
+    return `<div class="fp-head"><h2>${esc(softenCaps(r.name))}</h2><div class="fp-sub">Detachment Rule · ${esc(fUI.faction)}</div></div>
+      ${panelHTML("", `${r.flavour ? `<p class="fv-flavour">${esc(r.flavour)}</p>` : ""}<div class="fv-rich fp-text">${richHTML(r.rich || r.text)}</div>`)}`;
+  }
+  if (c.patrol && s.t === "punits") {
+    // The force as it is bought: each unit's count and models, tapping one opens its datasheet.
+    const rows = c.patrol.units.map(u => `<button type="button" class="fp-unitrow" data-fp="unit" data-k="${esc(normName(u.name))}">
+        <span class="fp-unitcount">${u.count}</span><span class="fp-unitname">${esc(softenCaps(u.name))}</span>${u.models ? `<span class="fp-unitmodels">${u.models} model${u.models === 1 ? "" : "s"}</span>` : ""}</button>`).join("");
+    return `<div class="fp-head"><h2>Units in This Combat Patrol</h2><div class="fp-sub">${esc(fUI.faction)}</div></div>${panelHTML("", `<div class="fp-unitlist">${rows}</div>`)}`;
+  }
+  if (s.t === "dstrat" || s.t === "denh" || (c.patrol && (s.t === "pstrat" || s.t === "penh"))) {
+    const patrolPart = s.t === "pstrat" || s.t === "penh";
+    const d = patrolPart ? { ...c.patrol, name: fUI.faction } : c.detachments.find(x => normName(x.name) === s.k);
     if (!d) return "";
     const priced = armyData(fUI.faction).detachments.find(x => x.name === d.name);
     const enhPts = e => priced?.enhancements.find(x => x.name === e.name)?.points ?? e.points;
     const isUp = e => priced?.enhancements.find(x => x.name === e.name)?.upgrade;
     const fl = x => x.flavour ? `<p class="fv-flavour">${esc(x.flavour)}</p>` : "";
     const ab = (name, meta, body) => `<div class="fv-ab"><div class="fv-ab-name">${esc(softenCaps(name))}${meta ? `<span class="fv-ab-ref">${esc(meta)}</span>` : ""}</div><div class="fv-rich">${body}</div></div>`;
-    const strat = s.t === "dstrat";
+    const strat = s.t === "dstrat" || s.t === "pstrat";
     const items = strat
       ? d.stratagems.map(st => { const cp = String(st.cp || "");
-          return `<div class="fv-strat"><div class="fv-strat-head"><span class="fv-strat-name">${esc(softenCaps(st.name))}</span>${cp ? ` - ${esc(cp)}` : ""}</div><div class="fv-rich">${fl(st) + richHTML(st.rich || st.text)}</div></div>`; })
+          return `<div class="fv-strat"><div class="fv-strat-head"><span class="fv-strat-name">${esc(softenCaps(st.name))}</span>${cp ? ` - ${esc(cp)}` : ""}</div><div class="fv-rich">${fl(st) + richHTML(st.rich || labelled(st.text))}</div></div>`; })
       : d.enhancements.map(e => { const pts = enhPts(e) != null ? `${enhPts(e)} pts` : "";
           const head = [softenCaps(e.name), e.type, pts].filter(Boolean).map(esc).join(" - ");
           return `<div class="fv-strat"><div class="fv-strat-head"><span class="fv-strat-name">${head}</span></div><div class="fv-rich">${fl(e) + richHTML(e.rich || e.text)}</div></div>`; });
     return `<div class="fp-head"><h2>${strat ? "Stratagems" : "Enhancements & Upgrades"}</h2><div class="fp-sub">${esc(d.name)}</div></div>
-      ${items.length ? panelHTML("", items.join("")) : `<div class="fp-empty">None in this detachment.</div>`}`;
+      ${items.length ? panelHTML("", items.join("")) : `<div class="fp-empty">None in this ${patrolPart ? "Combat Patrol" : "detachment"}.</div>`}`;
   }
   if (s.t === "det") {
     const d = c.detachments.find(x => normName(x.name) === s.k);
@@ -612,7 +650,7 @@ function rightHTML(c) {
 
   if (unitMode()) return `${statsHTML(ds)}${weaponPanelsHTML(ds)}${wargearOptionsHTML(ds)}${datasheetDetailsHTML(ds, c.armyRules, { siblings: c.datasheets, link: true })}`;
   return `<div class="fp-head"><h2>${esc(ds.name)}</h2>
-      <div class="fp-sub">${opts.map(o => `${o.models} model${o.models === 1 ? "" : "s"} – ${o.points} pts`).join(" · ") || "No points listed"}${u?.pointsFrom ? ` · points from ${esc(u.pointsFrom)}` : ""}</div></div>
+      <div class="fp-sub">${opts.map(o => `${o.models} model${o.models === 1 ? "" : "s"} – ${o.points} pts`).join(" · ") || (c.patrol ? "Combat Patrol" : "No points listed")}${u?.pointsFrom ? ` · points from ${esc(u.pointsFrom)}` : ""}</div></div>
     ${statsHTML(ds)}${weaponPanelsHTML(ds)}${wargearOptionsHTML(ds)}${datasheetDetailsHTML(ds, c.armyRules, { siblings: c.datasheets, link: true })}`;
 }
 

@@ -1,8 +1,8 @@
 /* RulesForge · excel.js
  * Reading a Game Pack .xlsx (one saved by the HTML2Excel converter, Excel or Numbers) and turning it into faction data.
  */
-import { tidyApostrophes } from "./faction-parser.js?v=9.75";
-import { titleCase } from "./text.js?v=9.75";
+import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=9.76";
+import { titleCase } from "./text.js?v=9.76";
 
 /** Unzips an .xlsx: { path: Uint8Array }. Handles stored and deflated entries. */
 async function unzipEntries(buffer) {
@@ -173,12 +173,39 @@ function structuredFromWorkbook(book) {
     stratagems: (stratRows.get(d.id) || []).map(s => ({ name: s.name || "", cp: String(s.cp_cost || ""), category: "", text: s.description || "", rich: "", ...fl(s) })),
     fromExcel: true,
   }));
-  const armyRules = sheet("Abilities").filter(a => a.name).map(a => ({
+  // Ka'tah-style boxes ("[Name] Ability") are filed under the army rule they belong to as soon as they are read.
+  const armyRules = groupArmyRules(sheet("Abilities").filter(a => a.name).map(a => ({
     name: a.name, special: false, text: a.description || "", rich: "", ...(a.legend ? { flavour: a.legend } : {}),
-  }));
+  })));
+  // A Combat Patrol is one ready-made force, not an army: no Detachments sheet, but its own rules, Enhancements, Stratagems,
+  // Primary Mission and the list of units it is made of. They are kept together so the faction page can show the force
+  // as it is printed (see factions.js) instead of as a detachment to choose.
+  const patrol = sheet("Detachments").some(d => d.name) ? null : readPatrol(sheet, fl, num);
   const faction = dsRows.find(d => d.faction)?.faction || sheet("Detachments").find(d => d.faction)?.faction
     || sheet("Abilities").find(a => a.faction)?.faction || "";
-  return { datasheets, detachments, armyRules, faction, theme: null };
+  return { datasheets, detachments, armyRules, faction, theme: null, ...(patrol ? { patrol } : {}) };
+}
+
+/** The parts of a Combat Patrol workbook (null for any other workbook): Primary Mission cards (one row per scoring block,
+ *  each way to score as "text :: 2VP"), the units the force is made of, its Detachment Rule(s), Enhancements and Stratagems. */
+function readPatrol(sheet, fl, num) {
+  const missionRows = sheet("Primary_missions").filter(r => r.name), unitRows = sheet("Patrol_units").filter(r => r.unit);
+  const rules = sheet("Detachment_abilities").filter(r => r.name), enh = sheet("Enhancements & Upgrades").filter(r => r.name), strat = sheet("Stratagems").filter(r => r.name);
+  if (!missionRows.length && !unitRows.length && !rules.length && !enh.length && !strat.length) return null;
+  const missions = [];
+  for (const r of missionRows) {
+    let m = missions.find(x => x.name === r.name);
+    if (!m) missions.push(m = { name: r.name, type: r.type || "", flavour: r.legend || "", blocks: [] });
+    m.blocks.push({ round: r.round || "", when: r.when || "", scoring: String(r.scoring || "").split("\n").filter(Boolean).map(line => {
+      const i = line.lastIndexOf(" :: "); return i < 0 ? { text: line, vp: "" } : { text: line.slice(0, i), vp: line.slice(i + 4) }; }) });
+  }
+  return {
+    missions,
+    units: unitRows.map(r => ({ name: r.unit, count: +r.count || 1, models: +r.models || 0 })),
+    rules: rules.map(r => ({ name: r.name, text: r.description || "", rich: "", ...fl(r) })),
+    enhancements: enh.map(e => ({ name: e.name, points: num(e.cost), type: e.type || "", text: e.description || "", rich: "", ...fl(e) })),
+    stratagems: strat.map(s => ({ name: s.name, cp: String(s.cp_cost || ""), category: "", text: s.description || "", rich: "", ...fl(s) })),
+  };
 }
 
 /** A core rules workbook made by the converter's core_rules layout: one sheet per chapter (the sheet's name is the
