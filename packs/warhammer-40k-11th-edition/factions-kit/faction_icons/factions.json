@@ -14,7 +14,7 @@
     "Imperial Knights": { "colours": ["#2f5fa8", "#d4a72c"], "image": "imperial-knights.avif" },
     "Space Marines": { "colours": ["#2f5fb8", "#d4a72c"], "image": "space-marines.avif" },
     "Space Wolves": { "colours": ["#7f9bb3", "#d4a72c"], "image": "space-wolves.avif" },
-    "Imperial Fists": { "colours": ["#e0b81f", "#1b1b1e"] },
+    "Imperial Fists": { "colours": ["#e0b81f", "#1b1b1e"], "image": "imperial-fists.avif" },
     "Iron Hands": { "colours": ["#3a3a40", "#b3262d"], "image": "iron-hands.avif" },
     "Raven Guard": { "colours": ["#1b1b1e", "#cfd3d8"], "image": "raven-guard.avif" },
     "Salamanders": { "colours": ["#1f7a3a", "#1b1b1e"], "image": "salamanders.avif" },

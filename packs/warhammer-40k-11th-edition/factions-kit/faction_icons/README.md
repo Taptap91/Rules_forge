@@ -41,6 +41,7 @@ borders so they stay visible. A new faction can be added the same way. Add a lin
 | Deathwatch | `deathwatch.avif` | `#9aa3ad` | `#2e2e33` |
 | Grey Knights | `grey-knights.avif` | `#a9b4bf` | `#3b6fb6` |
 | Imperial Agents | `imperial-agents.avif` | `#8a8f96` | `#b3262d` |
+| Imperial Fists | `imperial-fists.avif` | `#e0b81f` | `#1b1b1e` |
 | Imperial Knights | `imperial-knights.avif` | `#2f5fa8` | `#d4a72c` |
 | Space Marines | `space-marines.avif` | `#2f5fb8` | `#d4a72c` |
 | Space Wolves | `space-wolves.avif` | `#7f9bb3` | `#d4a72c` |
