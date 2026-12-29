@@ -615,6 +615,13 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-grp .fp-grp { margin-left: 14px; margin-top: 8px; }
 .fp-grp .fp-grp > summary { padding: 3px 0 5px; }
 .fp-grp .fp-grp .lb-grp-title { font-weight: 600; font-size: .95em; opacity: .85; }
+/* A faction's list (.fp-fac-list) reads larger than the other lists, since its menus are what you find your way by: the top-level menus
+   (FAQs, Army Rules, Detachments, Datasheets, Crusade Rules) at 20px, the groups inside Datasheets at 18px, and the unit names
+   under those at 16px, set in from the group's edge by 24px so they read as belonging to it. */
+.fp-fac-list > .fp-grp > summary .lb-grp-title { font-size: 20px; }
+.fp-fac-list .fp-grp .fp-grp .lb-grp-title { font-size: 18px; }
+.fp-fac-list .fp-grp .fp-grp > .fp-items { padding-left: 24px; }
+.fp-fac-list .fp-grp .fp-grp .fp-item .fp-iname { font-size: 16px; }
 /* Under a selected detachment: the arrow is indented 20px from its name box, and every gap in this block is 10px. */
 .fp-subs { display: flex; flex-direction: column; gap: 10px; padding: 6px 0 4px 20px; }
 .fp-subrow { display: flex; align-items: center; gap: 10px; }
