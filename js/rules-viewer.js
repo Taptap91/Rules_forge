@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.67";
-import { blockPlain, cardOf, richHTML, seqRowOf, sheetOf, softenCaps, tableOf } from "./text.js?v=9.67";
-import { renderCard } from "./card-templates.js?v=9.67";
+import { esc, icon } from "./core.js?v=9.68";
+import { blockPlain, cardOf, richHTML, seqRowOf, sheetOf, softenCaps, tableOf } from "./text.js?v=9.68";
+import { renderCard } from "./card-templates.js?v=9.68";
 
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 const ruleKey = s => `${s.num || ""}|${s.title}`;
@@ -95,11 +95,14 @@ function rulesLeftHTML(doc, selKey, openCh, openParts) {
     if (!g.chapter) return list(g.items);
     const { num, name } = chapterParts(g.chapter);
     const label = `<span class="rv-chnum">${esc(num)}</span><span class="${num || isAppendix(g.chapter) ? "chapters" : "rv-name"}">${esc(softenCaps(name))}</span>`;
+    // A companion (Crusade Rules, Crucible of Champions, the Crusade mission packs...) has no printed sections to group its chapters
+    // under, so each chapter is a section box itself, as the Core Rules' sections are: its pages unfold beneath it.
+    const box = doc.kind === "companion" ? " section-title" : "";
     // A chapter that is only its own text has nothing to unfold: its row opens that text.
-    if (head && !kids.length) return `<div class="rv-ch"><button type="button" class="rv-chbtn${partsFor(doc).length && g.chapter === "Introduction" ? " section-title" : ""}${ruleKey(head) === selKey ? " on" : ""}" data-rv-rule="${esc(ruleKey(head))}" data-search="${esc(ruleSearchText(head))}">${label}</button></div>`;
+    if (head && !kids.length) return `<div class="rv-ch"><button type="button" class="rv-chbtn${box || (partsFor(doc).length && g.chapter === "Introduction" ? " section-title" : "")}${ruleKey(head) === selKey ? " on" : ""}" data-rv-rule="${esc(ruleKey(head))}" data-search="${esc(ruleSearchText(head))}">${label}</button></div>`;
     const open = g.chapter === openCh;
     return `<div class="rv-ch${open ? " open" : ""}" data-chapter="${esc(g.chapter)}">
-      <button type="button" class="rv-chbtn" data-rv-ch aria-expanded="${open}" data-head="${esc(`${g.chapter.toLowerCase()} ${head ? ruleSearchText(head) : ""}`)}">${label}<span class="rv-chev" aria-hidden="true">›</span></button>
+      <button type="button" class="rv-chbtn${box}" data-rv-ch aria-expanded="${open}" data-head="${esc(`${g.chapter.toLowerCase()} ${head ? ruleSearchText(head) : ""}`)}">${label}<span class="rv-chev" aria-hidden="true">›</span></button>
       <div class="rv-fold"><div class="rv-foldin">${list(kids)}</div></div></div>`;
   };
   // Chapters are gathered under their section's title, at the place the section's first chapter would sit.
