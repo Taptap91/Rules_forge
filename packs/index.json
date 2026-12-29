@@ -752,6 +752,15 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/zarkans-daemonkin.xlsx",
           "sizeKB": 20
+        },
+        {
+          "kind": "companion",
+          "title": "Combat Patrol Core Rules",
+          "section": "Core Rules",
+          "version": "885bc76b6542",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrol-core-rules/combat-patrol-core-rules.xlsx",
+          "sizeKB": 104
         }
       ],
       "profile": {
