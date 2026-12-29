@@ -1,7 +1,7 @@
 /* RulesForge · text.js
  * Text clean-up and formatting: titles, keywords, rich text (**bold**) and simple Markdown.
  */
-import { esc } from "./core.js?v=9.85";
+import { esc } from "./core.js?v=9.86";
 
 const letterCount = s => (s.match(/[A-Za-z]/g) || []).length;
 /** Rejoins apostrophes a PDF split off ("NURGLE ’ S GIFT" → "NURGLE’S GIFT", "Nurgle ’ S" → "Nurgle’s"). */
@@ -73,11 +73,18 @@ const softenCaps = s => fixApostrophes(s).replace(/(?<![\w’'])[A-Z][A-Z’'-]+
 /** Weapon names with capital first letters: "Plague knife – strike" → "Plague Knife – Strike". */
 const capWords = s => String(s ?? "").replace(/(^|[\s(\/–-])([a-z])([\w’']*)/g, (m, a, c, rest) => a + ((a === " " && SMALL_WORDS.has(c + rest)) ? c : c.toUpperCase()) + rest);
 
-function richHTML(text, opts = {}) {
-  const soften = opts.keepCaps ? (t => t) : softenCaps;   // keepCaps: names printed in capitals (Kill Team units and models) stay in capitals
+/** One line of rich text as inline HTML, with no paragraph around it: **bold**, *italic*, ***both***, {c:#rrggbb|colour}
+ *  and the [icon:] / [die:] marks. It's what richHTML draws each line with, and what a single-line field such as a
+ *  flavour sentence uses so that an italic mark inside it shows as italic rather than as two stray asterisks. */
+function richInline(t, opts = {}) {
+  const soften = opts.keepCaps ? (x => x) : softenCaps;   // keepCaps: names printed in capitals (Kill Team units and models) stay in capitals
   const icons = h => (opts.iconBase ? h.replace(/\[icon: ([^\]]+)\]/g, (_, f) => `<img class="rf-icon" alt="" src="${opts.iconBase + f}">`) : h.replace(/\[icon: [^\]]+\]/g, ""))
     .replace(/\[die: ([1-6])\]/g, (_, n) => dieSVG(+n));
-  const inline = t => icons(esc(soften(t).replace(/(\w) +([,.;:])(?=\s|$)/g, "$1$2").replace(/(\S) +\)/g, "$1)")).replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<em>$2</em>").replace(/\{c:(#[0-9a-f]{6})\|([^}]*)\}/gi, (_, c, x) => `<span class="rf-col" style="--rf-c:${c}">${x}</span>`));
+  return icons(esc(soften(t).replace(/(\w) +([,.;:])(?=\s|$)/g, "$1$2").replace(/(\S) +\)/g, "$1)")).replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<em>$2</em>").replace(/\{c:(#[0-9a-f]{6})\|([^}]*)\}/gi, (_, c, x) => `<span class="rf-col" style="--rf-c:${c}">${x}</span>`));
+}
+
+function richHTML(text, opts = {}) {
+  const inline = t => richInline(t, opts);
   let html = "", list = false;
   for (const line of String(text || "").split("\n").filter(l => l.trim())) {
     if (line.startsWith("• ")) { if (!list) { html += "<ul>"; list = true; } html += `<li>${inline(line.slice(2))}</li>`; continue; }
@@ -93,4 +100,4 @@ function normName(s) {
     .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
-export { blockPlain, cardOf, sheetOf, tableOf, capWords, fixApostrophes, itemize, joinParagraphs, keywordList, letterCount, niceKeywords, normName, richHTML, seqRowOf, softenCaps, stripRich, titleCase };
+export { blockPlain, cardOf, sheetOf, tableOf, capWords, fixApostrophes, itemize, joinParagraphs, keywordList, letterCount, niceKeywords, normName, richHTML, richInline, seqRowOf, softenCaps, stripRich, titleCase };

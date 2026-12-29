@@ -1,13 +1,13 @@
 /* RulesForge · list-editor.js
  * Army Lists pages: the saved lists, the New List page and the three-column list editor.
  */
-import { armyData, attachedGroup, canAttach, canTakeEnhancement, charSlot, detachmentsBudgetOK, enhLimit, evaluateList, listToText, pointSizes, saveList, sizeRules, unitMax } from "./army.js?v=9.85";
-import { $, $$, askText, closePopMenu, confirmSheet, DB, esc, gameFilterHTML, isPhone, kebabIcon, openPopMenu, openSheet, state, store, toast, uid } from "./core.js?v=9.85";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, factionArmyRules, panelHTML, statsHTML, wargearOptionsHTML, weaponGridHTML } from "./datasheets.js?v=9.85";
-import { buffsFor, reconcileModels, setWeapon, weaponBase } from "./loadout.js?v=9.85";
-import { applyAccent, factionStyle, onSwipeRight } from "./factions.js?v=9.85";
-import { capWords, keywordList, normName, richHTML } from "./text.js?v=9.85";
-import { gameOfList, installedGames, installedPacks, listDocs, packById, profileOfList } from "./games.js?v=9.85";
+import { armyData, attachedGroup, canAttach, canTakeEnhancement, charSlot, detachmentsBudgetOK, enhLimit, evaluateList, listToText, pointSizes, saveList, sizeRules, unitMax } from "./army.js?v=9.86";
+import { $, $$, askText, closePopMenu, confirmSheet, DB, esc, gameFilterHTML, isPhone, kebabIcon, openPopMenu, openSheet, state, store, toast, uid } from "./core.js?v=9.86";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, factionArmyRules, panelHTML, statsHTML, wargearOptionsHTML, weaponGridHTML } from "./datasheets.js?v=9.86";
+import { buffsFor, reconcileModels, setWeapon, weaponBase } from "./loadout.js?v=9.86";
+import { applyAccent, factionStyle, onSwipeRight } from "./factions.js?v=9.86";
+import { capWords, keywordList, normName, richHTML, richInline } from "./text.js?v=9.86";
+import { gameOfList, installedGames, installedPacks, listDocs, packById, profileOfList } from "./games.js?v=9.86";
 
 function renderSaved() { renderListsPage(); }const listUI = { mode: "home", id: null, draft: null, game: store.get("rf.listGame", ""), sel: null, pane: "unit", filter: "", openWeapons: new Set(), collapsed: new Set() };
 /** A list's units and detachments: from its own pack when it noted one (see listDocs). */
@@ -198,7 +198,7 @@ function lbEnhChecklist(x, r, upgrade) {
         <details data-wkey="${esc(key)}" ${listUI.openWeapons.has(key) ? "open" : ""}><summary><span class="lb-arrow" aria-hidden="true"></span><span class="lb-whead">
           <span class="lb-enhhead"><span class="lb-wtitle">${esc(en.name)}</span><span class="lb-enhpts">+${en.points} pts</span>${count}</span></span></summary>
           <div class="lb-enhmore"><span class="lb-enhdet">${esc(en.detachment)}${en.upgrade ? " · Upgrade" : ""}</span>
-          ${en.flavour ? `<span class="fv-flavour lb-enhflav">${esc(en.flavour)}</span>` : ""}<span class="fv-rich lb-enhtext">${richHTML(en.text)}</span></div></details>
+          ${en.flavour ? `<span class="fv-flavour lb-enhflav">${richInline(en.flavour, { keepCaps: true })}</span>` : ""}<span class="fv-rich lb-enhtext">${richHTML(en.text)}</span></div></details>
         ${block ? `<div class="lb-enhtaken" data-block="${esc(block.msg)}"><span>${esc(block.msg)}</span>${btn}</div>` : ""}
       </div>
     </div>`;

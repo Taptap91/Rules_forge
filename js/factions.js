@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.85";
-import { armyData } from "./army.js?v=9.85";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.85";
-import { factionMatches } from "./search.js?v=9.85";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.85";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.85";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.85";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.85";
-import { libraryHTML } from "./library.js?v=9.85";
-import { packScreenOf } from "./games.js?v=9.85";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.86";
+import { armyData } from "./army.js?v=9.86";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.86";
+import { factionMatches } from "./search.js?v=9.86";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.86";
+import { keywordList, normName, richHTML, richInline, softenCaps } from "./text.js?v=9.86";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.86";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.86";
+import { libraryHTML } from "./library.js?v=9.86";
+import { packScreenOf } from "./games.js?v=9.86";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -787,14 +787,14 @@ function rightHTML(c) {
     if (!r) return "";
     const ps = armyRuleParts(r, c.armyRules);
     return `<div class="fp-head"><h2>${esc(softenCaps(r.name))}</h2><div class="fp-sub">Army Rule${r.special ? " · Special move" : ""}${ps.length ? ` · ${ps.length} ${esc(pluralKind(ps[0].kind, ps.length))}` : ""} · ${esc(fUI.faction)}</div></div>
-      ${panelHTML("", `${r.flavour && c.patrol ? `<p class="fv-flavour">${esc(r.flavour)}</p>` : ""}<div class="fv-rich fv-army fp-text">${richHTML(r.rich || r.text)}</div>`)}
+      ${panelHTML("", `${r.flavour && c.patrol ? `<p class="fv-flavour">${richInline(r.flavour, { keepCaps: true })}</p>` : ""}<div class="fv-rich fv-army fp-text">${richHTML(r.rich || r.text)}</div>`)}
       ${ps.length ? panelHTML(esc(pluralKind(ps[0].kind, ps.length)), ps.map(p => `<div class="fv-ab"><div class="fv-ab-name">${esc(softenCaps(p.name))}</div><div class="fv-rich">${richHTML(p.rich || p.text)}</div></div>`).join("")) : ""}`;
   }
   if (c.patrol && s.t === "pmission") {
     const m = c.patrol.missions.find(x => normName(x.name) === s.k);
     if (!m) return "";
     return `<div class="fp-head"><h2>${esc(softenCaps(m.name))}</h2><div class="fp-sub">Primary Mission · ${esc(fUI.faction)}</div></div>
-      ${m.flavour ? `<p class="fv-flavour">${esc(m.flavour)}</p>` : ""}
+      ${m.flavour ? `<p class="fv-flavour">${richInline(m.flavour, { keepCaps: true })}</p>` : ""}
       ${m.blocks.map(b => panelHTML(esc(b.round || "Scoring"), `${b.when ? `<div class="fv-rich"><p><strong>WHEN:</strong> ${esc(b.when)}</p></div>` : ""}
         <div class="fv-pm-scores">${b.scoring.map(x => `<div class="fv-pm-score"><span class="fv-rich">${richHTML(x.text)}</span>${x.vp ? `<span class="fv-pm-vp">${esc(x.vp)}</span>` : ""}</div>`).join("")}</div>`)).join("")}`;
   }
@@ -802,7 +802,7 @@ function rightHTML(c) {
     const r = c.patrol.rules.find(x => normName(x.name) === s.k);
     if (!r) return "";
     return `<div class="fp-head"><h2>${esc(softenCaps(r.name))}</h2><div class="fp-sub">Detachment Rule · ${esc(fUI.faction)}</div></div>
-      ${panelHTML("", `${r.flavour ? `<p class="fv-flavour">${esc(r.flavour)}</p>` : ""}<div class="fv-rich fp-text">${richHTML(r.rich || r.text)}</div>`)}`;
+      ${panelHTML("", `${r.flavour ? `<p class="fv-flavour">${richInline(r.flavour, { keepCaps: true })}</p>` : ""}<div class="fv-rich fp-text">${richHTML(r.rich || r.text)}</div>`)}`;
   }
   if (c.patrol && s.t === "punits") {
     // The force as it is bought: each unit's count and models, tapping one opens its datasheet.
@@ -817,7 +817,7 @@ function rightHTML(c) {
     const priced = armyData(fUI.faction).detachments.find(x => x.name === d.name);
     const enhPts = e => priced?.enhancements.find(x => x.name === e.name)?.points ?? e.points;
     const isUp = e => priced?.enhancements.find(x => x.name === e.name)?.upgrade;
-    const fl = x => x.flavour ? `<p class="fv-flavour">${esc(x.flavour)}</p>` : "";
+    const fl = x => x.flavour ? `<p class="fv-flavour">${richInline(x.flavour, { keepCaps: true })}</p>` : "";
     const ab = (name, meta, body) => `<div class="fv-ab"><div class="fv-ab-name">${esc(softenCaps(name))}${meta ? `<span class="fv-ab-ref">${esc(meta)}</span>` : ""}</div><div class="fv-rich">${body}</div></div>`;
     const strat = s.t === "dstrat" || s.t === "pstrat";
     const items = strat
@@ -837,7 +837,7 @@ function rightHTML(c) {
     const rivals = uq ? c.detachments.filter(o => o !== d && normName(detUnique(o)) === normName(uq)).map(o => o.name) : [];
     const rules = d.rules.filter(r => !/^unique\b/i.test(r.name));
     // Lore text (in italics) above the rules, when the faction pack prints any.
-    const fl = x => x.flavour ? `<p class="fv-flavour">${esc(x.flavour)}</p>` : "";
+    const fl = x => x.flavour ? `<p class="fv-flavour">${richInline(x.flavour, { keepCaps: true })}</p>` : "";
     const ab = (name, meta, body) => `<div class="fv-ab"><div class="fv-ab-name">${esc(softenCaps(name))}${meta ? `<span class="fv-ab-ref">${esc(meta)}</span>` : ""}</div><div class="fv-rich">${body}</div></div>`;
       return `<div class="fp-head"><h2>${esc(d.name)}${d.dp ? ` <span class="fp-dp">${esc(String(d.dp).replace(/(\d+)\s*DP/i, "$1 DP"))}</span>` : ""}</h2><div class="fp-sub">Detachment</div></div>
       ${uq ? `<div class="fv-unique"><b>Unique: ${esc(uq)}</b><span>${rivals.length ? `Can't be taken in the same army as ${esc(rivals.join(", "))}.` : "No other detachment in your army may share this tag."}</span></div>` : ""}
