@@ -1905,6 +1905,9 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-fig-wide .rv-fig-grid > :empty { display: none; }
 .rv-fig-wide .rv-fig-grid > .rv-fig-pic { order: 1; }
 .rv-fig-wide .fp-text img.fp-img.rv-pic, .fp-text .rv-fig-wide .rv-fig-pic img.fp-img.rv-pic { margin: 0 auto; }
+/* Text straight under a picture that has no text beside it (the note under a series of pictures) is a paragraph's 16px away, not the 8px the
+   picture's own margin leaves. */
+:is(.rv-read, .fv-figs) .fp-text > img.fp-img.rv-pic + p { margin-top: 16px; }
 /* No reading-width cap: the rule fills the pane up to its own padding. With the linked-rule panel open the pane
    is narrower, and the text narrows with it. */
 .rv-read > * { width: 100%; }

@@ -3,9 +3,9 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=10.01";
-import { blockPlain, cardOf, richHTML, seqRowOf, sheetOf, softenCaps, tableOf } from "./text.js?v=10.01";
-import { renderCard } from "./card-templates.js?v=10.01";
+import { esc, icon } from "./core.js?v=10.02";
+import { blockPlain, cardOf, richHTML, seqRowOf, sheetOf, softenCaps, tableOf } from "./text.js?v=10.02";
+import { renderCard } from "./card-templates.js?v=10.02";
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
 /** A page is found by its number and title; a page with no number (the companion documents) also by its chapter, since Crucible of Champions has an "01 – Archetype" under every faction. */
 const ruleKey = s => s.num ? `${s.num}|${s.title}` : `|${s.title}${s.chapter ? `|${s.chapter}` : ""}`;
@@ -347,13 +347,13 @@ function bodyHTML(text, bundleId, keepCaps, title, docDir) {
   // a section starts at a bold title line or at the next picture. DOM order stays the page's own order, which is
   // what a narrow screen, showing one column, reads top to bottom.
   const figures = !!bundleId && /^\[image: /m.test(String(text || ""));
-  let done = "", head = "", pic = "", before = "";
+  let done = "", head = "", pic = "", before = "", series = false;
   const closeFig = () => {
     flush(); flushSeq();
     if (!pic) done += head + html;
-    else if (!html && !before) done += head + pic;   // a picture with no text of its own keeps the whole width
+    else if ((!html && !before) || series) done += head + before + pic + html;   // a picture with no text of its own keeps the whole width; so does the text after a series (see below)
     else done += `<div class="rv-fig">${head}<div class="rv-fig-grid"><div>${before}</div><div class="rv-fig-pic">${pic}</div><div>${html}</div></div></div>`;
-    html = head = pic = before = "";
+    html = head = pic = before = ""; series = false;
   };
   for (const line of lines) {
     const t = line.trim();
@@ -387,8 +387,11 @@ function bodyHTML(text, bundleId, keepCaps, title, docDir) {
     flush();
     if (!bundleId) continue;
     if (!figures) { html += imgTag(im[1]); continue; }
+    // A picture straight after another, with no text between, belongs to a series (Death Guard's Contagion Range diagrams). Text after the
+    // last of a series is a note on all of them, not a caption for that one, so it goes underneath at full width instead of beside it.
+    const follows = !!pic && !html;
     if (pic) closeFig();
-    before = html; html = ""; pic = imgTag(im[1]);
+    before = html; html = ""; pic = imgTag(im[1]); series = follows;
   }
   closeFig(); html = done;
   return html.replace(/\u2063(\d+)\u2063/g, '<span class="rf-num">$1</span>');

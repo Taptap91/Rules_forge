@@ -5,8 +5,8 @@
  * tools/build_pack_index.py copies into the catalog and packs.js stamps onto every document it installs
  * (doc.pack.profile). Nothing outside this module should test a game by its name.
  */
-import { state } from "./core.js?v=10.01";
-import { factionMatches } from "./search.js?v=10.01";
+import { state } from "./core.js?v=10.02";
+import { factionMatches } from "./search.js?v=10.02";
 
 /** For a pack with no game.json: only what practically every tabletop game has, so nothing 40k-specific leaks in. */
 const GENERIC = {
