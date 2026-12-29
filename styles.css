@@ -1273,9 +1273,9 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fv-faq-q, .fv-faq-a { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding: 24px 16px; align-items: baseline; }
 .fv-faq-q { background: var(--sidebar); border-radius: var(--radius); }
 .fv-faq-q .fv-rich { font-weight: 600; }
-/* The gap from an answer's text to the next question's text was 49px (24px under the answer + 24px in the question box + line leading),
-   which is in the 36-51px band, so it becomes 52px: 3px more, between the answer row and the next question box. */
-.fv-faq-a + .fv-faq-q { margin-top: 3px; }
+/* The space from the bottom of an answer row (its own 24px padding included) to the top of the next question's box is 36px. It was 0,
+   outside the 36-51px band that would have made it 52px, so it is 36px. */
+.fv-faq-a + .fv-faq-q { margin-top: 36px; }
 .fv-faq-k { font-size: 16px; font-weight: 700; color: var(--text); }
 /* A keyword inside FAQ text: the datasheet keyword button in the faction's colour, without its box, sized to sit in a line of text. Underlined on hover/open so it still reads as tappable. */
 .fv-kw-inline { --kw-t: var(--acc, var(--accent)); --kw-b: var(--acc, var(--accent)); font-size: inherit; font-weight: 600; line-height: 1.3; padding: 0; border: 0; border-radius: 0; background: none; white-space: normal; vertical-align: baseline; text-box: normal; }
