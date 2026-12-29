@@ -671,6 +671,15 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrol-missions/combat-patrol-missions.xlsx",
           "sizeKB": 8
+        },
+        {
+          "kind": "collection",
+          "title": "Combat Patrol Core Rules",
+          "section": "Combat Patrol",
+          "version": "577e543d8d32",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrol-core-rules/combat-patrol-core-rules.xlsx",
+          "sizeKB": 104
         }
       ],
       "profile": {
