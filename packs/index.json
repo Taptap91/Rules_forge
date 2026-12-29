@@ -752,15 +752,6 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrol-core-rules/combat-patrol-core-rules.xlsx",
           "sizeKB": 104
-        },
-        {
-          "kind": "faction",
-          "title": "Death Guard Codex",
-          "faction": "Death Guard",
-          "version": "c6b6cc5fd2d0",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/factions/death-guard.xlsx",
-          "sizeKB": 48
         }
       ],
       "profile": {
