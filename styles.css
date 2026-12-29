@@ -1296,12 +1296,17 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-pill { position: absolute; left: 0; top: 0; z-index: 0; width: var(--pw); height: var(--ph); transform: translate(var(--px), var(--py)); border-radius: var(--radius); pointer-events: none; }
 .fp-pk-top .segmented .fp-pill { background: #636366; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
 .fp-pk-tabs .fp-pill { background: var(--panel); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
-.fp-pill-go { transition: transform .28s cubic-bezier(.2, .7, .2, 1), width .28s cubic-bezier(.2, .7, .2, 1); }
+.fp-pill-go { transition: transform var(--pd, .28s) cubic-bezier(.2, .7, .2, 1), width var(--pd, .28s) cubic-bezier(.2, .7, .2, 1); }
 .fp-pk-top .segmented.has-pill > button[aria-pressed="true"], .fp-pk-tabs.has-pill > .set-tab.on { background: transparent; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .fp-pill-go { transition: none; } }
 /* Short entrances inside the Pack Contents screen (played from playPackIn): a change of side or of faction group slides in from the direction the pill travelled (36px, 0.28s, the same length as the pill's glide), and a different army rises into the right pane. The screen clips the sideways travel so nothing spills out. */
 .fp-pk-in-left { animation: fpPkInLeft .28s cubic-bezier(.2, .7, .2, 1); }
 .fp-pk-in-right { animation: fpPkInRight .28s cubic-bezier(.2, .7, .2, 1); }
+/* The content that is leaving slides out the opposite way to the pill ("out-left" travels left) before the screen changes (slidePack). */
+.fp-pk-out-left { animation: fpPkOutLeft .13s ease-in forwards; }
+.fp-pk-out-right { animation: fpPkOutRight .13s ease-in forwards; }
+@keyframes fpPkOutLeft { to { transform: translateX(-36px); opacity: 0; } }
+@keyframes fpPkOutRight { to { transform: translateX(36px); opacity: 0; } }
 .fp-pk-in-up { animation: fpPkInUp .2s ease-out; }
 .fp-pk-in-fade { animation: fpPkInFade .2s ease-out; }
 @keyframes fpPkInLeft { from { transform: translateX(-36px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
@@ -1309,7 +1314,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 @keyframes fpPkInUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 @keyframes fpPkInFade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .fp-pk-in-left, .fp-pk-in-right, .fp-pk-in-up, .fp-pk-in-fade { animation: none; }
+  .fp-pk-in-left, .fp-pk-in-right, .fp-pk-in-up, .fp-pk-in-fade, .fp-pk-out-left, .fp-pk-out-right { animation: none; }
 }
 .fp-pk-army { display: flex; flex-direction: column; gap: 24px; }
 /* Spare room under the last Rules and Missions section so any section can be scrolled to 24px from the top; its height is set when a section is picked. The -24px cancels the pane's row gap, so it adds nothing until it grows. */

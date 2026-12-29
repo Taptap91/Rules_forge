@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.84";
-import { armyData } from "./army.js?v=9.84";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.84";
-import { factionMatches } from "./search.js?v=9.84";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.84";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.84";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.84";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.84";
-import { libraryHTML } from "./library.js?v=9.84";
-import { packScreenOf } from "./games.js?v=9.84";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.85";
+import { armyData } from "./army.js?v=9.85";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.85";
+import { factionMatches } from "./search.js?v=9.85";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.85";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.85";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.85";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.85";
+import { libraryHTML } from "./library.js?v=9.85";
+import { packScreenOf } from "./games.js?v=9.85";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -159,7 +159,7 @@ function goBack() {
  *  each switch gets one `.fp-pill` element instead: it is put back where it last was, then moved to the new button with a
  *  transition, which reads as one pill gliding along. Where it last was is remembered per switch in `pillAt`. The first time a
  *  switch appears (and always with reduced motion) the pill is simply placed, with no slide. */
-const pillAt = {};
+const pillAt = {}, pillDur = {};
 const PILL_SWITCHES = [["mode", ".fp-pk-top .segmented", '[aria-pressed="true"]'], ["tabs", ".fp-pk-tabs", ".on"]];
 function placePills() {
   for (const [key, boxSel, onSel] of PILL_SWITCHES) {
@@ -173,11 +173,44 @@ function placePills() {
     const from = pillAt[key];
     pillAt[key] = to;
     put(from && !prefersReducedMotion() ? from : to);
+    pill.style.setProperty("--pd", pillDur[key] || ".28s"); delete pillDur[key];
     if (from && !prefersReducedMotion()) { void pill.offsetWidth; pill.classList.add("fp-pill-go"); put(to); }
   }
 }
 new MutationObserver(placePills).observe(document.getElementById("factionsHost") || document.body, { childList: true });
 
+/** Switches the Pack Contents screen with a two-step slide in the direction opposite the pill: the pill glides toward the new button
+ *  (`dir` is "right" or "left"), the content that is showing slides out the other way (about 130ms), the screen changes, and the new
+ *  content slides in from the pill's side. The faction groups slide the list and the right pane together; the Rules and Missions |
+ *  Armies switch slides the whole area under the row. Because the screen is re-rendered half way, the pill's live position is
+ *  handed over so its glide carries on from where it had got to instead of starting again. A second tap during the slide is ignored. */
+let packBusy = false;
+function slidePack(kind, dir, btn, mutate) {
+  const root = document.querySelector("#factionsHost .fp-packscreen");
+  if (!root || prefersReducedMotion()) { mutate(); return; }
+  if (packBusy) return;
+  packBusy = true;
+  const key = kind === "mode" ? "mode" : "tabs", box = btn.parentElement, pill = box?.querySelector(".fp-pill");
+  if (pill) {
+    void pill.offsetWidth;
+    pill.classList.add("fp-pill-go");
+    pill.style.setProperty("--pd", ".28s");
+    pill.style.setProperty("--px", `${btn.offsetLeft}px`); pill.style.setProperty("--py", `${btn.offsetTop}px`);
+    pill.style.setProperty("--pw", `${btn.offsetWidth}px`); pill.style.setProperty("--ph", `${btn.offsetHeight}px`);
+  }
+  const outs = kind === "mode" ? [root.querySelector(".fp-pk-body")] : [root.querySelector(".fp-pk-list"), root.querySelector(".fp-pk-right")];
+  for (const el of outs) el?.classList.add(`fp-pk-out-${dir === "right" ? "left" : "right"}`);
+  setTimeout(() => {
+    if (pill?.isConnected) {
+      const pr = pill.getBoundingClientRect(), br = box.getBoundingClientRect();
+      pillAt[key] = { x: pr.left - br.left - box.clientLeft, y: pr.top - br.top - box.clientTop, w: pr.width, h: pr.height };
+      pillDur[key] = ".15s";
+    }
+    mutate();
+    packBusy = false;
+    playPackIn(kind, dir);
+  }, 130);
+}
 /** Plays a short entrance on part of the Pack Contents screen just after it re-renders, so a change inside the screen reads as a
  *  change rather than a flash: `"mode"` slides the whole body in from the side the new tab sits on (Armies is on the right of the
  *  switch, Rules and Missions on the left), `"army"` lets the right pane rise and fade in, and `"group"` slides the list and pane in
@@ -1055,7 +1088,13 @@ function wireFactionsPage() {
     if (e.target.closest("[data-fp-back]")) { animateBack(() => { if (!isPhone() && unitMode()) fUI.sel = null; fUI.open = false; renderFactionsPage(); }); return; }
     if (e.target.closest("[data-fp-style]")) openStyleSheet(fUI.faction);
     const pkMode = e.target.closest("[data-fp-packmode]");
-    if (pkMode) { if (fUI.packMode === pkMode.dataset.fpPackmode) return; fUI.packMode = pkMode.dataset.fpPackmode; fUI.search = ""; renderFactionsPage(); playPackIn("mode"); return; }
+    if (pkMode) {
+      const to = pkMode.dataset.fpPackmode;
+      if (fUI.packMode === to) return;
+      // Armies is the right-hand button of the switch, so choosing it moves the pill right.
+      slidePack("mode", to === "armies" ? "right" : "left", pkMode, () => { fUI.packMode = to; fUI.search = ""; renderFactionsPage(); });
+      return;
+    }
     const pkArmy = e.target.closest("[data-fp-army]");
     if (pkArmy) { const same = fUI.packArmy === pkArmy.dataset.fpArmy && !fUI.search; fUI.packArmy = pkArmy.dataset.fpArmy; fUI.facGroup = pkArmy.dataset.group; fUI.search = ""; const list = view.querySelector(".fp-pk-list"), keep = list?.scrollTop; renderFactionsPage(); const again = view.querySelector(".fp-pk-list"); if (again && !pkArmy.hidden) again.scrollTop = keep; if (!same) playPackIn("army"); return; }
     if (e.target.closest("[data-fp-armyclear]")) { fUI.packArmy = ""; renderFactionsPage(); playPackIn("army"); view.querySelector("[data-fp-search]")?.focus(); return; }
@@ -1071,7 +1110,9 @@ function wireFactionsPage() {
       // Direction follows the pill: a group further along (Imperium, Chaos, Xenos) arrives from the right, an earlier one from the left.
       const order = [...view.querySelectorAll(".fp-pk-tabs [data-fp-facgroup]")].map(b => b.dataset.fpFacgroup);
       const dir = order.indexOf(grp.dataset.fpFacgroup) >= order.indexOf(view.querySelector(".fp-pk-tabs .on")?.dataset.fpFacgroup) ? "right" : "left";
-      fUI.facGroup = grp.dataset.fpFacgroup; fUI.packArmy = null; fUI.search = ""; renderFactionsPage(); playPackIn("group", dir);
+      const here = view.querySelector(".fp-pk-tabs .on")?.dataset.fpFacgroup;
+      if (here === grp.dataset.fpFacgroup) return;
+      slidePack("group", dir, grp, () => { fUI.facGroup = grp.dataset.fpFacgroup; fUI.packArmy = null; fUI.search = ""; renderFactionsPage(); });
     }
   });
   // Phones and tablets: swipe right (finger or trackpad) on the datasheet to go back to the list.
