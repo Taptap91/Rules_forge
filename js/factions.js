@@ -1,15 +1,15 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.74";
-import { armyData } from "./army.js?v=9.74";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.74";
-import { factionMatches } from "./search.js?v=9.74";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.74";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.74";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.74";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.74";
-import { libraryHTML } from "./library.js?v=9.74";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.75";
+import { armyData } from "./army.js?v=9.75";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.75";
+import { factionMatches } from "./search.js?v=9.75";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.75";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.75";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.75";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.75";
+import { libraryHTML } from "./library.js?v=9.75";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -84,10 +84,12 @@ function factionContent(f) {
 function factionStyle(f) {
   const saved = store.get("rf.facStyle", {})[f] || {};
   const docs = factionDocs(f).sort((a, b) => b.importedAt - a.importedAt);
-  const def = defaultColours(f, docs.find(d => d.theme)?.theme);
+  // A Combat Patrol takes the colours and symbol of the faction it is drawn from.
+  const look = docs.find(d => d.parent)?.parent || f;
+  const def = defaultColours(look, docs.find(d => d.theme)?.theme);
   // The symbol: one you chose (this browser only), else the icon read from the faction's PDF ("Books" table).
   // Order: your own image (this browser), the app's faction kit image, then the icon from the faction's PDF.
-  const kit = kitSymbol(f), pdfIcon = docs.find(d => d.icon)?.icon || "", base = kit || (kitPending(f) ? "" : pdfIcon);
+  const kit = kitSymbol(look), pdfIcon = docs.find(d => d.icon)?.icon || "", base = kit || (kitPending(look) ? "" : pdfIcon);
   return { c1: saved.c1 || def[0], c2: saved.c2 || def[1], img: saved.img || base, own: !!saved.img, pdfIcon: base, kit: !!kit, def };
 }
 /** Accent colours for keywords, checkboxes and selected weapons: the faction's (default) or the app's own. */
@@ -183,7 +185,8 @@ function bundleSectionsHTML(bundleId) {
   // Chapter Approved) is listed with that folder's boxes, so it is kept out of the companion lists here.
   const SECTION_ORDER = ["Chapter Approved", "The Maelstrom", "Crusade Mission Packs"];
   // The Crusade Rules are filed with the Core Rules (core-rules/crusade-rules/) and sit in that group, beside its box.
-  const inFolderGroup = d => d.kind === "companion" && (d.pack?.section === "Core Rules" || SECTION_ORDER.includes(d.pack?.section));
+  // The Combat Patrol missions (combat-patrol/) are a rules-style document too, listed in a group of their own after those.
+  const inFolderGroup = d => d.kind === "companion" && (d.pack?.section === "Core Rules" || SECTION_ORDER.includes(d.pack?.section) || d.pack?.section === "Combat Patrol");
   const comps = docs.filter(d => d.kind === "companion" && d.pack?.section !== "Kill Teams" && !inFolderGroup(d));
   const folderDocs = docs.filter(inFolderGroup);
   const teamCompanions = docs.filter(d => d.kind === "companion" && d.pack?.section === "Kill Teams");
@@ -193,12 +196,16 @@ function bundleSectionsHTML(bundleId) {
   // Collections (any game's reference entries) each get a column named by their own Section.
   const collections = new Map();
   for (const d of docs.filter(x => x.kind === "collection").sort((a, b) => a.title.localeCompare(b.title))) collections.set(d.section || "Reference", [...(collections.get(d.section || "Reference") || []), d]);
-  const allFacs = docs.filter(d => d.kind === "faction").sort((a, b) => String(a.faction || a.title).localeCompare(String(b.faction || b.title)));
+  // Combat Patrols are factions in their own right but are listed under their own title, below the Factions.
+  const isPatrol = d => d.pack?.section === "Combat Patrols";
+  const patrolDocs = docs.filter(d => d.kind === "faction" && isPatrol(d)).sort((a, b) => String(a.faction).localeCompare(String(b.faction)));
+  const allFacs = docs.filter(d => d.kind === "faction" && !isPatrol(d)).sort((a, b) => String(a.faction || a.title).localeCompare(String(b.faction || b.title)));
   // Kill Team: its teams are the faction-style files, any Sections file named "Kill Teams", and any ready-made
   // chapter workbook filed under the Kill Teams section (teamCompanions, above).
   const teamList = isKT ? [...allFacs, ...(collections.get("Kill Teams") || []), ...teamCompanions] : allFacs;
-  const facGroup = teamList.some(d => groupFor(d) === fUI.facGroup) || fUI.facGroup === "All" ? fUI.facGroup : "All";
+  const facGroup = [...teamList, ...patrolDocs].some(d => groupFor(d) === fUI.facGroup) || fUI.facGroup === "All" ? fUI.facGroup : "All";
   const facs = facGroup === "All" ? teamList : teamList.filter(d => groupFor(d) === facGroup);
+  const patrols = facGroup === "All" ? patrolDocs : patrolDocs.filter(d => groupFor(d) === facGroup);
 
   // Each card's data-search covers that whole component's own content (every rule, stratagem, unit…),
   // not just its name — so a search here can find a term buried inside any of a Game Pack's sections.
@@ -224,7 +231,7 @@ function bundleSectionsHTML(bundleId) {
   // One titled group of boxes, stacked down the screen, each group's boxes four to a row (see .fp-faccards in styles.css).
   const column = (cls, label, cards) => cards ? `<div class="fp-sgrp bs-col ${cls}"><div class="group-title">${esc(label)}</div><div class="lib-cards fp-faccards">${cards}</div></div>` : "";
   // Imperium / Chaos / Xenos only means something where the pack actually has factions in the first two.
-  const facToggle = !teamList.some(d => groupFor(d) !== "Xenos") ? "" : `<div class="set-tabs fp-facgroup-tabs" role="tablist" aria-label="Faction group">
+  const facToggle = ![...teamList, ...patrolDocs].some(d => groupFor(d) !== "Xenos") ? "" : `<div class="set-tabs fp-facgroup-tabs" role="tablist" aria-label="Faction group">
       ${["All", ...groups.map(([g]) => g)].map(g => `<button type="button" role="tab" class="set-tab${facGroup === g ? " on" : ""}" aria-selected="${facGroup === g}" data-fp-facgroup="${esc(g)}">${esc(g)}</button>`).join("")}
     </div>`;
   const teamCard = d => (d.kind === "faction" ? facCard(d) : companionCard(d, "users"));
@@ -253,6 +260,7 @@ function bundleSectionsHTML(bundleId) {
         ${[...collections].filter(([label]) => !(isKT && label === "Kill Teams")).map(([label, ds]) => column("bs-ref", label, ds.map(d => companionCard(d, "book")).join(""))).join("")}
       </div>
       ${teamList.length ? `<div class="fp-sgrp"><div class="group-title">${isKT ? "Factions / Teams" : "Factions"}</div>${facToggle}<div class="lib-cards fp-faccards">${facs.length ? facs.map(teamCard).join("") : `<p class="fp-empty">Nothing in ${esc(facGroup)}.</p>`}</div></div>` : ""}
+      ${patrols.length ? `<div class="fp-sgrp"><div class="group-title">Combat Patrols</div><div class="lib-cards fp-faccards">${patrols.map(facCard).join("")}</div></div>` : ""}
       <p class="fp-empty fp-search-none" hidden>Nothing in this Game Pack matches your search.</p>
     </div>`;
 }

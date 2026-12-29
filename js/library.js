@@ -1,21 +1,21 @@
 /* RulesForge · library.js
  * Library page: the document list — everything in it comes from a downloaded Game Pack (packs.js).
  */
-import { DB, esc, icon, kebabIcon, KINDS, KNOWN_FACTIONS, openPopMenu, state, toast, uid } from "./core.js?v=9.74";
-import { factionStyle } from "./factions.js?v=9.74";
-import { structuredToLibrary } from "./datasheets.js?v=9.74";
-import { readXlsx, structuredFromWorkbook, coreRulesFromWorkbook, missionPackFromWorkbook } from "./excel.js?v=9.74";
-import { IMG_BASE } from "./rules-viewer.js?v=9.74";
-import { editionLabel, effectiveRules, isReferenceDoc, isRulesDoc } from "./rules-doc.js?v=9.74";
-import { factionMatches } from "./search.js?v=9.74";
-import { packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=9.74";
+import { DB, esc, icon, kebabIcon, KINDS, KNOWN_FACTIONS, openPopMenu, state, toast, uid } from "./core.js?v=9.75";
+import { factionStyle } from "./factions.js?v=9.75";
+import { structuredToLibrary } from "./datasheets.js?v=9.75";
+import { readXlsx, structuredFromWorkbook, coreRulesFromWorkbook, missionPackFromWorkbook } from "./excel.js?v=9.75";
+import { IMG_BASE } from "./rules-viewer.js?v=9.75";
+import { editionLabel, effectiveRules, isReferenceDoc, isRulesDoc } from "./rules-doc.js?v=9.75";
+import { factionMatches } from "./search.js?v=9.75";
+import { packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=9.75";
 
 /** Imports one Game Pack workbook - every Game Pack download (packs.js) goes through this. A "core" component
  *  (the Core Rules workbook) is read by coreRulesFromWorkbook; a "missions" component (the Mission Pack workbook) by missionPackFromWorkbook; every other workbook is a faction, read by
  *  structuredFromWorkbook (excel.js), and one in any other shape fails with that reader's own error, leaving
  *  anything already installed as it is. `pack`, if given, is stamped onto the resulting doc so the Library can
  *  show where it came from and check for updates later. Returns the doc that was saved. */
-async function importWorkbookBuffer(buffer, fileName, { faction = "", pack = null, group = "", title: titleOverride = "", kind = "" } = {}) {
+async function importWorkbookBuffer(buffer, fileName, { faction = "", pack = null, group = "", title: titleOverride = "", kind = "", parent = "" } = {}) {
   const book = await readXlsx(buffer);
   if (kind === "core") return importCoreRules(book, fileName, { title: titleOverride, pack });
   if (kind === "missions") return importMissionPack(book, fileName, { title: titleOverride, pack });
@@ -23,13 +23,16 @@ async function importWorkbookBuffer(buffer, fileName, { faction = "", pack = nul
   const niceName = titleOverride || fileName.replace(/\.xlsx$/i, "").replace(/[_]+/g, " ").trim();
   const data = sortDatasheetAbilities(structuredFromWorkbook(book));
   // Faction pack ruleset, rules 2 and 7: the same faction name, symbol and colours as the PDF the workbook came from.
-  const docFaction = packFaction({ datasheets: data.datasheets, title: data.faction, fileName, typed: faction, trustTyped: !!pack });
+  // A Combat Patrol is a faction in its own right, under its own name: reading the name from its datasheets' keywords would
+  // give the codex it is drawn from, and installing it would replace that codex. It borrows the parent's colours and symbol.
+  const docFaction = parent && faction ? faction : packFaction({ datasheets: data.datasheets, title: data.faction, fileName, typed: faction, trustTyped: !!pack });
   const theme = data.theme; delete data.faction; delete data.theme;
   const title = niceName;
   const lib = structuredToLibrary(data, docFaction);
   const doc = { id: uid(), title, kind: "faction", faction: docFaction, pageCount: 0, importedAt: Date.now(), format: "structured", source: "excel", structured: data, chunks: lib.chunks, points: lib.points };
   if (theme?.icon) doc.icon = theme.icon;
-  const worked = await packTheme(docFaction, doc.icon);
+  const worked = await packTheme(parent || docFaction, doc.icon);
+  if (parent) doc.parent = parent;
   // A faction that isn't built in and has no coloured symbol keeps the colours its workbook was made with.
   doc.theme = { rules: 1, ...(worked.from === "name" && theme?.c1 ? { c1: theme.c1, c2: theme.c2 || worked.c2, from: "workbook" } : worked) };
   if (pack) doc.pack = pack; if (group) doc.group = group;

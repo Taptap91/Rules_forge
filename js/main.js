@@ -1,19 +1,19 @@
 /* RulesForge · main.js
  * Start-up, page switching and event wiring.
  */
-import "./map-crop.js?v=9.74";
-import "./custom.js?v=9.74";
-import { $, $$, confirmSheet, DB, esc, KNOWN_FACTIONS, state, store, toast } from "./core.js?v=9.74";
-import { factionsInLibrary, openLibraryMenu } from "./library.js?v=9.74";
-import { checkBundle, openPacksSheet, refreshBundle } from "./packs.js?v=9.74";
-import { renderCollections, wireCollections } from "./collections.js?v=9.74";
-import * as core from "./core.js?v=9.74";
-import { goHome, openStyleSheet, renderFactionsPage, wireFactionsPage } from "./factions.js?v=9.74";
-import { renderListsPage, renderSaved, wireListBuilder } from "./list-editor.js?v=9.74";
-import { askForAccountOnce, openPlayerSheet, renderBattlePage, wireBattlePage } from "../battle/battle.js?v=9.74";
-import { fixApostrophes } from "./text.js?v=9.74";
-import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=9.74";
-import { PACK_RULES_VERSION, loadFactionKit, packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=9.74";
+import "./map-crop.js?v=9.75";
+import "./custom.js?v=9.75";
+import { $, $$, confirmSheet, DB, esc, KNOWN_FACTIONS, state, store, toast } from "./core.js?v=9.75";
+import { factionsInLibrary, openLibraryMenu } from "./library.js?v=9.75";
+import { checkBundle, openPacksSheet, refreshBundle } from "./packs.js?v=9.75";
+import { renderCollections, wireCollections } from "./collections.js?v=9.75";
+import * as core from "./core.js?v=9.75";
+import { goHome, openStyleSheet, renderFactionsPage, wireFactionsPage } from "./factions.js?v=9.75";
+import { renderListsPage, renderSaved, wireListBuilder } from "./list-editor.js?v=9.75";
+import { askForAccountOnce, openPlayerSheet, renderBattlePage, wireBattlePage } from "../battle/battle.js?v=9.75";
+import { fixApostrophes } from "./text.js?v=9.75";
+import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=9.75";
+import { PACK_RULES_VERSION, loadFactionKit, packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=9.75";
 
 function renderAll() {
   renderSaved();
@@ -121,7 +121,7 @@ if (document.getElementById("view-lists")) (async function init() {
     await loadFactionKit(() => renderAll());
     // Factions added before the faction pack ruleset get its official name and colours once, so they match everyone else's.
     for (const d of state.docs) {
-      if (!d.structured?.datasheets || d.theme?.rules >= PACK_RULES_VERSION) continue;
+      if (!d.structured?.datasheets || d.parent || d.theme?.rules >= PACK_RULES_VERSION) continue;   // a Combat Patrol keeps the name it was given
       const f = packFaction({ datasheets: d.structured.datasheets, title: d.title, typed: d.faction });
       if (KNOWN_FACTIONS.includes(f)) d.faction = f;
       d.theme = { rules: PACK_RULES_VERSION, ...(await packTheme(d.faction, d.icon)) };

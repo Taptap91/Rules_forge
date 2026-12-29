@@ -8,10 +8,10 @@
  * entry added to packs/index.json. This module only handles the browsing/downloading side, once a bundle
  * is already published there.
  */
-import { $, DB, esc, icon, openSheet, state, toast } from "./core.js?v=9.74";
-import { importWorkbookBuffer } from "./library.js?v=9.74";
-import { renderAll, showView } from "./main.js?v=9.74";
-import { openBundleFromLibrary } from "./factions.js?v=9.74";
+import { $, DB, esc, icon, openSheet, state, toast } from "./core.js?v=9.75";
+import { importWorkbookBuffer } from "./library.js?v=9.75";
+import { renderAll, showView } from "./main.js?v=9.75";
+import { openBundleFromLibrary } from "./factions.js?v=9.75";
 
 /** Where the catalog and its files live: the repo's own local packs/ folder when running from a local dev
  *  server or opened straight from disk, otherwise this branch's own packs/ folder on GitHub - pinned to
@@ -272,6 +272,7 @@ async function downloadPack(bundle, row, body, mode = "update", only = null) {
         title: c.title,
         kind: c.kind,
         group: c.group || "",
+        parent: c.parent || "",
         faction: c.kind === "faction" ? (c.faction || c.title) : "",
         pack: { bundleId: bundle.id, bundleTitle: bundle.title, componentKey: componentKey(c), version: c.version || "", game: bundle.game || "", editionTag: bundle.editionTag || "", profile: bundle.profile || null, section: c.section || "", docDir: c.file.includes("/") ? c.file.slice(bundle.id.length + 1, c.file.lastIndexOf("/")) : "" },
       });

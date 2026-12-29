@@ -13,6 +13,10 @@ its components. The folder a workbook sits in sets its kind:
                          folder of its own with its images/ folder beside it). The folder's name, as a title, is the
                          section the Game Pack lists it under: "Chapter Approved", "The Maelstrom", "Crusade Mission
                          Packs". The older mission_packs/ still counts, as Chapter Approved.
+    combat-patrol/ -> the Combat Patrol rules, by the folder inside it: combat-patrol-core-rules/ is a "companion" filed with the
+                    Core Rules (beside its box, as the Crusade rules are), combat-patrol-missions/ a "companion" in a "Combat
+                    Patrol" group, and combat-patrols/ holds one "faction" workbook per patrol, filed under "Combat Patrols"
+                    and given its parent faction's colours and symbol (see PATROL_PARENTS)
     any other    -> kind "collection", filed under a section named after that folder
 
 Each component's version is a short hash of its file, so changing a workbook is all it takes for the app to
@@ -39,6 +43,20 @@ INDEX = PACKS / "index.json"
 
 KIND_BY_FOLDER = {"factions": "faction", "core-rules": "core", "core_rules": "core", "updates": "updates", "mission_packs": "missions",
                   "chapter-approved": "missions", "the-maelstrom": "missions", "crusade-mission-packs": "missions"}
+# The faction each Combat Patrol belongs to (by workbook name). A patrol is its own faction in the app - its own rules and
+# datasheets under its own name, so it never replaces the codex it is drawn from - and takes that parent's colours and symbol.
+PATROL_PARENTS = {
+    "vow-sworn-of-vedrenn": "Black Templars", "sanguinary-spearhead": "Blood Angels", "the-vengeful-brethren": "Dark Angels",
+    "assault-force": "Space Marines", "askars-wolfpack": "Space Wolves", "sanctuary-guardians": "Adepta Sororitas",
+    "aquilan-talon": "Adeptus Custodes", "aquilan-wing": "Adeptus Custodes", "tristraens-gilded-blades": "Adeptus Custodes",
+    "purge-corps-deltic-9": "Adeptus Mechanicus", "draydens-lance": "Astra Militarum", "crowes-sanctifiers": "Grey Knights",
+    "inquisitors-hand": "Imperial Agents", "zarkans-daemonkin": "Chaos Space Marines", "maggot-lords": "Death Guard",
+    "callous-blades": "Emperor's Children", "prism-of-zadophon": "Thousand Sons", "frenzied-reavers": "World Eaters",
+    "kygharils-protectors": "Aeldari", "coven-of-agonies": "Drukhari", "claw-of-ascension": "Genestealer Cults",
+    "bane-slayers-bulwark": "Leagues of Votann", "amonhotekhs-guard": "Necrons", "ardmob": "Orks",
+    "sudden-dawn-cadre": "T'au Empire", "assault-brood": "Tyranids", "the-vardenghast-swarm": "Tyranids",
+}
+PATROL_SECTION, PATROL_MISSIONS_SECTION = "Combat Patrols", "Combat Patrol"
 README = ("The Game Packs catalog. Generated from the files in the packs/ folders by tools/build_pack_index.py "
           "(run automatically by .github/workflows/update-pack-index.yml when a pack file changes). Titles, "
           "factions, descriptions and sections can be edited here by hand and are kept on the next run.")
@@ -100,6 +118,8 @@ def kind_for(path: Path, bundle_dir: Path) -> str:
     The Mission Pack folders (chapter-approved/ and the like) hold both Mission Packs and rules-style documents, which
     the app reads the way it reads an Event Companion ("companion"), so those are told apart by their sheets."""
     folders = path.relative_to(bundle_dir).parts[:-1]
+    if folders and folders[0].lower() == "combat-patrol":
+        return "faction" if len(folders) > 1 and folders[1].lower() == "combat-patrols" else "companion"
     kind = KIND_BY_FOLDER.get(folders[0].lower() if folders else "", "collection")
     if kind == "missions" and not is_mission_workbook(path):
         return "companion"
@@ -114,7 +134,29 @@ def mission_section(folders) -> str:
     """The section a Mission Pack workbook is listed under: its folder's name as a title (the old mission_packs/
     folder was where the Mission Deck lived, so it reads as Chapter Approved)."""
     name = folders[0] if folders else ""
+    if name.lower() == "combat-patrol":      # the Core Rules for it sit with the Core Rules, its missions in a group of their own
+        return "Core Rules" if len(folders) > 1 and folders[1].lower() == "combat-patrol-core-rules" else PATROL_MISSIONS_SECTION
     return "Chapter Approved" if name.lower() in ("", "mission_packs") else title_from_slug(name)
+
+
+def faction_info(path: Path) -> tuple[str, str]:
+    """A Combat Patrol's name and group (Imperium, Chaos or Xenos) from its Faction_info sheet."""
+    try:
+        book = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    except Exception:
+        return "", ""
+    try:
+        if "Faction_info" not in book.sheetnames:
+            return "", ""
+        rows = list(book["Faction_info"].iter_rows(values_only=True))
+        return (str(rows[1][0] or "").strip(), str(rows[1][1] or "").strip()) if len(rows) > 1 else ("", "")
+    finally:
+        book.close()
+
+
+def is_patrol(path: Path, bundle_dir: Path) -> bool:
+    folders = path.relative_to(bundle_dir).parts[:-1]
+    return len(folders) > 1 and folders[0].lower() == "combat-patrol" and folders[1].lower() == "combat-patrols"
 
 
 def default_component(rel: str, path: Path, bundle_dir: Path) -> dict:
@@ -122,7 +164,15 @@ def default_component(rel: str, path: Path, bundle_dir: Path) -> dict:
     folders = path.relative_to(bundle_dir).parts[:-1]
     kind = kind_for(path, bundle_dir)
     item = {"kind": kind}
-    if kind == "faction":
+    if is_patrol(path, bundle_dir):
+        name, group = faction_info(path)
+        name = name or title_from_slug(path.stem)
+        item.update({"title": name, "faction": name, "section": PATROL_SECTION})
+        if group:
+            item["group"] = group
+        if path.stem in PATROL_PARENTS:
+            item["parent"] = PATROL_PARENTS[path.stem]
+    elif kind == "faction":
         faction = faction_in_workbook(path) or title_from_slug(path.stem)
         item.update({"title": f"{faction} Codex", "faction": faction})
     elif kind == "core":
@@ -162,6 +212,12 @@ def build() -> dict:
             item = dict(old_components.get(rel) or default_component(rel, path, bundle_dir))
             item["file"] = rel
             item["kind"] = kind_for(path, bundle_dir)
+            if is_patrol(path, bundle_dir):     # always these: an entry made before patrols had their own kind is brought in line
+                for key, value in default_component(rel, path, bundle_dir).items():
+                    if key in ("faction", "section", "group", "parent") or (key == "title" and item.get("title", "").endswith(" Codex")):
+                        item[key] = value
+            elif item["kind"] == "companion" and (folders := path.relative_to(bundle_dir).parts[:-1]) and folders[0].lower() == "combat-patrol":
+                item["section"] = mission_section(folders)
             if item["kind"] in ("missions", "companion") and not item.get("section"):    # listed by folder (see default_component)
                 item["section"] = default_component(rel, path, bundle_dir).get("section", "")
             item["version"] = file_version(path, "" if item["kind"] == "faction" else f"{rel}|{item.get('section') or ''}")
