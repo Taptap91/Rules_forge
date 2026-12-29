@@ -8,10 +8,10 @@
  * entry added to packs/index.json. This module only handles the browsing/downloading side, once a bundle
  * is already published there.
  */
-import { $, DB, esc, icon, openSheet, state, toast } from "./core.js?v=9.68";
-import { importWorkbookBuffer } from "./library.js?v=9.68";
-import { renderAll, showView } from "./main.js?v=9.68";
-import { openBundleFromLibrary } from "./factions.js?v=9.68";
+import { $, DB, esc, icon, openSheet, state, toast } from "./core.js?v=9.69";
+import { importWorkbookBuffer } from "./library.js?v=9.69";
+import { renderAll, showView } from "./main.js?v=9.69";
+import { openBundleFromLibrary } from "./factions.js?v=9.69";
 
 /** Where the catalog and its files live: the repo's own local packs/ folder when running from a local dev
  *  server or opened straight from disk, otherwise this branch's own packs/ folder on GitHub - pinned to

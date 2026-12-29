@@ -1,15 +1,15 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.68";
-import { armyData } from "./army.js?v=9.68";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.68";
-import { factionMatches } from "./search.js?v=9.68";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.68";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.68";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.68";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.68";
-import { libraryHTML } from "./library.js?v=9.68";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.69";
+import { armyData } from "./army.js?v=9.69";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.69";
+import { factionMatches } from "./search.js?v=9.69";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.69";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.69";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.69";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.69";
+import { libraryHTML } from "./library.js?v=9.69";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -713,7 +713,9 @@ function rvSelect(view, key) {
   const rule = rvRule(key);
   if (!rule) return;
   fUI.ruleSel = key; fUI.rvSide = null;
-  if (rule.chapter && view.querySelector(`.rv-ch[data-chapter="${CSS.escape(rule.chapter)}"]`)) fUI.rvOpen = rule.chapter;
+  // A chapter with nothing under it ("Requisitions") has no fold to open: choosing it closes the chapter that was open, so only
+  // its own box is lit (otherwise the old chapter keeps its open colour beside the newly chosen one).
+  fUI.rvOpen = rule.chapter && view.querySelector(`.rv-ch[data-chapter="${CSS.escape(rule.chapter)}"]`) ? rule.chapter : null;
   rvPart(view, partOfChapter(rvDoc(), rule.chapter), true);   // the list shows where the open rule sits
   fUI.open = isPhone();
   if (fUI.open) {   // the phone swaps the whole screen, so draw it afresh
