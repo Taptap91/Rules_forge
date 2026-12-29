@@ -1,8 +1,8 @@
 /* RulesForge · excel.js
  * Reading a Game Pack .xlsx (one saved by the HTML2Excel converter, Excel or Numbers) and turning it into faction data.
  */
-import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=9.93";
-import { titleCase } from "./text.js?v=9.93";
+import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=9.94";
+import { titleCase } from "./text.js?v=9.94";
 
 /** Unzips an .xlsx: { path: Uint8Array }. Handles stored and deflated entries. */
 async function unzipEntries(buffer) {
@@ -336,4 +336,10 @@ function missionPackFromWorkbook(book, image = p => p) {
   };
 }
 
-export { readXlsx, structuredFromWorkbook, coreRulesFromWorkbook, missionPackFromWorkbook };
+/** Which edition of the faction reader (structuredFromWorkbook) parsed a stored document. A Game Pack download keeps only what the reader made
+ *  of the workbook, not the workbook, so when the reader learns a new sheet (the Crusade intro, errata, FAQs) a document stored by an
+ *  older one lacks it until it is downloaded again. Raise this number whenever the reader gains something; bundleStatus (packs.js) then
+ *  counts those documents as out of date and the pack's Update button fetches them afresh. */
+const FACTION_READER = 2;
+
+export { FACTION_READER, readXlsx, structuredFromWorkbook, coreRulesFromWorkbook, missionPackFromWorkbook };

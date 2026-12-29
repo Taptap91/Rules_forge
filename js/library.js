@@ -1,14 +1,14 @@
 /* RulesForge · library.js
  * Library page: the document list — everything in it comes from a downloaded Game Pack (packs.js).
  */
-import { DB, esc, icon, kebabIcon, KINDS, KNOWN_FACTIONS, openPopMenu, state, toast, uid } from "./core.js?v=9.93";
-import { factionStyle } from "./factions.js?v=9.93";
-import { structuredToLibrary } from "./datasheets.js?v=9.93";
-import { readXlsx, structuredFromWorkbook, coreRulesFromWorkbook, missionPackFromWorkbook } from "./excel.js?v=9.93";
-import { IMG_BASE } from "./rules-viewer.js?v=9.93";
-import { editionLabel, effectiveRules, isReferenceDoc, isRulesDoc } from "./rules-doc.js?v=9.93";
-import { factionMatches } from "./search.js?v=9.93";
-import { packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=9.93";
+import { DB, esc, icon, kebabIcon, KINDS, KNOWN_FACTIONS, openPopMenu, state, toast, uid } from "./core.js?v=9.94";
+import { factionStyle } from "./factions.js?v=9.94";
+import { structuredToLibrary } from "./datasheets.js?v=9.94";
+import { FACTION_READER, readXlsx, structuredFromWorkbook, coreRulesFromWorkbook, missionPackFromWorkbook } from "./excel.js?v=9.94";
+import { IMG_BASE } from "./rules-viewer.js?v=9.94";
+import { editionLabel, effectiveRules, isReferenceDoc, isRulesDoc } from "./rules-doc.js?v=9.94";
+import { factionMatches } from "./search.js?v=9.94";
+import { packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=9.94";
 
 /** Imports one Game Pack workbook - every Game Pack download (packs.js) goes through this. A "core" component
  *  (the Core Rules workbook) is read by coreRulesFromWorkbook; a "missions" component (the Mission Pack workbook) by missionPackFromWorkbook; every other workbook is a faction, read by
@@ -29,7 +29,7 @@ async function importWorkbookBuffer(buffer, fileName, { faction = "", pack = nul
   const theme = data.theme; delete data.faction; delete data.theme;
   const title = niceName;
   const lib = structuredToLibrary(data, docFaction);
-  const doc = { id: uid(), title, kind: "faction", faction: docFaction, pageCount: 0, importedAt: Date.now(), format: "structured", source: "excel", structured: data, chunks: lib.chunks, points: lib.points };
+  const doc = { id: uid(), title, kind: "faction", reader: FACTION_READER, faction: docFaction, pageCount: 0, importedAt: Date.now(), format: "structured", source: "excel", structured: data, chunks: lib.chunks, points: lib.points };
   if (theme?.icon) doc.icon = theme.icon;
   const worked = await packTheme(parent || docFaction, doc.icon);
   if (parent) doc.parent = parent;

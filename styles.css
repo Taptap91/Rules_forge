@@ -622,6 +622,10 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-fac-list .fp-grp .fp-grp .lb-grp-title { font-size: 18px; }
 .fp-fac-list .fp-grp .fp-grp > .fp-items { padding-left: 24px; }
 .fp-fac-list .fp-grp .fp-grp .fp-item .fp-iname { font-size: 16px; }
+/* The submenu boxes (Epic Characters ... Other Datasheets) are 8px taller at top and bottom than the 3px/5px they had, so they read as boxes
+   to tap. Below an open one, its last unit is 16px from the next box (the 4px list gap plus this 12px) rather than 12px. */
+.fp-fac-list .fp-grp .fp-grp > summary { padding: 8px 0; }
+.fp-fac-list .fp-grp .fp-grp[open] + .fp-grp { margin-top: 12px; }
 /* Under a selected detachment: the arrow is indented 20px from its name box, and every gap in this block is 10px. */
 .fp-subs { display: flex; flex-direction: column; gap: 10px; padding: 6px 0 4px 20px; }
 .fp-subrow { display: flex; align-items: center; gap: 10px; }

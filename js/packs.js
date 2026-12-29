@@ -8,10 +8,11 @@
  * entry added to packs/index.json. This module only handles the browsing/downloading side, once a bundle
  * is already published there.
  */
-import { $, DB, esc, icon, openSheet, state, toast } from "./core.js?v=9.93";
-import { importWorkbookBuffer } from "./library.js?v=9.93";
-import { renderAll, showView } from "./main.js?v=9.93";
-import { openBundleFromLibrary } from "./factions.js?v=9.93";
+import { $, DB, esc, icon, openSheet, state, toast } from "./core.js?v=9.94";
+import { FACTION_READER } from "./excel.js?v=9.94";
+import { importWorkbookBuffer } from "./library.js?v=9.94";
+import { renderAll, showView } from "./main.js?v=9.94";
+import { openBundleFromLibrary } from "./factions.js?v=9.94";
 
 /** Where the catalog and its files live: the repo's own local packs/ folder when running from a local dev
  *  server or opened straight from disk, otherwise this branch's own packs/ folder on GitHub - pinned to
@@ -62,7 +63,9 @@ const componentKey = c => c.kind === "faction" ? `faction:${(c.faction || "").tr
  *  up-to-date component untouched. */
 function bundleStatus(bundle) {
   const installed = state.docs.filter(d => d.pack?.bundleId === bundle.id);
-  const have = new Map(installed.map(d => [d.pack.componentKey, d.pack.version]));
+  // A faction stored by an older reader (see FACTION_READER) is listed under a version that matches nothing, so it counts as out of date
+  // and is fetched again by the Update button even though its file has not changed.
+  const have = new Map(installed.map(d => [d.pack.componentKey, d.kind === "faction" && d.reader !== FACTION_READER ? `${d.pack.version}#old-reader` : d.pack.version]));
   if (!installed.length) return { have: false, update: false, haveMap: have };
   // Installed files the catalog no longer lists count as an update too: applying it removes them.
   const update = staleDocs(bundle).length > 0 || bundle.components.some(c => have.get(componentKey(c)) !== (c.version || ""));
