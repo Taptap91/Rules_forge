@@ -622,16 +622,24 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-fac-list .fp-grp .fp-grp .lb-grp-title { font-size: 18px; }
 .fp-fac-list .fp-grp .fp-grp > .fp-items { padding-left: 24px; }
 .fp-fac-list .fp-grp .fp-grp .fp-item .fp-iname { font-size: 16px; }
-/* The submenu boxes (Epic Characters ... Other Datasheets) are 8px taller at top and bottom than the 3px/5px they had, so they read as boxes
-   to tap. Below an open one, its last unit is 16px from the next box (the 4px list gap plus this 12px) rather than 12px. */
+/* The faction list's three levels, in the words the app's owner uses for them: chapters (FAQs, Army Rules, Detachments, Datasheets, Crusade
+   Rules), submenus (the boxes under a chapter: Nurgle's Gift, Epic Characters, Boons of Nurgle) and subsubmenus (the boxes under a submenu:
+   a unit such as Plague Marines, or a rule's own sections such as Contagion Range). Submenus are 18px and 4px apart, subsubmenus 16px and
+   4px apart (the 4px is the lists' own gap), and 24px lies between the last subsubmenu box and whatever comes next, a submenu or a chapter.
+   A group's heading box keeps 8px of padding above and below its text. */
+.fp-fac-list > .fp-grp > .fp-items > .fp-item .fp-iname, .fp-fac-list > .fp-grp > .fp-items > .fp-detwrap > .fp-item .fp-iname { font-size: 18px; }
 .fp-fac-list .fp-grp .fp-grp > summary { padding: 8px 0; }
-/* The boxes under a selected item (an army rule's sections, a detachment's Stratagems and Enhancements) read at 18px like the Datasheets
-   submenus. The gap between the Datasheets submenu boxes is the 10px the other submenu boxes have (6px here plus the list's 4px). */
-.fp-fac-list .fp-subbox { font-size: 18px; }
-.fp-fac-list .fp-grp .fp-grp { margin-top: 6px; }
-.fp-fac-list .fp-grp .fp-grp[open] + .fp-grp { margin-top: 12px; }
+.fp-fac-list .fp-grp .fp-grp { margin-top: 0; }
+.fp-fac-list .fp-subbox { font-size: 16px; }
+/* Under an open submenu its last box is 24px from the next one (4px list gap + 20px), or from the next chapter (10px + that chapter's own 10px margin + the 4px gap between chapters). */
+.fp-fac-list .fp-grp .fp-grp[open] + .fp-grp { margin-top: 20px; }
+.fp-fac-list .fp-grp .fp-grp[open]:last-child { margin-bottom: 10px; }
 /* Under a selected detachment: the arrow is indented 20px from its name box, and every gap in this block is 10px. */
 .fp-subs { display: flex; flex-direction: column; gap: 10px; padding: 6px 0 4px 20px; }
+/* In a faction's list the boxes under a selected item are 4px apart, with 24px below the last (4px list gap + 20px) before the next submenu,
+   or 10px before the next chapter (which adds its own 10px and the 4px gap between chapters). */
+.fp-fac-list .fp-subs { gap: 4px; padding: 4px 0 20px 20px; }
+.fp-fac-list .fp-detwrap:last-child > .fp-subs { padding-bottom: 10px; }
 .fp-subrow { display: flex; align-items: center; gap: 10px; }
 .fp-arrow { flex: none; width: 14px; height: 14px; color: var(--text-2); }
 .fp-arrow path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
