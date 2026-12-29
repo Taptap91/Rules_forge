@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.91";
-import { armyData } from "./army.js?v=9.91";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.91";
-import { factionMatches } from "./search.js?v=9.91";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.91";
-import { keywordList, normName, richHTML, richInline, softenCaps } from "./text.js?v=9.91";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.91";
-import { bodyHTML, linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.91";
-import { libraryHTML } from "./library.js?v=9.91";
-import { packScreenOf } from "./games.js?v=9.91";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.92";
+import { armyData } from "./army.js?v=9.92";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.92";
+import { factionMatches } from "./search.js?v=9.92";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.92";
+import { keywordList, normName, richHTML, richInline, softenCaps } from "./text.js?v=9.92";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.92";
+import { bodyHTML, linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.92";
+import { libraryHTML } from "./library.js?v=9.92";
+import { packScreenOf } from "./games.js?v=9.92";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -82,8 +82,9 @@ function applyCurrentSearch() {
   if (fUI.rulesDoc) searchRules(root, fUI.search); else applySearch(root, fUI.search);
 }
 
-// Army Rules and Detachments start open; the unit groups below them start collapsed.
-const fUI = { faction: store.get("rf.faction", ""), sel: null, search: "", open: false, home: true, collapsed: new Set(DATASHEET_GROUPS.map(([t]) => t)), mission: null, missionTab: "battle", bundle: null, rulesDoc: null, ruleSel: null, facGroup: "All", packMode: "armies", packArmy: null, packJump: 0, back: null };
+// Army Rules and Detachments start open; the Datasheets menu below them, and the unit groups inside it, start collapsed. The Crusade Rules
+// are last in the list.
+const fUI = { faction: store.get("rf.faction", ""), sel: null, search: "", open: false, home: true, collapsed: new Set(["datasheets", ...DATASHEET_GROUPS.map(([t]) => t)]), mission: null, missionTab: "battle", bundle: null, rulesDoc: null, ruleSel: null, facGroup: "All", packMode: "armies", packArmy: null, packJump: 0, back: null };
 // On phones and tablets every category starts closed, Army Rules and Detachments too.
 if (matchMedia("(max-width: 1279px), (pointer: coarse) and (max-width: 1400px)").matches) { fUI.collapsed.add("army"); fUI.collapsed.add("det"); }
 /** Phones and tablets: the bottom menu bar, closed categories, swipe to go back. */
@@ -767,10 +768,10 @@ function leftHTML(c) {
     ${c.patrol ? patrolLeftHTML(c, item, group) : ""}
     ${group("det", "Detachments", c.detachments.map(d => { const k = normName(d.name);
       return `<div class="fp-detwrap" data-name="${esc(k)}">${detItem(d)}${inDet(k) ? detSubsHTML(d) : ""}</div>`; }))}
+    ${group("datasheets", "Datasheets", [groups.map(g => group(g.title, g.title, g.items.sort((a, b) => a.name.localeCompare(b.name)).map(ds => item("unit", normName(ds.name), ds.name, pts(ds), searchBlob(ds))))).join("")].filter(Boolean))}
+    ${group("faq", "FAQs & Errata", c.faq.length ? [item("faq", "all", "Questions and Answers", `${c.faq.length}`, c.faq.map(x => x.q + " " + x.a).join(" "))] : [])}
     ${group("crusade", "Crusade Rules", c.crusade.map(ch => { const k = normName(ch.name), it = item("crusade", k, ch.name, "", searchBlob(ch));
       return ch.sections.length ? `<div class="fp-detwrap" data-name="${esc(k)}">${it}${fUI.sel?.t === "crusade" && fUI.sel.k === k ? armySubsHTML(ch) : ""}</div>` : it; }))}
-    ${group("faq", "FAQs & Errata", c.faq.length ? [item("faq", "all", "Questions and Answers", `${c.faq.length}`, c.faq.map(x => x.q + " " + x.a).join(" "))] : [])}
-    ${groups.map(g => group(g.title, g.title, g.items.sort((a, b) => a.name.localeCompare(b.name)).map(ds => item("unit", normName(ds.name), ds.name, pts(ds), searchBlob(ds))))).join("")}
     <div class="fp-none fp-search-none" hidden>Nothing matches your search.</div>`;
 }
 
