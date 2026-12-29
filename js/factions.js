@@ -1,15 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.76";
-import { armyData } from "./army.js?v=9.76";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.76";
-import { factionMatches } from "./search.js?v=9.76";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.76";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.76";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.76";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.76";
-import { libraryHTML } from "./library.js?v=9.76";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.77";
+import { armyData } from "./army.js?v=9.77";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.77";
+import { factionMatches } from "./search.js?v=9.77";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.77";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.77";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.77";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.77";
+import { libraryHTML } from "./library.js?v=9.77";
+import { packScreenOf } from "./games.js?v=9.77";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -45,9 +46,36 @@ function applySearch(root, query) {
   const none = root.querySelector(".fp-search-none");
   if (none) none.hidden = shown > 0;
 }
+/** Search on the Warhammer 40,000 Pack Contents screen. Armies: a plain name match over every army and its Combat Patrols, across
+ *  all three groups while there is a search and within the chosen group when there isn't. Rules and Missions: the same
+ *  whole-content match the other screens use, hiding sections that end up empty (and their entry in the list). */
+function packSearch(root, query) {
+  const q = query.trim().toLowerCase(), mode = root.dataset.pkmode;
+  let shown = 0;
+  if (mode === "armies") {
+    for (const r of root.querySelectorAll(".fp-pk-row")) { r.hidden = q ? !r.dataset.name.includes(q) : r.dataset.group !== root.dataset.pkgroup; if (!r.hidden) shown++; }
+    root.querySelector(".fp-pk-tabs")?.toggleAttribute("hidden", !!q);
+    // While there is a search the chosen army steps aside: the list is what's being narrowed, and picking a row opens it.
+    root.querySelector(".fp-pk-army").hidden = !!q;
+    const hint = root.querySelector(".fp-pk-hint");
+    hint.hidden = !q;
+    hint.textContent = shown ? `${shown} ${shown === 1 ? "army matches" : "armies match"}. Choose one from the list.` : "No army matches your search.";
+  } else {
+    for (const sec of root.querySelectorAll(".fp-csec")) {
+      let any = 0;
+      for (const b of sec.querySelectorAll("[data-search]")) { const hit = !q || b.dataset.search.includes(q); b.hidden = !hit; if (hit) any++; }
+      sec.hidden = !any; shown += any;
+      root.querySelector(`[data-fp-jump="${sec.dataset.sec}"]`)?.toggleAttribute("hidden", !any);
+    }
+  }
+  const none = root.querySelector(".fp-search-none");
+  if (none) none.hidden = !q || shown > 0;
+}
 /** Re-applies the current screen's search (if any) to whatever was just rendered — a fresh render has
  *  no memory of which boxes a moment-ago search had hidden. */
 function applyCurrentSearch() {
+  const pk = fUI.bundle && document.querySelector("#factionsHost .fp-packscreen");
+  if (pk) return packSearch(pk, fUI.search);
   const root = fUI.bundle ? document.querySelector("#factionsHost .fp-bundle-sections")
     : (fUI.rulesDoc || fUI.faction) ? document.querySelector("#factionsHost .fp-left")
     : null;
@@ -55,7 +83,7 @@ function applyCurrentSearch() {
 }
 
 // Army Rules and Detachments start open; the unit groups below them start collapsed.
-const fUI = { faction: store.get("rf.faction", ""), sel: null, search: "", open: false, home: true, collapsed: new Set(DATASHEET_GROUPS.map(([t]) => t)), mission: null, missionTab: "battle", bundle: null, rulesDoc: null, ruleSel: null, facGroup: "All", back: null };
+const fUI = { faction: store.get("rf.faction", ""), sel: null, search: "", open: false, home: true, collapsed: new Set(DATASHEET_GROUPS.map(([t]) => t)), mission: null, missionTab: "battle", bundle: null, rulesDoc: null, ruleSel: null, facGroup: "All", packMode: "armies", packArmy: null, packJump: 0, back: null };
 // On phones and tablets every category starts closed, Army Rules and Detachments too.
 if (matchMedia("(max-width: 1279px), (pointer: coarse) and (max-width: 1400px)").matches) { fUI.collapsed.add("army"); fUI.collapsed.add("det"); }
 /** Phones and tablets: the bottom menu bar, closed categories, swipe to go back. */
@@ -136,7 +164,7 @@ function openMissionFromLibrary(docId) {
  *  Factions (A–Z), each shown as a box laid out like the Library's own, so picking one opens it the
  *  same way picking it from the Library would. */
 function openBundleFromLibrary(bundleId) {
-  fUI.bundle = bundleId; fUI.mission = null; fUI.rulesDoc = null; fUI.open = false; fUI.home = false; fUI.facGroup = "All"; fUI.search = ""; fUI.back = null;
+  fUI.bundle = bundleId; fUI.mission = null; fUI.rulesDoc = null; fUI.open = false; fUI.home = false; fUI.facGroup = "All"; fUI.packArmy = null; fUI.packJump = 0; fUI.search = ""; fUI.back = null;
   renderFactionsPage();
 }
 /** A Rules box (Core Rules or an Update) inside a Game Pack's sections opens its own full-page view:
@@ -252,6 +280,74 @@ function bundleSectionsHTML(bundleId) {
   const scenarios = [...missions.map(missionCard), ...companionFlags].join("");
   const missionGroups = isKT ? column("bs-mis", "Scenarios / Missions", scenarios)
     : [...missionSections].map(([label, ds]) => column("bs-mis", label, [...ds.map(d => d.kind === "companion" ? companionCard(d, "flag") : missionCard(d)), ...(label === "Chapter Approved" ? companionFlags : [])].join(""))).join("");
+  // Warhammer 40,000 (see packScreen in js/games.js): the screen is one search bar and two sides instead of every
+  // group stacked down one long page. Rules and Missions is a short list of sections with the boxes under each;
+  // Armies is the Imperium / Chaos / Xenos list with the chosen army's Combat Patrols and Codex beside it.
+  if (packScreenOf(docs[0]) === "armies") {
+    const CHEV = `<span class="fp-chev" aria-hidden="true">${icon("chevron")}</span>`;
+    const stackBox = (d, name, ic, attr, meta, cls = "") => `<div class="lib-card${cls}" role="button" tabindex="0" ${attr}="${esc(d.id)}" data-search="${esc(searchBlob(name, d.structured))}">
+      <div class="lib-icon">${icon(ic)}</div><div class="lib-text"><div class="lib-name">${esc(name)}</div><div class="lib-meta">${esc(meta)}</div></div>${CHEV}</div>`;
+    // A rules-style document opens in the reader, a mission pack in the mission viewer; Companions of a Mission Pack folder get the flag.
+    const docBox = (d, flag) => d.kind === "core" ? stackBox(d, "Core Rules", "book", "data-rules-open", "Rulebook", " lib-core")
+      : d.kind === "missions" ? stackBox(d, d.title, "flag", "data-mission-open", "Mission pack", " lib-pack")
+      : stackBox(d, d.title, flag ? "flag" : "book", "data-rules-open", flag ? "Mission pack" : "Rulebook", flag ? " lib-pack" : "");
+    const isCPRules = d => /combat patrol/i.test(d.title);
+    const sections = [];   // [label, boxes HTML]
+    const add = (label, html) => { if (html) sections.push([label, html]); };
+    add("Core Rules", [core ? docBox(core) : "", ...coreCompanions.filter(d => !isCPRules(d)).map(d => docBox(d))].join(""));
+    for (const [label, ds] of missionSections) {
+      if (label === "Combat Patrol") continue;
+      add(label, [...ds.map(d => docBox(d, true)), ...(label === "Chapter Approved" ? dominatus.map(d => docBox(d, true)) : [])].join(""));
+    }
+    add("Combat Patrol", [...coreCompanions.filter(isCPRules), ...(missionSections.get("Combat Patrol") || [])].map(d => docBox(d, !coreCompanions.includes(d))).join(""));
+    add("Updates & FAQs", updates.map(d => stackBox(d, d.title, "clock", "data-rules-open", "Update")).join(""));
+    add("Tournament / Event Rules", isKT ? "" : events.map(d => stackBox(d, d.title, "users", "data-rules-open", "Event rules")).join(""));
+    for (const [label, ds] of collections) add(label, ds.map(d => docBox(d)).join(""));
+
+    // Armies: every Codex plus every army that only has a Combat Patrol installed, each in its Imperium / Chaos / Xenos group.
+    const armyOf = d => (d.parent || d.faction || d.title);
+    const armies = new Map();
+    for (const d of teamList.filter(x => x.kind === "faction")) armies.set(normName(armyOf(d)), { name: armyOf(d), codex: d, patrols: [], group: groupFor(d) });
+    for (const p of patrolDocs) {
+      const k = normName(armyOf(p));
+      if (!armies.has(k)) armies.set(k, { name: armyOf(p), codex: null, patrols: [], group: groupFor(p) });
+      armies.get(k).patrols.push(p);
+    }
+    const armyList = [...armies.values()].sort((a, b) => a.name.localeCompare(b.name));
+    const groupNames = groups.map(([g]) => g).filter(g => armyList.some(a => a.group === g));
+    const byName = n => armyList.find(a => a.name === n);
+    const army = fUI.packArmy === "" ? null : byName(fUI.packArmy) || armyList.find(a => a.group === (groupNames.includes(fUI.facGroup) ? fUI.facGroup : groupNames[0])) || armyList[0] || null;
+    const group = army ? army.group : groupNames.includes(fUI.facGroup) ? fUI.facGroup : groupNames[0];
+    const mode = fUI.packMode === "rules" ? "rules" : "armies";
+    const armyBox = (d, meta) => {
+      const st = factionStyle(d.faction || "");
+      return `<div class="lib-card lib-fac${st.img ? " has-mark" : ""}" role="button" tabindex="0" data-lib-open="${esc(d.faction)}" style="--c1:${st.c1};--c2:${st.c2}">
+        ${st.img ? `<img class="lib-mark" src="${esc(st.img)}" alt="">` : ""}<div class="lib-text"><div class="lib-name">${esc(d.faction)}</div><div class="lib-meta">${meta}</div></div>${CHEV}</div>`;
+    };
+    const rows = armyList.map(a => {
+      const st = factionStyle(a.name);
+      return `<button type="button" class="fp-pk-row${army === a ? " on" : ""}" data-fp-army="${esc(a.name)}" data-group="${esc(a.group)}" data-name="${esc([a.name, ...a.patrols.map(p => p.faction)].join(" ").toLowerCase())}" style="--c1:${st.c1};--c2:${st.c2}"><span class="fp-pk-sw"></span><span class="fp-pk-name">${esc(a.name)}</span></button>`;
+    }).join("");
+    const heading = t => `<h2 class="fp-chead">${esc(t)}</h2>`;
+    const armyPane = army
+      ? [army.patrols.length ? `<section class="fp-csec">${heading("Combat Patrol")}<div class="fp-stack">${army.patrols.map(p => armyBox(p, "Combat Patrol")).join("")}</div></section>` : "",
+         army.codex ? `<section class="fp-csec">${heading("Codex")}<div class="fp-stack">${armyBox(army.codex, "Codex")}</div></section>` : ""].join("")
+      : `<p class="fp-empty">Choose an army from the list.</p>`;
+    const left = mode === "rules"
+      ? `<div class="fp-pk-list">${sections.map(([label, html], i) => `<button type="button" class="fp-pk-row${i === (fUI.packJump || 0) ? " on" : ""}" data-fp-jump="${i}" data-jumpkey="${i}"><span class="fp-pk-name">${esc(label)}</span><span class="fp-pk-count">${(html.match(/class="lib-card/g) || []).length}</span></button>`).join("")}</div>`
+      : `<div class="set-tabs fp-pk-tabs" role="tablist" aria-label="Faction group">${groupNames.map(g => `<button type="button" role="tab" class="set-tab${group === g ? " on" : ""}" aria-selected="${group === g}" data-fp-facgroup="${esc(g)}">${esc(g)}</button>`).join("")}</div><div class="fp-pk-list">${rows}</div>`;
+    const right = mode === "rules"
+      ? sections.map(([label, html], i) => `<section class="fp-csec" data-sec="${i}">${heading(label)}<div class="fp-stack">${html}</div></section>`).join("")
+      : `<div class="fp-pk-army">${armyPane}</div><p class="fp-empty fp-pk-hint" hidden></p>`;
+    const chip = mode === "armies" && army ? `<span class="fp-pk-chip">${esc(army.name)}<button type="button" data-fp-armyclear aria-label="Clear army">×</button></span>` : "";
+    return `<div class="fp-banner"><div class="fp-banner-text">${HOME_LINK}<div class="fp-banner-kicker">Pack Contents</div><div class="fp-banner-name">${esc(title)}</div></div></div>
+    <div class="fp-packscreen" data-pkmode="${mode}" data-pkgroup="${esc(group || "")}">
+      <div class="fp-pk-top"><div class="segmented" role="group" aria-label="Pack Contents">
+        <button type="button" aria-pressed="${mode === "rules"}" data-fp-packmode="rules">Rules and Missions</button><button type="button" aria-pressed="${mode === "armies"}" data-fp-packmode="armies">Armies</button></div>
+        <div class="fp-pk-search">${SEARCH_SVG}${chip}<input type="text" data-fp-search placeholder="${mode === "rules" ? "Search rules and missions…" : "Search, or filter by army…"}" value="${esc(fUI.search)}" aria-label="Search this Game Pack"></div></div>
+      <div class="fp-pk-body"><div class="fp-pk-left">${left}</div><div class="fp-pk-right">${right}<p class="fp-empty fp-search-none" hidden>Nothing in this Game Pack matches your search.</p></div></div>
+    </div>`;
+  }
   return `<div class="fp-banner"><div class="fp-banner-text">${HOME_LINK}<div class="fp-banner-kicker">Pack Contents</div><div class="fp-banner-name">${esc(title)}</div></div></div>${searchBarHTML("this Game Pack")}
     <div class="fp-bundle-sections">
       <div class="bs-groups">
@@ -874,8 +970,20 @@ function wireFactionsPage() {
     }
     if (e.target.closest("[data-fp-back]")) { animateBack(() => { if (!isPhone() && unitMode()) fUI.sel = null; fUI.open = false; renderFactionsPage(); }); return; }
     if (e.target.closest("[data-fp-style]")) openStyleSheet(fUI.faction);
+    const pkMode = e.target.closest("[data-fp-packmode]");
+    if (pkMode) { fUI.packMode = pkMode.dataset.fpPackmode; fUI.search = ""; renderFactionsPage(); return; }
+    const pkArmy = e.target.closest("[data-fp-army]");
+    if (pkArmy) { fUI.packArmy = pkArmy.dataset.fpArmy; fUI.facGroup = pkArmy.dataset.group; fUI.search = ""; const list = view.querySelector(".fp-pk-list"), keep = list?.scrollTop; renderFactionsPage(); const again = view.querySelector(".fp-pk-list"); if (again && !pkArmy.hidden) again.scrollTop = keep; return; }
+    if (e.target.closest("[data-fp-armyclear]")) { fUI.packArmy = ""; renderFactionsPage(); view.querySelector("[data-fp-search]")?.focus(); return; }
+    const pkJump = e.target.closest("[data-fp-jump]");
+    if (pkJump) {
+      fUI.packJump = +pkJump.dataset.fpJump;
+      for (const r of view.querySelectorAll("[data-fp-jump]")) r.classList.toggle("on", r === pkJump);
+      view.querySelector(`.fp-csec[data-sec="${fUI.packJump}"]`)?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+      return;
+    }
     const grp = e.target.closest("[data-fp-facgroup]");
-    if (grp) { fUI.facGroup = grp.dataset.fpFacgroup; renderFactionsPage(); }
+    if (grp) { fUI.facGroup = grp.dataset.fpFacgroup; fUI.packArmy = null; fUI.search = ""; renderFactionsPage(); }
   });
   // Phones and tablets: swipe right (finger or trackpad) on the datasheet to go back to the list.
   onSwipeRight(view, e => !!e.target.closest(".fp-shell.show-detail .fp-right"), () => { if (fUI.open) animateBack(() => { fUI.open = false; renderFactionsPage(); }); });
