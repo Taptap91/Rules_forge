@@ -1656,6 +1656,14 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-chnum { flex: none; min-width: 20px; color: var(--accent); font-variant-numeric: tabular-nums; }
 .rv-chnum:empty { display: none; }
 .rv-name, .chapters { flex: 1; min-width: 0; }
+/* Section, chapter and subchapter text sits in the exact middle of its button. A line box centres the font's ascent and descent,
+   not the letters, so the glyphs sat 1-3px off (and by different amounts per size and font). text-box trims the box to the
+   cap height and baseline, so flex centring centres what you see. The trim shrinks each button, so the heights they had
+   before (padding plus a 1.45 line) are kept as min-heights. Browsers without text-box keep the old look. */
+.rv-name, .chapters, .rv-chnum, .rv-num { text-box: trim-both cap alphabetic; }
+.rv-chbtn.section-title { min-height: 54px; }
+.rv-chbtn:has(> .chapters) { min-height: 45px; }
+.subchapter { min-height: 38px; }
 /* Contents sizes, set by eye: sections 22px, chapters 20px, subchapters 18px, so each level reads a step down. */
 .chapters { font-size: 20px; }
 .rv-chev { flex: none; font-size: 17px; color: var(--text-3); transition: transform .2s ease; }
@@ -1670,8 +1678,13 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-group .rv-ch .rv-chbtn { font-weight: 500; }
 .rv-group.open > .rv-chbtn .rv-chev { transform: rotate(90deg); }
 .rv-group.open > .rv-fold { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition: grid-template-rows .3s ease, opacity .3s ease; }
-/* 8px between a section's box and the first chapter under it. */
-.rv-group > .rv-fold > .rv-foldin { padding: 8px 0 0 8px; }
+/* 8px between a section's box and the first chapter under it. It is a margin on the first child, not padding on the fold: the
+   fold is clipped to nothing when shut, and padding would keep a gap open there. */
+.rv-group > .rv-fold > .rv-foldin { padding-left: 8px; }
+.rv-group > .rv-fold > .rv-foldin > :first-child { margin-top: 8px; }
+/* Subchapters: 4px between one button and the next, and 8px between the first and the chapter button it unfolds from. */
+.rv-ch > .rv-fold > .rv-foldin { display: flex; flex-direction: column; gap: 4px; }
+.rv-ch > .rv-fold > .rv-foldin > :first-child { margin-top: 8px; }
 .rv-chapters:not(.searching) .rv-group:not(.open) .rv-fold { visibility: hidden; }
 .rv-group[hidden] { display: none; }
 .rv-ch.open .rv-chev { transform: rotate(90deg); }
