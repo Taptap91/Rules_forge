@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.78";
-import { armyData } from "./army.js?v=9.78";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.78";
-import { factionMatches } from "./search.js?v=9.78";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.78";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.78";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.78";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.78";
-import { libraryHTML } from "./library.js?v=9.78";
-import { packScreenOf } from "./games.js?v=9.78";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.79";
+import { armyData } from "./army.js?v=9.79";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.79";
+import { factionMatches } from "./search.js?v=9.79";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.79";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.79";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.79";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.79";
+import { libraryHTML } from "./library.js?v=9.79";
+import { packScreenOf } from "./games.js?v=9.79";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -150,7 +150,23 @@ function goHome() { fUI.home = true; fUI.mission = null; fUI.bundle = null; fUI.
 /** Goes back exactly one level, rather than always to the Library home: a faction, mission pack or
  *  rules document opened from inside a Game Pack's own sections screen goes back to that Game Pack;
  *  anything else (opened from the Library itself, or the Game Pack's sections screen) goes Home. */
-function goBack() { if (fUI.back && bundleDocs(fUI.back).length) openBundleFromLibrary(fUI.back); else goHome(); }
+function goBack() {
+  if (fUI.back && bundleDocs(fUI.back).length) { const keep = fUI.packKeep; openBundleFromLibrary(fUI.back, true); restorePackScroll(keep); }
+  else goHome();
+}
+/** Opening an army, mission pack or rules document from the Pack Contents screen replaces that screen, so its scroll
+ *  positions are noted first; Back puts the same army, mode and scroll place on screen again instead of starting afresh. */
+function rememberPack() {
+  const root = document.querySelector("#factionsHost .fp-packscreen");
+  fUI.packKeep = root ? { listX: root.querySelector(".fp-pk-list")?.scrollLeft || 0, list: root.querySelector(".fp-pk-list")?.scrollTop || 0, right: root.querySelector(".fp-pk-right")?.scrollTop || 0 } : null;
+}
+function restorePackScroll(keep) {
+  if (!keep) return;
+  const root = document.querySelector("#factionsHost .fp-packscreen");
+  const list = root?.querySelector(".fp-pk-list"), right = root?.querySelector(".fp-pk-right");
+  if (list) { list.scrollTop = keep.list; list.scrollLeft = keep.listX; }
+  if (right) right.scrollTop = keep.right;
+}
 function openFactionFromLibrary(f) {
   fUI.back = fUI.bundle; fUI.faction = f; store.set("rf.faction", f); fUI.sel = null; fUI.open = false; fUI.search = ""; fUI.home = false; fUI.mission = null; fUI.bundle = null; fUI.rulesDoc = null;
   renderFactionsPage();
@@ -163,8 +179,10 @@ function openMissionFromLibrary(docId) {
 /** A Game Pack's box in the Library opens this: its contents split into Rules, Mission Packs and
  *  Factions (A–Z), each shown as a box laid out like the Library's own, so picking one opens it the
  *  same way picking it from the Library would. */
-function openBundleFromLibrary(bundleId) {
-  fUI.bundle = bundleId; fUI.mission = null; fUI.rulesDoc = null; fUI.open = false; fUI.home = false; fUI.facGroup = "All"; fUI.packArmy = null; fUI.packJump = 0; fUI.search = ""; fUI.back = null;
+function openBundleFromLibrary(bundleId, keep = false) {
+  fUI.bundle = bundleId; fUI.mission = null; fUI.rulesDoc = null; fUI.open = false; fUI.home = false; fUI.search = ""; fUI.back = null;
+  // Coming back from an item keeps the army, group and section that were showing; a fresh open from the Library starts at the top.
+  if (!keep) { fUI.facGroup = "All"; fUI.packArmy = null; fUI.packJump = 0; }
   renderFactionsPage();
 }
 /** A Rules box (Core Rules or an Update) inside a Game Pack's sections opens its own full-page view:
@@ -772,21 +790,30 @@ function onSwipeRight(el, where, cb) {
     if (!wFired && wx < -60 && Math.abs(wy) < Math.abs(wx) * 0.6) { wFired = true; cb(); }
   }, { passive: true });
 }
-/** Animates the current screen sliding out to the right before `mutate` changes what's shown, then
- *  slides the new screen in from the left — the "swipe/tap back" transition used throughout the app. */
-function animateBack(mutate) {
+/** Moves between screens with a short slide, in the direction the person is travelling: opening something (`"fwd"`) sends the
+ *  current screen off to the left and brings the new one in from the right; going back (`"back"`) does the reverse, the way iOS
+ *  navigation reads. Only the outgoing half waits (about 140ms) so the app still feels immediate, and a second tap during the
+ *  slide is ignored rather than queued. People who ask for reduced motion get the change with no slide. */
+let navBusy = false;
+function animateNav(dir, mutate) {
   const host = document.getElementById("factionsHost");
   if (!host || prefersReducedMotion()) { mutate(); return; }
-  host.classList.add("fp-leaving");
+  if (navBusy) return;
+  navBusy = true;
+  host.classList.add(`fp-leaving-${dir}`);
   setTimeout(() => {
     mutate();
     const h = document.getElementById("factionsHost");
+    navBusy = false;
     if (!h) return;
-    h.classList.remove("fp-leaving");
-    h.classList.add("fp-entering");
-    h.addEventListener("animationend", () => h.classList.remove("fp-entering"), { once: true });
-  }, 150);
+    h.classList.remove("fp-leaving-fwd", "fp-leaving-back");
+    h.classList.add(`fp-entering-${dir}`);
+    h.addEventListener("animationend", () => h.classList.remove("fp-entering-fwd", "fp-entering-back"), { once: true });
+  }, 140);
 }
+const animateBack = mutate => animateNav("back", mutate);
+/** Opens an item (army, mission pack, rules document or Game Pack) with the forward slide, noting the Pack Contents scroll first. */
+const animateOpen = mutate => { rememberPack(); animateNav("fwd", mutate); };
 /* ---------- A rules document's own clicks. They change the page in place instead of re-rendering it, so the chapter
    fold and the slide-out panel can animate and neither column loses its scroll position. ---------- */
 let rvIndex = null;
@@ -929,13 +956,13 @@ function wireFactionsPage() {
     }
     if (e.target.closest("[data-fp-home]")) { animateBack(goBack); return; }
     const libFac = !e.target.closest(".lib-kebab") && e.target.closest("[data-lib-open]");
-    if (libFac) return openFactionFromLibrary(libFac.dataset.libOpen);
+    if (libFac) return animateOpen(() => openFactionFromLibrary(libFac.dataset.libOpen));
     const missionOpen = !e.target.closest(".lib-kebab") && e.target.closest("[data-mission-open]");
-    if (missionOpen) return openMissionFromLibrary(missionOpen.dataset.missionOpen);
+    if (missionOpen) return animateOpen(() => openMissionFromLibrary(missionOpen.dataset.missionOpen));
     const bundleOpen = !e.target.closest(".lib-kebab") && e.target.closest("[data-bundle-open]");
-    if (bundleOpen) return openBundleFromLibrary(bundleOpen.dataset.bundleOpen);
+    if (bundleOpen) return animateOpen(() => openBundleFromLibrary(bundleOpen.dataset.bundleOpen));
     const rulesOpen = !e.target.closest(".lib-kebab") && e.target.closest("[data-rules-open]");
-    if (rulesOpen) return openRulesFromLibrary(rulesOpen.dataset.rulesOpen);
+    if (rulesOpen) return animateOpen(() => openRulesFromLibrary(rulesOpen.dataset.rulesOpen));
     // A mission pack's contents work like Core Rules': a section box unfolds its entries, and an entry scrolls the page to it.
     // On a phone a section box only folds and unfolds (the page takes the whole screen once an entry is chosen).
     const ms = e.target.closest("[data-fp-mission]"), mi = !ms && e.target.closest("[data-mp-item]");
@@ -993,10 +1020,10 @@ function wireFactionsPage() {
   // Keyboard: Enter or Space on a faction's, mission pack's, Game Pack's or rules box in the library opens it.
   view.addEventListener("keydown", e => {
     if (e.key !== "Enter" && e.key !== " ") return;
-    if (e.target.matches?.("[data-lib-open]")) { e.preventDefault(); openFactionFromLibrary(e.target.dataset.libOpen); }
-    else if (e.target.matches?.("[data-mission-open]")) { e.preventDefault(); openMissionFromLibrary(e.target.dataset.missionOpen); }
-    else if (e.target.matches?.("[data-bundle-open]")) { e.preventDefault(); openBundleFromLibrary(e.target.dataset.bundleOpen); }
-    else if (e.target.matches?.("[data-rules-open]")) { e.preventDefault(); openRulesFromLibrary(e.target.dataset.rulesOpen); }
+    if (e.target.matches?.("[data-lib-open]")) { e.preventDefault(); animateOpen(() => openFactionFromLibrary(e.target.dataset.libOpen)); }
+    else if (e.target.matches?.("[data-mission-open]")) { e.preventDefault(); animateOpen(() => openMissionFromLibrary(e.target.dataset.missionOpen)); }
+    else if (e.target.matches?.("[data-bundle-open]")) { e.preventDefault(); animateOpen(() => openBundleFromLibrary(e.target.dataset.bundleOpen)); }
+    else if (e.target.matches?.("[data-rules-open]")) { e.preventDefault(); animateOpen(() => openRulesFromLibrary(e.target.dataset.rulesOpen)); }
   });
   view.addEventListener("input", e => { if (e.target.matches("[data-fp-search]")) { fUI.search = e.target.value; applyCurrentSearch(); } });
   view.addEventListener("toggle", e => {

@@ -555,14 +555,20 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fv-ab-ref { display: block; font-size: 15px; font-weight: 400; color: var(--text-3); margin-top: 2px; }
 /* Factions page: list on the left (30%), the selected item on the right (70%) */
 .fp-host { flex: 1; min-height: 0; }
-/* Swipe or tap back (a finger, a trackpad, or the ‹ Back button): the old screen slides out to the
-   right, the new one slides in from the left — the same transition iOS uses for back navigation. */
-.fp-host.fp-leaving { animation: fpSlideOut .15s ease-in forwards; }
-.fp-host.fp-entering { animation: fpSlideIn .18s ease-out; }
-@keyframes fpSlideOut { to { transform: translateX(32px); opacity: 0; } }
-@keyframes fpSlideIn { from { transform: translateX(-28px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+/* Screen changes inside Game Packs slide in the direction of travel, like iOS navigation. Opening something ("fwd"): the screen
+   you are on drifts left and fades while the new one arrives from the right. Going back (swipe, trackpad or the ‹ Back button):
+   the old one drifts right and the previous one returns from the left. The slide is short (140ms out, 240ms in) and only
+   moves 24px, so it reads as direction rather than as motion; the ease-out on the way in makes the new screen settle softly. */
+.fp-host.fp-leaving-fwd { animation: fpOutLeft .14s ease-in forwards; }
+.fp-host.fp-leaving-back { animation: fpOutRight .14s ease-in forwards; }
+.fp-host.fp-entering-fwd { animation: fpInRight .24s cubic-bezier(.2, .7, .2, 1); }
+.fp-host.fp-entering-back { animation: fpInLeft .24s cubic-bezier(.2, .7, .2, 1); }
+@keyframes fpOutLeft { to { transform: translateX(-24px); opacity: 0; } }
+@keyframes fpOutRight { to { transform: translateX(24px); opacity: 0; } }
+@keyframes fpInRight { from { transform: translateX(24px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fpInLeft { from { transform: translateX(-24px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .fp-host.fp-leaving, .fp-host.fp-entering { animation: none; }
+  .fp-host.fp-leaving-fwd, .fp-host.fp-leaving-back, .fp-host.fp-entering-fwd, .fp-host.fp-entering-back { animation: none; }
 }
 .fp-shell { display: grid; grid-template-columns: calc(30% + 30px) minmax(0, 1fr); height: 100%; min-height: 0; }
 .fp-left, .fp-right { overflow-y: auto; min-height: 0; min-width: 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
