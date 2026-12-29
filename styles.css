@@ -1685,6 +1685,12 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 /* Subchapters: 4px between one button and the next, and 8px between the first and the chapter button it unfolds from. */
 .rv-ch > .rv-fold > .rv-foldin { display: flex; flex-direction: column; gap: 4px; }
 .rv-ch > .rv-fold > .rv-foldin > :first-child { margin-top: 8px; }
+/* 16px between an open chapter's last subchapter and the next title below it. Where that title is a box the list already
+   spaces 8px away (the next section's box, or the next box in a contents made only of boxes), the margin is 8px, so the
+   total is the same 16px. It is a margin on the last child so the shut fold, which clips it, takes up no room. */
+.rv-ch > .rv-fold > .rv-foldin > :last-child { margin-bottom: 16px; }
+.rv-chapters > .rv-ch > .rv-fold > .rv-foldin > :last-child,
+.rv-group > .rv-fold > .rv-foldin > .rv-ch:last-child > .rv-fold > .rv-foldin > :last-child { margin-bottom: 8px; }
 .rv-chapters:not(.searching) .rv-group:not(.open) .rv-fold { visibility: hidden; }
 .rv-group[hidden] { display: none; }
 .rv-ch.open .rv-chev { transform: rotate(90deg); }
