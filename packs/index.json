@@ -54,15 +54,6 @@
         },
         {
           "kind": "faction",
-          "title": "Death Guard Codex",
-          "faction": "Death Guard",
-          "version": "8a014a5c3a05",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/factions/death-guard.xlsx",
-          "sizeKB": 71
-        },
-        {
-          "kind": "faction",
           "title": "Necrons Codex",
           "faction": "Necrons",
           "version": "2faf129a5c8c",
