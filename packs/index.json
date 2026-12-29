@@ -765,6 +765,7 @@
       ],
       "profile": {
         "teamLabel": "Faction",
+        "packScreen": "armies",
         "formats": [
           "Matched play"
         ],
