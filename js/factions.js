@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.97";
-import { armyData } from "./army.js?v=9.97";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.97";
-import { factionMatches } from "./search.js?v=9.97";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.97";
-import { keywordList, normName, richHTML, richInline, softenCaps } from "./text.js?v=9.97";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.97";
-import { bodyHTML, linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.97";
-import { libraryHTML } from "./library.js?v=9.97";
-import { packScreenOf } from "./games.js?v=9.97";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.98";
+import { armyData } from "./army.js?v=9.98";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.98";
+import { factionMatches } from "./search.js?v=9.98";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.98";
+import { keywordList, normName, richHTML, richInline, softenCaps } from "./text.js?v=9.98";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.98";
+import { bodyHTML, linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.98";
+import { libraryHTML } from "./library.js?v=9.98";
+import { packScreenOf } from "./games.js?v=9.98";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -813,6 +813,11 @@ function armySectionsHTML(r, pack) {
     `<div class="fv-ab fv-ab-solo"><div class="fv-ab-name">${esc(softenCaps(it.heading))}</div>${flav(it)}<div class="fv-rich">${richHTML(it.text)}</div></div>`).join("")}`, "").replace("<section ", `<section data-fp-secbox="${g.i}" `)).join("");
 }
 
+/** Keywords in a piece of text, written in square brackets ("[Devastating Wounds]"), become the same faction-coloured buttons a datasheet's
+ *  keywords are; one opens the keyword's rules in the popup datasheets.js shows for any [data-core] button. The brackets are left off, as
+ *  they are on a datasheet. */
+const kwLinks = html => html.replace(/\[([A-Za-z][A-Za-z' -]{1,40}?)\]/g, (m, n) => `<button type="button" class="fv-kw fv-kw-btn fv-kw-inline" data-core="${esc(n)}" aria-haspopup="dialog">${esc(softenCaps(n))}</button>`);
+
 /** An official correction printed with a rule (the workbook's "errata" column): the lines of text, in a panel of its own under the rule. */
 const errataPanel = text => panelHTML("Errata", `<div class="fv-rich">${richHTML(text)}</div>`);
 /** The same, as a note inside an entry (an enhancement), under its text. */
@@ -823,8 +828,8 @@ function rightHTML(c) {
   if (!s) return `<div class="fp-empty">Choose an army rule, detachment or unit on the left.</div>`;
   if (s.t === "faq") {
     return `<div class="fp-head"><h2>Questions and Answers</h2><div class="fp-sub">FAQs &amp; Errata · ${esc(fUI.faction)}</div></div>
-      <div class="fv-faq">${c.faq.map(x => `<div class="fv-faq-q"><span class="fv-faq-k">Q:</span><div class="fv-rich">${richInline(x.q)}</div></div>
-        <div class="fv-faq-a"><span class="fv-faq-k">A:</span><div class="fv-rich">${richHTML(x.a)}</div></div>`).join("")}</div>`;
+      <div class="fv-faq">${c.faq.map(x => `<div class="fv-faq-q"><span class="fv-faq-k">Q:</span><div class="fv-rich">${kwLinks(richInline(x.q))}</div></div>
+        <div class="fv-faq-a"><span class="fv-faq-k">A:</span><div class="fv-rich">${kwLinks(richHTML(x.a))}</div></div>`).join("")}</div>`;
   }
   if (s.t === "army") {
     const r = c.armyRules.find(x => normName(x.name) === s.k);

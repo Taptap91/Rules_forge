@@ -1273,7 +1273,12 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fv-faq-q, .fv-faq-a { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding: 24px 16px; align-items: baseline; }
 .fv-faq-q { background: var(--sidebar); border-radius: var(--radius); }
 .fv-faq-q .fv-rich { font-weight: 600; }
+/* The gap from an answer's text to the next question's text was 49px (24px under the answer + 24px in the question box + line leading),
+   which is in the 36-51px band, so it becomes 52px: 3px more, between the answer row and the next question box. */
+.fv-faq-a + .fv-faq-q { margin-top: 3px; }
 .fv-faq-k { font-size: 16px; font-weight: 700; color: var(--text); }
+/* A keyword inside FAQ text: the datasheet keyword button in the faction's colour, sized to sit in a line of text. */
+.fv-kw-inline { --kw-t: var(--acc, var(--accent)); --kw-b: var(--acc, var(--accent)); font-size: inherit; font-weight: 600; line-height: 1.3; padding: 0 6px; white-space: normal; vertical-align: baseline; text-box: normal; }
 .fv-faq-a .fv-faq-k { color: var(--red); }
 
 /* ---------- A Game Pack's sections screen: titled groups stacked down the screen, boxes four to a row ---------- */
