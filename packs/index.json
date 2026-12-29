@@ -422,15 +422,6 @@
         },
         {
           "kind": "companion",
-          "title": "Combat Patrol Core Rules",
-          "section": "Core Rules",
-          "version": "f35410d21866",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrol-core-rules/combat-patrol-core-rules.xlsx",
-          "sizeKB": 104
-        },
-        {
-          "kind": "companion",
           "title": "Combat Patrol Missions",
           "section": "Combat Patrol",
           "version": "2b078c75d0be",
