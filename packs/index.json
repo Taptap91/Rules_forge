@@ -419,6 +419,249 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/core-rules/crusade-rules/crusade-rules.xlsx",
           "sizeKB": 21
+        },
+        {
+          "kind": "collection",
+          "title": "Amonhotekhs Guard",
+          "section": "Combat Patrol",
+          "version": "8cebdbac83d5",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/amonhotekhs-guard.xlsx",
+          "sizeKB": 17
+        },
+        {
+          "kind": "collection",
+          "title": "Aquilan Talon",
+          "section": "Combat Patrol",
+          "version": "d55b93d3aec8",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/aquilan-talon.xlsx",
+          "sizeKB": 16
+        },
+        {
+          "kind": "collection",
+          "title": "Aquilan Wing",
+          "section": "Combat Patrol",
+          "version": "4384cea5f941",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/aquilan-wing.xlsx",
+          "sizeKB": 16
+        },
+        {
+          "kind": "collection",
+          "title": "Ardmob",
+          "section": "Combat Patrol",
+          "version": "ea36a9d5e600",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/ardmob.xlsx",
+          "sizeKB": 17
+        },
+        {
+          "kind": "collection",
+          "title": "Askars Wolfpack",
+          "section": "Combat Patrol",
+          "version": "4160b9310a20",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/askars-wolfpack.xlsx",
+          "sizeKB": 19
+        },
+        {
+          "kind": "collection",
+          "title": "Assault Brood",
+          "section": "Combat Patrol",
+          "version": "67260e3fb66b",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/assault-brood.xlsx",
+          "sizeKB": 17
+        },
+        {
+          "kind": "collection",
+          "title": "Assault Force",
+          "section": "Combat Patrol",
+          "version": "7ecbeddbafdd",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/assault-force.xlsx",
+          "sizeKB": 18
+        },
+        {
+          "kind": "collection",
+          "title": "Bane Slayers Bulwark",
+          "section": "Combat Patrol",
+          "version": "c12d40e04e0d",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/bane-slayers-bulwark.xlsx",
+          "sizeKB": 17
+        },
+        {
+          "kind": "collection",
+          "title": "Callous Blades",
+          "section": "Combat Patrol",
+          "version": "09c23c9f7e2a",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/callous-blades.xlsx",
+          "sizeKB": 17
+        },
+        {
+          "kind": "collection",
+          "title": "Claw Of Ascension",
+          "section": "Combat Patrol",
+          "version": "2d42faa2380b",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/claw-of-ascension.xlsx",
+          "sizeKB": 19
+        },
+        {
+          "kind": "collection",
+          "title": "Coven Of Agonies",
+          "section": "Combat Patrol",
+          "version": "77157bb56e43",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/coven-of-agonies.xlsx",
+          "sizeKB": 19
+        },
+        {
+          "kind": "collection",
+          "title": "Crowes Sanctifiers",
+          "section": "Combat Patrol",
+          "version": "0b34687586bf",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/crowes-sanctifiers.xlsx",
+          "sizeKB": 18
+        },
+        {
+          "kind": "collection",
+          "title": "Draydens Lance",
+          "section": "Combat Patrol",
+          "version": "11b79f968fda",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/draydens-lance.xlsx",
+          "sizeKB": 19
+        },
+        {
+          "kind": "collection",
+          "title": "Frenzied Reavers",
+          "section": "Combat Patrol",
+          "version": "5a487cc9e151",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/frenzied-reavers.xlsx",
+          "sizeKB": 19
+        },
+        {
+          "kind": "collection",
+          "title": "Inquisitors Hand",
+          "section": "Combat Patrol",
+          "version": "f565b74cd455",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/inquisitors-hand.xlsx",
+          "sizeKB": 20
+        },
+        {
+          "kind": "collection",
+          "title": "Kygharils Protectors",
+          "section": "Combat Patrol",
+          "version": "0d64139c4149",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/kygharils-protectors.xlsx",
+          "sizeKB": 18
+        },
+        {
+          "kind": "collection",
+          "title": "Maggot Lords",
+          "section": "Combat Patrol",
+          "version": "58f5e5fadb27",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/maggot-lords.xlsx",
+          "sizeKB": 18
+        },
+        {
+          "kind": "collection",
+          "title": "Prism Of Zadophon",
+          "section": "Combat Patrol",
+          "version": "76d73c45887a",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/prism-of-zadophon.xlsx",
+          "sizeKB": 19
+        },
+        {
+          "kind": "collection",
+          "title": "Purge Corps Deltic 9",
+          "section": "Combat Patrol",
+          "version": "1ad8377e0160",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/purge-corps-deltic-9.xlsx",
+          "sizeKB": 19
+        },
+        {
+          "kind": "collection",
+          "title": "Sanctuary Guardians",
+          "section": "Combat Patrol",
+          "version": "d7763ec67445",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/sanctuary-guardians.xlsx",
+          "sizeKB": 19
+        },
+        {
+          "kind": "collection",
+          "title": "Sanguinary Spearhead",
+          "section": "Combat Patrol",
+          "version": "52d9a9a0a3fe",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/sanguinary-spearhead.xlsx",
+          "sizeKB": 18
+        },
+        {
+          "kind": "collection",
+          "title": "Sudden Dawn Cadre",
+          "section": "Combat Patrol",
+          "version": "ddcbe7d37722",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/sudden-dawn-cadre.xlsx",
+          "sizeKB": 18
+        },
+        {
+          "kind": "collection",
+          "title": "The Vardenghast Swarm",
+          "section": "Combat Patrol",
+          "version": "425e7be81c85",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/the-vardenghast-swarm.xlsx",
+          "sizeKB": 18
+        },
+        {
+          "kind": "collection",
+          "title": "The Vengeful Brethren",
+          "section": "Combat Patrol",
+          "version": "894ba23b1d6b",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/the-vengeful-brethren.xlsx",
+          "sizeKB": 18
+        },
+        {
+          "kind": "collection",
+          "title": "Tristraens Gilded Blades",
+          "section": "Combat Patrol",
+          "version": "9de304b84370",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/tristraens-gilded-blades.xlsx",
+          "sizeKB": 17
+        },
+        {
+          "kind": "collection",
+          "title": "Vow Sworn Of Vedrenn",
+          "section": "Combat Patrol",
+          "version": "637d2c956d29",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/vow-sworn-of-vedrenn.xlsx",
+          "sizeKB": 20
+        },
+        {
+          "kind": "collection",
+          "title": "Zarkans Daemonkin",
+          "section": "Combat Patrol",
+          "version": "f73970d369d1",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/zarkans-daemonkin.xlsx",
+          "sizeKB": 18
         }
       ],
       "profile": {
