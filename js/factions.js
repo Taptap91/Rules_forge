@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.82";
-import { armyData } from "./army.js?v=9.82";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.82";
-import { factionMatches } from "./search.js?v=9.82";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.82";
-import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.82";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.82";
-import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.82";
-import { libraryHTML } from "./library.js?v=9.82";
-import { packScreenOf } from "./games.js?v=9.82";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=9.83";
+import { armyData } from "./army.js?v=9.83";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=9.83";
+import { factionMatches } from "./search.js?v=9.83";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=9.83";
+import { keywordList, normName, richHTML, softenCaps } from "./text.js?v=9.83";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=9.83";
+import { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=9.83";
+import { libraryHTML } from "./library.js?v=9.83";
+import { packScreenOf } from "./games.js?v=9.83";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -154,6 +154,30 @@ function goBack() {
   if (fUI.back && bundleDocs(fUI.back).length) { const keep = fUI.packKeep; openBundleFromLibrary(fUI.back, true); restorePackScroll(keep); }
   else goHome();
 }
+/** The sliding highlight behind the selected button of the two switches on the Pack Contents screen (Rules and Missions | Armies, and
+ *  Imperium | Chaos | Xenos). Every change re-renders the screen, which would make a highlight painted on the button itself jump, so
+ *  each switch gets one `.fp-pill` element instead: it is put back where it last was, then moved to the new button with a
+ *  transition, which reads as one pill gliding along. Where it last was is remembered per switch in `pillAt`. The first time a
+ *  switch appears (and always with reduced motion) the pill is simply placed, with no slide. */
+const pillAt = {};
+const PILL_SWITCHES = [["mode", ".fp-pk-top .segmented", '[aria-pressed="true"]'], ["tabs", ".fp-pk-tabs", ".on"]];
+function placePills() {
+  for (const [key, boxSel, onSel] of PILL_SWITCHES) {
+    const box = document.querySelector(`#factionsHost ${boxSel}`), btn = box?.querySelector(onSel);
+    if (!box || !btn || !btn.offsetWidth || box.querySelector(".fp-pill")) continue;
+    const pill = document.createElement("span");
+    pill.className = "fp-pill"; pill.setAttribute("aria-hidden", "true");
+    box.classList.add("has-pill"); box.prepend(pill);
+    const put = g => { pill.style.setProperty("--px", `${g.x}px`); pill.style.setProperty("--py", `${g.y}px`); pill.style.setProperty("--pw", `${g.w}px`); pill.style.setProperty("--ph", `${g.h}px`); };
+    const to = { x: btn.offsetLeft, y: btn.offsetTop, w: btn.offsetWidth, h: btn.offsetHeight };
+    const from = pillAt[key];
+    pillAt[key] = to;
+    put(from && !prefersReducedMotion() ? from : to);
+    if (from && !prefersReducedMotion()) { void pill.offsetWidth; pill.classList.add("fp-pill-go"); put(to); }
+  }
+}
+new MutationObserver(placePills).observe(document.getElementById("factionsHost") || document.body, { childList: true });
+
 /** Plays a short entrance on part of the Pack Contents screen just after it re-renders, so a change inside the screen reads as a
  *  change rather than a flash: `"mode"` slides the whole body in from the side the new tab sits on (Armies is on the right of the
  *  switch, Rules and Missions on the left), `"army"` lets the right pane rise and fade in, and `"group"` fades the list and pane.
