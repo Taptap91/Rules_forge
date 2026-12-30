@@ -458,15 +458,6 @@
         },
         {
           "kind": "faction",
-          "title": "Adepta Sororitas Codex",
-          "faction": "Adepta Sororitas",
-          "version": "2150cb0d616f",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/factions/adepta-sororitas/adepta-sororitas.xlsx",
-          "sizeKB": 49
-        },
-        {
-          "kind": "faction",
           "title": "Adeptus Custodes Codex",
           "faction": "Adeptus Custodes",
           "version": "d98121fce5c7",
