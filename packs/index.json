@@ -716,15 +716,6 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/white-scars/white-scars.xlsx",
           "sizeKB": 118
-        },
-        {
-          "kind": "faction",
-          "title": "World Eaters Codex",
-          "faction": "World Eaters",
-          "version": "3964d118a049",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/factions/world-eaters/world-eaters.xlsx",
-          "sizeKB": 49
         }
       ],
       "profile": {
