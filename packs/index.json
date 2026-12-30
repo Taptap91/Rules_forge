@@ -99,15 +99,6 @@
         },
         {
           "kind": "companion",
-          "title": "Crusade Rules",
-          "section": "Core Rules",
-          "version": "c7dedea4ab20",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/core-rules/crusade-rules/crusade-rules.xlsx",
-          "sizeKB": 21
-        },
-        {
-          "kind": "companion",
           "title": "Combat Patrol Missions",
           "section": "Combat Patrol",
           "version": "2b078c75d0be",
