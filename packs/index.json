@@ -761,6 +761,15 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/world-eaters/world-eaters.xlsx",
           "sizeKB": 70
+        },
+        {
+          "kind": "faction",
+          "title": "Death Guard Codex",
+          "faction": "Death Guard",
+          "version": "d64ff21caf94",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/death-guard/death-guard.xlsx",
+          "sizeKB": 88
         }
       ],
       "profile": {
