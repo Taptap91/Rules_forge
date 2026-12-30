@@ -692,15 +692,6 @@
         },
         {
           "kind": "faction",
-          "title": "Thousand Sons Codex",
-          "faction": "Thousand Sons",
-          "version": "0a13fdf87691",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/factions/thousand-sons/thousand-sons.xlsx",
-          "sizeKB": 55
-        },
-        {
-          "kind": "faction",
           "title": "Tyranids Codex",
           "faction": "Tyranids",
           "version": "f031074d7626",
