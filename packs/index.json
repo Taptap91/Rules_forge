@@ -599,6 +599,177 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/world-eaters/world-eaters.xlsx",
           "sizeKB": 73
+        },
+        {
+          "kind": "faction",
+          "title": "Adepta Sororitas Codex",
+          "faction": "Adepta Sororitas",
+          "version": "3b34e3d000cf",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/adepta-sororitas/adepta-sororitas.xlsx",
+          "sizeKB": 79
+        },
+        {
+          "kind": "faction",
+          "title": "Adeptus Custodes Codex",
+          "faction": "Adeptus Custodes",
+          "version": "669ca5702d68",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/adeptus-custodes/adeptus-custodes.xlsx",
+          "sizeKB": 57
+        },
+        {
+          "kind": "faction",
+          "title": "Adeptus Mechanicus Codex",
+          "faction": "Adeptus Mechanicus",
+          "version": "7f29079132c9",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/adeptus-mechanicus/adeptus-mechanicus.xlsx",
+          "sizeKB": 80
+        },
+        {
+          "kind": "faction",
+          "title": "Adeptus Titanicus Codex",
+          "faction": "Adeptus Titanicus",
+          "version": "df40dd81dae4",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/adeptus-titanicus/adeptus-titanicus.xlsx",
+          "sizeKB": 19
+        },
+        {
+          "kind": "faction",
+          "title": "Aeldari Codex",
+          "faction": "Aeldari",
+          "version": "1239cfe6b569",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/aeldari/aeldari.xlsx",
+          "sizeKB": 143
+        },
+        {
+          "kind": "faction",
+          "title": "Astra Militarum Codex",
+          "faction": "Astra Militarum",
+          "version": "2e18d7e2123a",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/astra-militarum/astra-militarum.xlsx",
+          "sizeKB": 176
+        },
+        {
+          "kind": "faction",
+          "title": "Black Templars Codex",
+          "faction": "Black Templars",
+          "version": "19fc1065df3a",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/black-templars/black-templars.xlsx",
+          "sizeKB": 131
+        },
+        {
+          "kind": "faction",
+          "title": "Blood Angels Codex",
+          "faction": "Blood Angels",
+          "version": "ffc00011d3a3",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/blood-angels/blood-angels.xlsx",
+          "sizeKB": 137
+        },
+        {
+          "kind": "faction",
+          "title": "Chaos Daemons Codex",
+          "faction": "Chaos Daemons",
+          "version": "8b7cbec0216f",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/chaos-daemons/chaos-daemons.xlsx",
+          "sizeKB": 117
+        },
+        {
+          "kind": "faction",
+          "title": "Chaos Knights Codex",
+          "faction": "Chaos Knights",
+          "version": "8ff508b6faa9",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/chaos-knights/chaos-knights.xlsx",
+          "sizeKB": 82
+        },
+        {
+          "kind": "faction",
+          "title": "Chaos Space Marines Codex",
+          "faction": "Chaos Space Marines",
+          "version": "f704dbb37f9e",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/chaos-space-marines/chaos-space-marines.xlsx",
+          "sizeKB": 146
+        },
+        {
+          "kind": "faction",
+          "title": "Dark Angels Codex",
+          "faction": "Dark Angels",
+          "version": "3b8625c2b1e9",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/dark-angels/dark-angels.xlsx",
+          "sizeKB": 138
+        },
+        {
+          "kind": "faction",
+          "title": "Death Guard Codex",
+          "faction": "Death Guard",
+          "version": "c6c75bb11c3b",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/death-guard/death-guard.xlsx",
+          "sizeKB": 88
+        },
+        {
+          "kind": "faction",
+          "title": "Deathwatch Codex",
+          "faction": "Deathwatch",
+          "version": "17c63448779a",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/deathwatch/deathwatch.xlsx",
+          "sizeKB": 136
+        },
+        {
+          "kind": "faction",
+          "title": "Drukhari Codex",
+          "faction": "Drukhari",
+          "version": "5da6bba1eab6",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/drukhari/drukhari.xlsx",
+          "sizeKB": 98
+        },
+        {
+          "kind": "faction",
+          "title": "Emperor's Children Codex",
+          "faction": "Emperor's Children",
+          "version": "dba94348c30e",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/emperors-children/emperors-children.xlsx",
+          "sizeKB": 69
+        },
+        {
+          "kind": "faction",
+          "title": "Genestealer Cults Codex",
+          "faction": "Genestealer Cults",
+          "version": "e0f278170792",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/genestealer-cults/genestealer-cults.xlsx",
+          "sizeKB": 174
+        },
+        {
+          "kind": "faction",
+          "title": "Grey Knights Codex",
+          "faction": "Grey Knights",
+          "version": "641e0a1d9337",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/grey-knights/grey-knights.xlsx",
+          "sizeKB": 74
+        },
+        {
+          "kind": "faction",
+          "title": "Imperial Agents Codex",
+          "faction": "Imperial Agents",
+          "version": "2e28dd79ec7d",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/imperial-agents/imperial-agents.xlsx",
+          "sizeKB": 100
         }
       ],
       "profile": {
