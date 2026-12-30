@@ -638,15 +638,6 @@
         },
         {
           "kind": "faction",
-          "title": "Necrons Codex",
-          "faction": "Necrons",
-          "version": "bd9b85184f04",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/factions/necrons/necrons.xlsx",
-          "sizeKB": 62
-        },
-        {
-          "kind": "faction",
           "title": "Orks Codex",
           "faction": "Orks",
           "version": "1f03a940fbe2",
