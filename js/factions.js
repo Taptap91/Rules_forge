@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=10.03";
-import { armyData } from "./army.js?v=10.03";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=10.03";
-import { factionMatches } from "./search.js?v=10.03";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=10.03";
-import { keywordList, normName, richHTML, richInline, softenCaps } from "./text.js?v=10.03";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=10.03";
-import { bodyHTML, linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=10.03";
-import { libraryHTML } from "./library.js?v=10.03";
-import { packScreenOf } from "./games.js?v=10.03";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=10.04";
+import { armyData } from "./army.js?v=10.04";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=10.04";
+import { factionMatches } from "./search.js?v=10.04";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=10.04";
+import { keywordList, normName, richHTML, richInline, softenCaps } from "./text.js?v=10.04";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=10.04";
+import { bodyHTML, linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=10.04";
+import { libraryHTML } from "./library.js?v=10.04";
+import { packScreenOf } from "./games.js?v=10.04";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */

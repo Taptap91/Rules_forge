@@ -732,7 +732,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-det .fp-uq-k { display: none; }
 .fp-det .fp-uq-v { color: #9fa0a1; }
 .fp-det .fp-uq-v::before { content: "◆ "; color: #9fa0a1; }
-.fp-det .fp-dp { color: var(--acc, #b8b8b9); border-color: var(--acc, #6e6e6f); font-size: 14px; padding: 8px 16px; }
+.fp-det .fp-dp { color: var(--acc, #b8b8b9); border-color: var(--acc, #6e6e6f); font-size: 14px; padding: 4px 8px; }
 .fp-dp { flex: none; font-size: 15px; font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; padding: 1px 7px; border: 1px solid var(--border-strong); border-radius: var(--radius); }
 /* The DP badge in the right panel's heading: same size as the heading, with a bigger box around it. */
 .fp-head h2 .fp-dp { color: var(--acc, var(--text-2)); border-color: var(--acc, var(--border-strong)); display: inline-flex; align-items: center; justify-content: center; text-align: center; line-height: 1; font-size: 16px; padding: 8px 11px; margin-left: auto; margin-right: 100px; }

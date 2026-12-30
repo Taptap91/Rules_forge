@@ -37,8 +37,8 @@
  *  Rule 7  The theme travels with the faction's Excel file (About sheet: faction, colours, symbol), so a pack shared as
  *          Excel looks the same as the PDF it came from.
  */
-import { KNOWN_FACTIONS } from "./core.js?v=10.03";
-import { normName } from "./text.js?v=10.03";
+import { KNOWN_FACTIONS } from "./core.js?v=10.04";
+import { normName } from "./text.js?v=10.04";
 
 const PACK_RULES_VERSION = 1;
 const KIT_DIR = "packs/warhammer-40k-11th-edition/factions-kit/faction_icons/";
