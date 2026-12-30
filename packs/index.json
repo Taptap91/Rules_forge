@@ -716,6 +716,60 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/white-scars/white-scars.xlsx",
           "sizeKB": 118
+        },
+        {
+          "kind": "faction",
+          "title": "Adepta Sororitas Codex",
+          "faction": "Adepta Sororitas",
+          "version": "0b557e8c71db",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/adepta-sororitas/adepta-sororitas.xlsx",
+          "sizeKB": 75
+        },
+        {
+          "kind": "faction",
+          "title": "Grey Knights Codex",
+          "faction": "Grey Knights",
+          "version": "2323372d8f23",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/grey-knights/grey-knights.xlsx",
+          "sizeKB": 71
+        },
+        {
+          "kind": "faction",
+          "title": "Imperial Agents Codex",
+          "faction": "Imperial Agents",
+          "version": "59711797ddec",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/imperial-agents/imperial-agents.xlsx",
+          "sizeKB": 95
+        },
+        {
+          "kind": "faction",
+          "title": "Necrons Codex",
+          "faction": "Necrons",
+          "version": "dd64a65714a9",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/necrons/necrons.xlsx",
+          "sizeKB": 92
+        },
+        {
+          "kind": "faction",
+          "title": "Thousand Sons Codex",
+          "faction": "Thousand Sons",
+          "version": "45e08dda9214",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/thousand-sons/thousand-sons.xlsx",
+          "sizeKB": 81
+        },
+        {
+          "kind": "faction",
+          "title": "World Eaters Codex",
+          "faction": "World Eaters",
+          "version": "5d9a42eeb41f",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/world-eaters/world-eaters.xlsx",
+          "sizeKB": 70
         }
       ],
       "profile": {
