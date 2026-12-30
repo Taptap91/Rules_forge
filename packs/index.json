@@ -557,15 +557,6 @@
         },
         {
           "kind": "faction",
-          "title": "Death Guard Codex",
-          "faction": "Death Guard",
-          "version": "874a6d813890",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/factions/death-guard/death-guard.xlsx",
-          "sizeKB": 85
-        },
-        {
-          "kind": "faction",
           "title": "Deathwatch Codex",
           "faction": "Deathwatch",
           "version": "4cfc0b95e996",
