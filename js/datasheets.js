@@ -1,12 +1,12 @@
 /* RulesForge · datasheets.js
  * Datasheet data helpers and the display pieces shared by the Library viewer and the list builder.
  */
-import { esc, isPhone, state, uid } from "./core.js?v=10.05";
-import { wargearOf } from "./loadout.js?v=10.05";
-import { factionMatches } from "./search.js?v=10.05";
-import { coreAbilityRule } from "./rules-doc.js?v=10.05";
-import { simpleKeywordHTML } from "./keyword-glossary.js?v=10.05";
-import { capWords, itemize, joinParagraphs, keywordList, letterCount, niceKeywords, normName, richHTML, softenCaps, stripRich, titleCase } from "./text.js?v=10.05";
+import { esc, isPhone, state, uid } from "./core.js?v=10.06";
+import { wargearOf } from "./loadout.js?v=10.06";
+import { factionMatches } from "./search.js?v=10.06";
+import { coreAbilityRule } from "./rules-doc.js?v=10.06";
+import { simpleKeywordHTML } from "./keyword-glossary.js?v=10.06";
+import { capWords, itemize, joinParagraphs, keywordList, letterCount, niceKeywords, normName, richHTML, softenCaps, stripRich, titleCase } from "./text.js?v=10.06";
 
 /** Stat lines exactly as the datasheet shows them: one line, or one per model type (exact repeats dropped). */
 function distinctProfiles(ds) {
@@ -363,7 +363,7 @@ function datasheetDetailsHTML(ds, armyRules, opts = {}) {
     factionAbilitiesHTML(v.factionNames, armyRules),
     own.length ? panelHTML("Datasheet Abilities", abilitiesHTML(own)) : "",
     gear.length ? panelHTML("Wargear Abilities", abilitiesHTML(gear)) : "",
-    ...v.extras.map(s => panelHTML(esc(titleCase(s.heading)), `<div class="fv-rich">${richHTML(s.rich || s.text)}</div>`)),
+    ...v.extras.map(extraSectionHTML),
     ...(opts.battle ? [] : attachLists(ds, opts.siblings)).map(l => panelHTML(l.heading,
       `${l.intro ? `<div class="fv-intro">${esc(l.intro)}</div>` : ""}<ul class="fv-units">${l.units.sort((a, b) => a.localeCompare(b)).map(n => `<li>${unitName(n)}</li>`).join("")}</ul>`)),
     kws || fkws ? panelHTML("Keywords", (ds.modelKeywords?.length ? `<div class="fv-kh">Keywords</div>${ds.modelKeywords.map(m => `<div class="fv-kv"><span class="fv-kmodel">${esc(m.model)}:</span> ${esc(niceKeywords(m.keywords))}</div>`).join("")}` : kws ? `<div class="fv-kh">Keywords</div><div class="fv-kv">${esc(kws)}</div>` : "") + (fkws ? `<div class="fv-kh">Faction Keywords</div><div class="fv-kv">${esc(fkws)}</div>` : "")) : "",
@@ -413,6 +413,17 @@ function statsHTML(ds) {
       ${profiles.map(p => (named ? `<span class="model">${esc(p.name)}</span>` : "") + cells([p.M, p.T, p.SV, p.W, p.LD, p.OC], "val")).join("")}
     </div>${shield}</div>${ds.invuln && !inv ? `<div class="fv-inv"><span>Invulnerable Save</span><span class="val">${esc(ds.invuln)}</span></div>` : ""}</section>`;
 }
+/** One extra datasheet section (Lord of the Death Guard, Damaged, Transport...). When every paragraph starts with an ability name
+ *  ("Diseased Influence: ..."), it is laid out like Datasheet Abilities, name beside text, so the two read as one family; any
+ *  other section (a Damaged line, a Transport note) stays running text. */
+function extraSectionHTML(s) {
+  const heading = esc(titleCase(s.heading));
+  const lines = (s.lines || String(s.text || "").split("\n")).map(l => String(l).trim()).filter(Boolean);
+  const named = lines.map(l => l.match(/^\*{0,2}([A-Z][^:.*]{1,60}?):\*{0,2}\s+(.*)$/));
+  if (lines.length && named.every(Boolean)) return panelHTML(heading, abilitiesHTML(named.map(m => ({ name: m[1], text: m[2] }))));
+  return panelHTML(heading, `<div class="fv-rich">${richHTML(s.rich || s.text)}</div>`);
+}
+
 const abilitiesHTML = list => list.map(a => `<div class="fv-ab"><div class="fv-ab-name">${esc(softenCaps(a.name))}</div><div class="fv-rich">${richHTML(a.rich || a.text)}</div></div>`).join("");
 
 /** A datasheet's weapons as tables: Ranged and Melee, or one "Weapons" table when a weapon has a ranged

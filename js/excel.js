@@ -1,8 +1,8 @@
 /* RulesForge · excel.js
  * Reading a Game Pack .xlsx (one saved by the HTML2Excel converter, Excel or Numbers) and turning it into faction data.
  */
-import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=10.05";
-import { titleCase } from "./text.js?v=10.05";
+import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=10.06";
+import { titleCase } from "./text.js?v=10.06";
 
 /** Unzips an .xlsx: { path: Uint8Array }. Handles stored and deflated entries. */
 async function unzipEntries(buffer) {
@@ -108,6 +108,9 @@ function structuredFromWorkbook(book) {
   const models = byKey(sheet("Datasheets_models"), "datasheet_id");
   const wargear = byKey(sheet("Datasheets_wargear"), "datasheet_id");
   const dsAbilities = byKey(sheet("Datasheets_abilities"), "datasheet_id");
+  // Sections the converter had no sheet of its own for (1.12.2 on): LORD OF THE DEATH GUARD, SUPREME COMMANDER, DAMAGED, TRANSPORT.
+  // One row per paragraph with the heading repeated; an older workbook has no such sheet and sheet() gives an empty list.
+  const extraSecs = byKey(sheet("Datasheets_sections"), "datasheet_id");
   const keywordRows = byKey(sheet("Datasheets_keywords"), "datasheet_id");
   const composition = byKey(sheet("Datasheets_unit_composition"), "datasheet_id");
   const modelsCost = byKey(sheet("Datasheets_models_cost"), "datasheet_id");
@@ -134,6 +137,12 @@ function structuredFromWorkbook(book) {
     if (compLines.length || d.loadout) {
       const lines = [...compLines, ...(d.loadout ? d.loadout.split("\n").filter(Boolean) : [])];
       sections.push({ heading: "UNIT COMPOSITION", text: lines.join("\n"), lines });
+    }
+    // Each heading becomes one section, its paragraphs kept in page order (datasheets.js shows it as a panel after Datasheet Abilities).
+    for (const r of (extraSecs.get(id) || []).filter(r => r.heading && r.description)) {
+      const last = sections[sections.length - 1];
+      if (last && last.extra && last.heading === r.heading) { last.lines.push(r.description); last.text += "\n" + r.description; }
+      else sections.push({ heading: r.heading, text: r.description, lines: [r.description], extra: true });
     }
     if (ledNames.length) sections.push({ heading: "LED BY", text: ledNames.join(" "), lines: ledNames.map(n => n.toUpperCase()) });
     const invRow = (models.get(id) || []).find(m => m.inv_sv);
@@ -343,6 +352,6 @@ function missionPackFromWorkbook(book, image = p => p) {
  *  of the workbook, not the workbook, so when the reader learns a new sheet (the Crusade intro, errata, FAQs) a document stored by an
  *  older one lacks it until it is downloaded again. Raise this number whenever the reader gains something; bundleStatus (packs.js) then
  *  counts those documents as out of date and the pack's Update button fetches them afresh. */
-const FACTION_READER = 2;
+const FACTION_READER = 3;
 
 export { FACTION_READER, readXlsx, structuredFromWorkbook, coreRulesFromWorkbook, missionPackFromWorkbook };

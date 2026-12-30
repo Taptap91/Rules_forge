@@ -1,8 +1,8 @@
 // Plain-English explanations of the core abilities and weapon keywords, shown in the keyword popup on a datasheet.
 // These are short summaries in our own words (the full Core Rules text stays one tap away in the popup);
 // the number or value on the datasheet ("Cleave 1", "Anti-Vehicle 4+", "Feel No Pain 5+") is filled in and bolded.
-import { esc } from "./core.js?v=10.05";
-import { normName } from "./text.js?v=10.05";
+import { esc } from "./core.js?v=10.06";
+import { normName } from "./text.js?v=10.06";
 
 const b = v => `<strong>${esc(String(v))}</strong>`;
 
@@ -10,7 +10,7 @@ const b = v => `<strong>${esc(String(v))}</strong>`;
  *  and the part of the name before the value (for "Anti-Vehicle 4+" that is "Vehicle"), and returns HTML. */
 const GLOSSARY = {
   anti: (v, kw) => `Against ${kw ? b(kw.toUpperCase()) : "the named type of"} units, an unmodified wound roll of ${v ? b(v) : "the listed number"} counts as a critical wound (the best kind of wound), which can switch on other rules such as Devastating Wounds.`,
-  assault: () => `Units with this weapon can use <em>assault shooting</em>, a special way of shooting described in the Core Rules (10.05).`,
+  assault: () => `Units with this weapon can use <em>assault shooting</em>, a special way of shooting described in the Core Rules (10.06).`,
   blast: v => `Against a big unit this weapon fires more shots: for every 5 models in the target's unit (rounding down), add ${b(v || 1)} additional attack ${(v || 1) == 1 ? "die" : "dice"}.`,
   cleave: v => `Against a single target, for every 5 models in the target's unit (rounding down), add ${b(v || 1)} additional attack ${(v || 1) == 1 ? "die" : "dice"}. It only works if all of this weapon's attacks are aimed at one target.`,
   "close quarters": () => `Lets the unit shoot even while engaged in a fight (close-quarters shooting, 10.06). If it shoots another way instead, each non-Monster/Vehicle model picks <em>either</em> its Close-Quarters weapons <em>or</em> its other ranged weapons, not both.`,
