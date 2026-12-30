@@ -602,15 +602,6 @@
         },
         {
           "kind": "faction",
-          "title": "Grey Knights Codex",
-          "faction": "Grey Knights",
-          "version": "da91133de795",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/factions/grey-knights/grey-knights.xlsx",
-          "sizeKB": 49
-        },
-        {
-          "kind": "faction",
           "title": "Imperial Agents Codex",
           "faction": "Imperial Agents",
           "version": "e38f7a437fa4",
