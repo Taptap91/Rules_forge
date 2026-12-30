@@ -447,6 +447,22 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrol-core-rules/combat-patrol-core-rules.xlsx",
           "sizeKB": 104
+        },
+        {
+          "kind": "core",
+          "title": "Core Rules",
+          "version": "f8aed811eb33",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/core-rules/core-rules/core-rules/core-rules.xlsx",
+          "sizeKB": 108
+        },
+        {
+          "kind": "core",
+          "title": "Core Rules",
+          "version": "41f117b60f3e",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/core-rules/core-rules/crusade-rules/crusade-rules.xlsx",
+          "sizeKB": 21
         }
       ],
       "profile": {
