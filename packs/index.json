@@ -602,15 +602,6 @@
         },
         {
           "kind": "faction",
-          "title": "Imperial Agents Codex",
-          "faction": "Imperial Agents",
-          "version": "e38f7a437fa4",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/factions/imperial-agents/imperial-agents.xlsx",
-          "sizeKB": 74
-        },
-        {
-          "kind": "faction",
           "title": "Imperial Fists Codex",
           "faction": "Imperial Fists",
           "version": "e2ab3ead60d0",
