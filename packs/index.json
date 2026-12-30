@@ -8,51 +8,6 @@
       "editionTag": "11th Edition",
       "components": [
         {
-          "kind": "missions",
-          "title": "Mission Deck 2026 27",
-          "version": "9852337df48d",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/chapter-approved/mission-deck-2026-27/mission-deck-2026-27.xlsx",
-          "sizeKB": 38,
-          "section": "Chapter Approved"
-        },
-        {
-          "kind": "companion",
-          "title": "Dominatus",
-          "section": "Chapter Approved",
-          "version": "42c2d85a4946",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/chapter-approved/dominatus/dominatus.xlsx",
-          "sizeKB": 32
-        },
-        {
-          "kind": "missions",
-          "title": "Warhammer Doubles",
-          "section": "Chapter Approved",
-          "version": "e593746c2f56",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-doubles/warhammer-doubles.xlsx",
-          "sizeKB": 35
-        },
-        {
-          "kind": "missions",
-          "title": "Warhammer Event Companion",
-          "section": "Chapter Approved",
-          "version": "6e20336a3951",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-event-companion/warhammer-event-companion.xlsx",
-          "sizeKB": 35
-        },
-        {
-          "kind": "missions",
-          "title": "Warhammer Teams",
-          "section": "Chapter Approved",
-          "version": "3a9888670291",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-teams/warhammer-teams.xlsx",
-          "sizeKB": 36
-        },
-        {
           "kind": "companion",
           "title": "Crucible of Champions",
           "section": "The Maelstrom",
