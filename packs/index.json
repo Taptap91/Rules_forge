@@ -446,6 +446,15 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/core-rules/core-rules/core-rules/core-rules.xlsx",
           "sizeKB": 108
+        },
+        {
+          "kind": "companion",
+          "title": "Crusade Rules",
+          "section": "Core Rules",
+          "version": "32551753950b",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/core-rules/crusade-rules/crusade-rules.xlsx",
+          "sizeKB": 21
         }
       ],
       "profile": {
