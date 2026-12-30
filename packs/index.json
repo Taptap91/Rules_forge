@@ -18,42 +18,6 @@
         },
         {
           "kind": "companion",
-          "title": "Armageddon",
-          "section": "Crusade Mission Packs",
-          "version": "d1bf93b97af0",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/crusade-mission-packs/armageddon/armageddon.xlsx",
-          "sizeKB": 60
-        },
-        {
-          "kind": "companion",
-          "title": "Nachmund Gauntlet",
-          "section": "Crusade Mission Packs",
-          "version": "d5376dad3847",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/crusade-mission-packs/nachmund-gauntlet/nachmund-gauntlet.xlsx",
-          "sizeKB": 55
-        },
-        {
-          "kind": "companion",
-          "title": "Pariah Nexus",
-          "section": "Crusade Mission Packs",
-          "version": "87d07442b499",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/crusade-mission-packs/pariah-nexus/pariah-nexus.xlsx",
-          "sizeKB": 45
-        },
-        {
-          "kind": "companion",
-          "title": "Tyrannic War",
-          "section": "Crusade Mission Packs",
-          "version": "8ceee743ccf4",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/crusade-mission-packs/tyrannic-war/tyrannic-war.xlsx",
-          "sizeKB": 41
-        },
-        {
-          "kind": "companion",
           "title": "Combat Patrol Missions",
           "section": "Combat Patrol",
           "version": "2b078c75d0be",
