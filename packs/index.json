@@ -455,6 +455,150 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/zarkans-daemonkin/zarkans-daemonkin.xlsx",
           "sizeKB": 20
+        },
+        {
+          "kind": "faction",
+          "title": "Imperial Fists Codex",
+          "faction": "Imperial Fists",
+          "version": "82d780261c2f",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/imperial-fists/imperial-fists.xlsx",
+          "sizeKB": 124
+        },
+        {
+          "kind": "faction",
+          "title": "Imperial Knights Codex",
+          "faction": "Imperial Knights",
+          "version": "45248131da48",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/imperial-knights/imperial-knights.xlsx",
+          "sizeKB": 75
+        },
+        {
+          "kind": "faction",
+          "title": "Iron Hands Codex",
+          "faction": "Iron Hands",
+          "version": "d4f56e04ffa7",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/iron-hands/iron-hands.xlsx",
+          "sizeKB": 124
+        },
+        {
+          "kind": "faction",
+          "title": "Leagues of Votann Codex",
+          "faction": "Leagues of Votann",
+          "version": "530efa422e9c",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/leagues-of-votann/leagues-of-votann.xlsx",
+          "sizeKB": 68
+        },
+        {
+          "kind": "faction",
+          "title": "Necrons Codex",
+          "faction": "Necrons",
+          "version": "ccb1503e63ff",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/necrons/necrons.xlsx",
+          "sizeKB": 96
+        },
+        {
+          "kind": "faction",
+          "title": "Orks Codex",
+          "faction": "Orks",
+          "version": "937df1f5acac",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/orks/orks.xlsx",
+          "sizeKB": 87
+        },
+        {
+          "kind": "faction",
+          "title": "Raven Guard Codex",
+          "faction": "Raven Guard",
+          "version": "ca9606f5affa",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/raven-guard/raven-guard.xlsx",
+          "sizeKB": 125
+        },
+        {
+          "kind": "faction",
+          "title": "Salamanders Codex",
+          "faction": "Salamanders",
+          "version": "4ff6fe1da0eb",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/salamanders/salamanders.xlsx",
+          "sizeKB": 124
+        },
+        {
+          "kind": "faction",
+          "title": "Space Marines Codex",
+          "faction": "Space Marines",
+          "version": "56f093915820",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/space-marines/space-marines.xlsx",
+          "sizeKB": 121
+        },
+        {
+          "kind": "faction",
+          "title": "Space Wolves Codex",
+          "faction": "Space Wolves",
+          "version": "652977e9d5c9",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/space-wolves/space-wolves.xlsx",
+          "sizeKB": 141
+        },
+        {
+          "kind": "faction",
+          "title": "T'au Empire Codex",
+          "faction": "T'au Empire",
+          "version": "9c247e848199",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/tau-empire/tau-empire.xlsx",
+          "sizeKB": 98
+        },
+        {
+          "kind": "faction",
+          "title": "Thousand Sons Codex",
+          "faction": "Thousand Sons",
+          "version": "f1da1ddf3598",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/thousand-sons/thousand-sons.xlsx",
+          "sizeKB": 84
+        },
+        {
+          "kind": "faction",
+          "title": "Tyranids Codex",
+          "faction": "Tyranids",
+          "version": "d2f4ddf4dedd",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/tyranids/tyranids.xlsx",
+          "sizeKB": 84
+        },
+        {
+          "kind": "faction",
+          "title": "Ultramarines Codex",
+          "faction": "Ultramarines",
+          "version": "4021b7747933",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/ultramarines/ultramarines.xlsx",
+          "sizeKB": 129
+        },
+        {
+          "kind": "faction",
+          "title": "White Scars Codex",
+          "faction": "White Scars",
+          "version": "9db95351551c",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/white-scars/white-scars.xlsx",
+          "sizeKB": 124
+        },
+        {
+          "kind": "faction",
+          "title": "World Eaters Codex",
+          "faction": "World Eaters",
+          "version": "7fa62b1f0f3c",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/world-eaters/world-eaters.xlsx",
+          "sizeKB": 73
         }
       ],
       "profile": {
