@@ -446,14 +446,6 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/core-rules/core-rules/core-rules/core-rules.xlsx",
           "sizeKB": 108
-        },
-        {
-          "kind": "core",
-          "title": "Core Rules",
-          "version": "41f117b60f3e",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/core-rules/core-rules/crusade-rules/crusade-rules.xlsx",
-          "sizeKB": 21
         }
       ],
       "profile": {
