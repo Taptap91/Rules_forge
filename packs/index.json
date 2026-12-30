@@ -113,6 +113,24 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/crusade-mission-packs/tyrannic-war/tyrannic-war.xlsx",
           "sizeKB": 42
+        },
+        {
+          "kind": "companion",
+          "title": "Combat Patrol Core Rules",
+          "section": "Core Rules",
+          "version": "9592e4e5baf3",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrol-core-rules/core-rules/combat-patrol-core-rules/combat-patrol-core-rules.xlsx",
+          "sizeKB": 104
+        },
+        {
+          "kind": "companion",
+          "title": "Combat Patrol Missions",
+          "section": "Combat Patrol",
+          "version": "9f04aaaee3d2",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrol-missions/combat-patrol-missions/combat-patrol-missions.xlsx",
+          "sizeKB": 8
         }
       ],
       "profile": {
