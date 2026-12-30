@@ -419,6 +419,42 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/chapter-approved/mission-deck-2026-27/mission-deck-2026-27.xlsx",
           "sizeKB": 38
+        },
+        {
+          "kind": "companion",
+          "title": "Armageddon",
+          "section": "Crusade Mission Packs",
+          "version": "25d488dad975",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/crusade-mission-packs/armageddon/armageddon.xlsx",
+          "sizeKB": 61
+        },
+        {
+          "kind": "companion",
+          "title": "Nachmund Gauntlet",
+          "section": "Crusade Mission Packs",
+          "version": "94e7dd40d151",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/crusade-mission-packs/nachmund-gauntlet/nachmund-gauntlet.xlsx",
+          "sizeKB": 56
+        },
+        {
+          "kind": "companion",
+          "title": "Pariah Nexus",
+          "section": "Crusade Mission Packs",
+          "version": "7c872f71439a",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/crusade-mission-packs/pariah-nexus/pariah-nexus.xlsx",
+          "sizeKB": 46
+        },
+        {
+          "kind": "companion",
+          "title": "Tyrannic War",
+          "section": "Crusade Mission Packs",
+          "version": "f211a39d9dbd",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/crusade-mission-packs/tyrannic-war/tyrannic-war.xlsx",
+          "sizeKB": 42
         }
       ],
       "profile": {
