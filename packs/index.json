@@ -446,6 +446,15 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-teams/warhammer-teams.xlsx",
           "sizeKB": 36
+        },
+        {
+          "kind": "missions",
+          "title": "Mission Deck 2026 27",
+          "section": "Chapter Approved",
+          "version": "a04bf664beae",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/chapter-approved/mission-deck-2026-27/mission-deck-2026-27.xlsx",
+          "sizeKB": 38
         }
       ],
       "profile": {
