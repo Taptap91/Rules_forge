@@ -1,10 +1,18 @@
 /* RulesForge · loadout.js
  * Wargear: model groups, default weapons, swap options and limits read from datasheets, and weapon changes in the list builder.
  */
-import { normName, stripRich, titleCase } from "./text.js?v=10.04";
+import { normName, stripRich, titleCase } from "./text.js?v=10.05";
 
 /** "Bolt Rifle - Focused Fire" → "Bolt Rifle". */
-const weaponBase = name => String(name || "").split(/\s+[-–—]\s+/)[0].replace(/\s+non-?\s*$/i, "").trim();/** Loose name key for matching wargear text to weapons ("Lightning Claws" → "lightning claw"). */
+/** The weapon a row belongs to ("Plasma gun" for "Plasma gun – supercharge"). Given a weapon row from a workbook that has the
+ *  converter's "weapon" column this is exactly that column; only for a bare name, or a row from an older workbook, is the
+ *  name split on a dash. */
+const weaponBase = w => {
+  const explicit = w && typeof w === "object" && w.weapon !== undefined;
+  const name = explicit ? w.weapon : typeof w === "object" ? w?.name : w;
+  const clean = String(name || "").replace(/\s+non-?\s*$/i, "").trim();
+  return explicit ? clean : String(name || "").split(/\s+[-–—]\s+/)[0].replace(/\s+non-?\s*$/i, "").trim();
+};/** Loose name key for matching wargear text to weapons ("Lightning Claws" → "lightning claw"). */
 const gearKey = s => normName(String(s || "").replace(/\(.*?\)/g, "").replace(/(\s+non-?)+\s*$/i, "").replace(/(\w)[-‐‑](\w)/g, "$1$2")).split(" ").map(w => (w.length > 3 && /s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w)).join(" ");
 
 const wargearCache = new WeakMap();
@@ -12,7 +20,7 @@ const wargearCache = new WeakMap();
 function wargearOf(ds) {
   if (wargearCache.has(ds)) return wargearCache.get(ds);
   const weapons = ds.weapons || [];
-  const bases = [...new Set(weapons.map(w => weaponBase(w.name)))];
+  const bases = [...new Set(weapons.map(w => weaponBase(w)))];
   const byKey = new Map(bases.map(b => [gearKey(b), b]));
   const findWeapon = text => {
     const k = gearKey(text);
@@ -246,7 +254,7 @@ function loadoutOf(x) {
     }
     const counts = {};
     for (const w of reach.keys()) counts[w] = models.filter(s => s.includes(w)).length;
-    const types = new Map([...reach.keys()].map(w => [w, (x.unit.ds.weapons || []).find(v => weaponBase(v.name) === w)?.type || ""]));
+    const types = new Map([...reach.keys()].map(w => [w, (x.unit.ds.weapons || []).find(v => weaponBase(v) === w)?.type || ""]));
     return { name: g.name, N, defaults: g.defaults, options: opts, reach, counts, models, types, free: wg.free, leader: !!g.leader };
   }).filter(g => g.N > 0);
 }

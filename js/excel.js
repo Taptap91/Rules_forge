@@ -1,8 +1,8 @@
 /* RulesForge · excel.js
  * Reading a Game Pack .xlsx (one saved by the HTML2Excel converter, Excel or Numbers) and turning it into faction data.
  */
-import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=10.04";
-import { titleCase } from "./text.js?v=10.04";
+import { groupArmyRules, tidyApostrophes } from "./faction-parser.js?v=10.05";
+import { titleCase } from "./text.js?v=10.05";
 
 /** Unzips an .xlsx: { path: Uint8Array }. Handles stored and deflated entries. */
 async function unzipEntries(buffer) {
@@ -145,7 +145,10 @@ function structuredFromWorkbook(book) {
       name: stripBaseSize(d.name), unitType,
       profiles: (models.get(id) || []).map(m => ({ name: startCase(m.name || ""),M: m.m || "", T: m.t || "", SV: m.sv || "", W: m.w || "", LD: m.ld || "", OC: m.oc || "" })),
       invuln: invRow ? invRow.inv_sv : "",
-      weapons: (wargear.get(id) || []).map(w => ({ type: /melee/i.test(w.type) ? "Melee" : "Ranged", name: w.name || "", range: w.range || "", A: w.a || "", skill: w.bs_ws || "", S: w.s || "", AP: w.ap || "", D: w.d || "", tags: startCase(w.description || "") })),
+      weapons: (wargear.get(id) || []).map(w => ({ type: /melee/i.test(w.type) ? "Melee" : "Ranged", name: w.name || "", range: w.range || "", A: w.a || "", skill: w.bs_ws || "", S: w.s || "", AP: w.ap || "", D: w.d || "", tags: startCase(w.description || ""),
+        // The converter (1.12.0 on) says which rows are profiles of one weapon: "weapon" is the weapon's name and "profile" the
+        // profile's, empty for a plain weapon. Left off for older workbooks so the app knows to fall back to the dash.
+        ...("weapon" in w ? { weapon: w.weapon || w.name || "", profile: w.profile || "" } : {}) })),
       sections,
       keywords: kwUpper(kws.filter(k => String(k.is_faction_keyword).toUpperCase() !== "TRUE").map(k => k.keyword).filter(Boolean)),
       factionKeywords: kwUpper(kws.filter(k => String(k.is_faction_keyword).toUpperCase() === "TRUE").map(k => k.keyword).filter(Boolean)),

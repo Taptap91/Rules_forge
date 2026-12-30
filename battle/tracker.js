@@ -6,13 +6,13 @@
  * The app's menu bar is hidden here; instead two buttons along the bottom open each player's army (yours to the left,
  * your opponent's to the right; swipe to move between them). Tapping a unit shows its datasheet as it's equipped.
  */
-import { $, esc, missionPack, openSheet, state, store } from "../js/core.js?v=10.04";
-import { factionStyle } from "../js/factions.js?v=10.04";
-import { armyData, evaluateList } from "../js/army.js?v=10.04";
-import { armyRuleParts, datasheetDetailsHTML, factionArmyRules, modStat, panelHTML } from "../js/datasheets.js?v=10.04";
-import { effectiveRules } from "../js/rules-doc.js?v=10.04";
-import { buffsFor, loadoutOf, weaponBase } from "../js/loadout.js?v=10.04";
-import { capWords, keywordList, richHTML } from "../js/text.js?v=10.04";
+import { $, esc, missionPack, openSheet, state, store } from "../js/core.js?v=10.05";
+import { factionStyle } from "../js/factions.js?v=10.05";
+import { armyData, evaluateList } from "../js/army.js?v=10.05";
+import { armyRuleParts, datasheetDetailsHTML, factionArmyRules, modStat, panelHTML } from "../js/datasheets.js?v=10.05";
+import { effectiveRules } from "../js/rules-doc.js?v=10.05";
+import { buffsFor, loadoutOf, weaponBase } from "../js/loadout.js?v=10.05";
+import { capWords, keywordList, richHTML } from "../js/text.js?v=10.05";
 
 const PHASES = [["Command", "CMD"], ["Movement", "MOVE"], ["Shooting", "SHO"], ["Charge", "CHG"], ["Fight", "FGT"], ["End", "END"]];
 const MAX = 45;
@@ -686,7 +686,7 @@ function rowsOf(x) {
       rows.push({ name: ex.length ? `${g.name} - ${ex.map(capWords).join(" + ")}` : g.name, n: sg.n, weapons: sg.weapons, pri: g.leader ? 2 : ex.length ? 1 : 0 });
     }
   }
-  if (!rows.length) rows.push({ name: nameOf(x), n: x.models || 0, weapons: [...new Set((x.unit.ds.weapons || []).map(w => weaponBase(w.name)))] });
+  if (!rows.length) rows.push({ name: nameOf(x), n: x.models || 0, weapons: [...new Set((x.unit.ds.weapons || []).map(w => weaponBase(w)))] });
   return rows;
 }
 /** Destroyed models per row. Kept per row once set; otherwise filled from the unit's total in row order. */
@@ -756,7 +756,7 @@ function battleDatasheet(x, army, side) {
     start += r.n;
     const lost = alive > 0 ? (B.wounds || {})[`${x.id}|${front}`] || 0 : 0;
     const pips = alive > 0 ? pipsHTML(W, lost) : "";
-    const profiles = (ds.weapons || []).filter(w => r.weapons.includes(weaponBase(w.name)));
+    const profiles = (ds.weapons || []).filter(w => r.weapons.includes(weaponBase(w)));
     const isDamaged = !!dmg && alive > 0 && (W - lost) <= dmg.n;
     return `<section class="bt-grp${alive ? "" : " done"}${isDamaged ? " damaged" : ""}">
       <div class="bt-grp-head"><b class="bt-grp-name">${esc(r.name)}</b>${isDamaged ? `<span class="bt-tag bt-dmgtag" title="${esc(dmg.text)}">Damaged</span>` : ""}<span class="bt-hp bt-grp-pips" data-bt-wound="${esc(x.id)}|${ri}|${sheet?.side}" title="Tap to wound this model">${pips}</span>

@@ -1,12 +1,12 @@
 /* RulesForge · datasheets.js
  * Datasheet data helpers and the display pieces shared by the Library viewer and the list builder.
  */
-import { esc, isPhone, state, uid } from "./core.js?v=10.04";
-import { wargearOf } from "./loadout.js?v=10.04";
-import { factionMatches } from "./search.js?v=10.04";
-import { coreAbilityRule } from "./rules-doc.js?v=10.04";
-import { simpleKeywordHTML } from "./keyword-glossary.js?v=10.04";
-import { capWords, itemize, joinParagraphs, keywordList, letterCount, niceKeywords, normName, richHTML, softenCaps, stripRich, titleCase } from "./text.js?v=10.04";
+import { esc, isPhone, state, uid } from "./core.js?v=10.05";
+import { wargearOf } from "./loadout.js?v=10.05";
+import { factionMatches } from "./search.js?v=10.05";
+import { coreAbilityRule } from "./rules-doc.js?v=10.05";
+import { simpleKeywordHTML } from "./keyword-glossary.js?v=10.05";
+import { capWords, itemize, joinParagraphs, keywordList, letterCount, niceKeywords, normName, richHTML, softenCaps, stripRich, titleCase } from "./text.js?v=10.05";
 
 /** Stat lines exactly as the datasheet shows them: one line, or one per model type (exact repeats dropped). */
 function distinctProfiles(ds) {
@@ -190,6 +190,15 @@ const DATASHEET_GROUPS = [
 ];
 /** "Grenade Launcher - Frag": one weapon with several profiles. */
 const isProfileName = name => /\S\s+[-–—]\s+\S/.test(String(name || ""));
+/** { base, profile } when a weapon row is one profile of a weapon, otherwise null. A workbook made by converter 1.12.0 or later
+ *  says so outright ("weapon" is always filled in, "profile" only for a profile row), so nothing is guessed from the name.
+ *  Older workbooks have no "weapon" column, and only they fall back to splitting the name on a dash. */
+const weaponProfile = w => {
+  if (w.weapon !== undefined) return w.profile ? { base: w.weapon, profile: w.profile } : null;
+  if (!isProfileName(w.name)) return null;
+  const [base, ...rest] = String(w.name).split(/\s+[–—-]\s+/);
+  return { base, profile: rest.join(" – ") };
+};
 
 /** Keywords a detachment rule hands out: "Friendly HELBRUTE / MYPHITIC BLIGHT-HAULER have CONTAGION ENGINE." */
 function keywordGrants(det) {
@@ -427,43 +436,50 @@ function weaponGridHTML(ws, type, buffs, withHead = true, baseName = "") {
   const heads = melee ? ["A", "Ws", "S", "Ap", "D"] : ["Range", "A", mixed ? "Bs/Ws" : "Bs", "S", "Ap", "D"];
   const mine = buffs.filter(b => !b.type || b.type === type || mixed);
   const statKey = { A: "A", S: "S", D: "D", AP: "AP" };
-  // Profiles of one weapon ("Plasma Gun – Standard", "– Supercharge") are grouped: no dash, and when the table has other
-  // weapons too, a light line above the first profile and below the last.
-  const baseOf = w => isProfileName(w.name) ? w.name.split(/\s+[–—-]\s+/)[0].toLowerCase() : null;
-  const bases = ws.map(baseOf);
-  const grouped = i => bases[i] && (bases[i - 1] === bases[i] || bases[i + 1] === bases[i]);
-  const others = i => bases.some((b, j) => b !== bases[i] || (j !== i && !grouped(j)));
-  let lastSep = -2;
-  const sep = i => { lastSep = i; return `<span class="fv-wsep" aria-hidden="true"></span>`; };
+  // Profiles of one weapon ("Plasma Gun – Standard", "– Supercharge") are grouped under the weapon's name, each led by a
+  // pointer arrow. Under a weapon's own bar (list building, baseName) the name is already shown, so nothing is grouped there.
+  const profs = ws.map(weaponProfile);
+  const key = i => profs[i] ? profs[i].base.toLowerCase() : null;
+  // With the converter's explicit columns every profile row belongs to a group, even a lone one; for an older workbook the
+  // old rule holds: a name with a dash only counts when a neighbouring row shares its weapon.
+  const explicit = ws.some(w => w.weapon !== undefined);
+  const inRun = i => !baseName && key(i) && (explicit || key(i - 1) === key(i) || key(i + 1) === key(i));
+  /** One weapon row: its name cell, the stats, and the keyword tags beneath. */
+  const rowHTML = (w, nameHTML) => {
+    const vals = keys.map(k => {
+      const b = mine.filter(b => b.stat && statKey[b.stat] === k);
+      if (!b.length) return `<span class="c">${esc(w[k])}</span>`;
+      const v = b.reduce((acc, x) => modStat(acc, x.delta, x.stat), w[k]);
+      return `<span class="c lb-buffed" title="${esc(b.map(x => `${x.delta > 0 ? "+" : ""}${x.delta} ${x.stat} – ${x.source}`).join(", "))}">${esc(v)}</span>`;
+    });
+    const own = keywordList(w.tags);
+    const extra = mine.filter(b => b.keyword && !own.some(k => normName(k).startsWith(normName(b.keyword.split(" (")[0]))))
+      .map(b => `<span class="lb-buffkw">${esc(b.keyword)} – ${esc(b.source)}</span>`);
+    const statNotes = mine.filter(b => b.stat).map(b => `<span class="lb-buffkw">${b.delta > 0 ? "+" : ""}${b.delta} ${esc(b.stat)} – ${esc(b.source)}</span>`);
+    // Keywords as outlined tags under the weapon's name, lined up with it (no "Keywords" label). Each
+    // one is a button that opens its rules text from the Core Rules, the same popup Core Abilities use.
+    const tags = [...own.map(k => `<button type="button" class="fv-kw fv-kw-btn" data-core="${esc(k)}" aria-haspopup="dialog">${esc(k)}</button>`), ...extra.map(e => e.replace('class="lb-buffkw"', 'class="fv-kw lb-buffkw"')), ...statNotes.map(e => e.replace('class="lb-buffkw"', 'class="fv-kw lb-buffkw"'))];
+    return `${nameHTML}${vals.join("")}<span></span>
+      ${tags.length ? `<span class="fv-wkw fv-kws">${tags.join("")}</span>` : ""}`;
+  };
+  const out = [];
+  for (let i = 0; i < ws.length; i++) {
+    const w = ws[i];
+    if (inRun(i)) {
+      let j = i;
+      while (j + 1 < ws.length && inRun(j + 1) && key(j + 1) === key(i)) j++;
+      const rows = ws.slice(i, j + 1).map((p, k) => rowHTML(p, `<span class="fv-wname fv-wprofile"><i class="fv-warrow" aria-hidden="true"></i>${esc(capWords(profs[i + k].profile))}</span>`)).join("");
+      out.push(`<div class="fv-wgroup"><span class="fv-wname fv-wbase">${esc(capWords(profs[i].base))}</span><div class="fv-wprofiles">${rows}</div></div>`);
+      i = j;
+    } else {
+      // Under a weapon's own bar a profile is labelled by what differs ("Standard" / "Supercharge"), otherwise "Ranged" or "Melee".
+      const label = baseName ? (profs[i]?.profile ? capWords(profs[i].profile) : w.type) : capWords(w.name.replace(/\s+non-?\s*$/i, ""));
+      out.push(rowHTML(w, `<span class="fv-wname">${esc(label)}</span>`));
+    }
+  }
   return `<div class="fv-weapons ${melee ? "melee" : "ranged"}">
     ${withHead ? `<span class="fv-wh">${withHead === "profile" ? "Profile" : mixed ? "Weapons" : melee ? "Melee Weapons" : "Ranged Weapons"}</span>${heads.map(h => `<span class="fv-wh c">${h}</span>`).join("")}<span></span>` : ""}
-    ${ws.map((w, i) => {
-      const inGroup = grouped(i) && others(i);
-      const before = inGroup && bases[i - 1] !== bases[i] && i > 0 && lastSep !== i - 1 ? sep(i - 0.5) : "";
-      const after = inGroup && bases[i + 1] !== bases[i] && i < ws.length - 1 ? sep(i) : "";
-      const vals = keys.map(k => {
-        const b = mine.filter(b => b.stat && statKey[b.stat] === k);
-        if (!b.length) return `<span class="c">${esc(w[k])}</span>`;
-        const v = b.reduce((acc, x) => modStat(acc, x.delta, x.stat), w[k]);
-        return `<span class="c lb-buffed" title="${esc(b.map(x => `${x.delta > 0 ? "+" : ""}${x.delta} ${x.stat} – ${x.source}`).join(", "))}">${esc(v)}</span>`;
-      });
-      const own = keywordList(w.tags);
-      const extra = mine.filter(b => b.keyword && !own.some(k => normName(k).startsWith(normName(b.keyword.split(" (")[0]))))
-        .map(b => `<span class="lb-buffkw">${esc(b.keyword)} – ${esc(b.source)}</span>`);
-      const statNotes = mine.filter(b => b.stat).map(b => `<span class="lb-buffkw">${b.delta > 0 ? "+" : ""}${b.delta} ${esc(b.stat)} – ${esc(b.source)}</span>`);
-      // Keywords as outlined tags under the weapon's name, lined up with it (no "Keywords" label). Each
-      // one is a button that opens its rules text from the Core Rules, the same popup Core Abilities use.
-      const tags = [...own.map(k => `<button type="button" class="fv-kw fv-kw-btn" data-core="${esc(k)}" aria-haspopup="dialog">${esc(k)}</button>`), ...extra.map(e => e.replace('class="lb-buffkw"', 'class="fv-kw lb-buffkw"')), ...statNotes.map(e => e.replace('class="lb-buffkw"', 'class="fv-kw lb-buffkw"'))];
-      // Under a weapon's own bar (list building) its name is already shown, so a profile is labelled by what differs:
-      // "Standard" / "Supercharge", otherwise "Ranged" or "Melee".
-      let label = capWords(w.name.replace(/\s+non-?\s*$/i, "")), dash = false;
-      if (baseName) {
-        const rest = w.name.slice(0, baseName.length).toLowerCase() === baseName.toLowerCase() ? w.name.slice(baseName.length).replace(/^\s*[–—-]\s*/, "").trim() : "";
-        label = rest ? capWords(rest) : w.type; dash = false;
-      }
-      return `${before}<span class="fv-wname">${dash ? `<span class="fv-dash">–</span>` : ""}${esc(label)}</span>${vals.join("")}<span></span>
-        ${tags.length ? `<span class="fv-wkw fv-kws">${tags.join("")}</span>` : ""}${after}`;
-    }).join("")}
+    ${out.join("")}
   </div>`;
 }
 
