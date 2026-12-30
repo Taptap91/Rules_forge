@@ -1,12 +1,12 @@
 /* RulesForge · datasheets.js
  * Datasheet data helpers and the display pieces shared by the Library viewer and the list builder.
  */
-import { esc, isPhone, state, uid } from "./core.js?v=10.02";
-import { wargearOf } from "./loadout.js?v=10.02";
-import { factionMatches } from "./search.js?v=10.02";
-import { coreAbilityRule } from "./rules-doc.js?v=10.02";
-import { simpleKeywordHTML } from "./keyword-glossary.js?v=10.02";
-import { capWords, itemize, joinParagraphs, keywordList, letterCount, niceKeywords, normName, richHTML, softenCaps, stripRich, titleCase } from "./text.js?v=10.02";
+import { esc, isPhone, state, uid } from "./core.js?v=10.03";
+import { wargearOf } from "./loadout.js?v=10.03";
+import { factionMatches } from "./search.js?v=10.03";
+import { coreAbilityRule } from "./rules-doc.js?v=10.03";
+import { simpleKeywordHTML } from "./keyword-glossary.js?v=10.03";
+import { capWords, itemize, joinParagraphs, keywordList, letterCount, niceKeywords, normName, richHTML, softenCaps, stripRich, titleCase } from "./text.js?v=10.03";
 
 /** Stat lines exactly as the datasheet shows them: one line, or one per model type (exact repeats dropped). */
 function distinctProfiles(ds) {
