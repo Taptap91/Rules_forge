@@ -410,6 +410,42 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/core-rules/crusade-rules/crusade-rules.xlsx",
           "sizeKB": 21
+        },
+        {
+          "kind": "companion",
+          "title": "Dominatus",
+          "section": "Chapter Approved",
+          "version": "881a699928ed",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/chapter-approved/dominatus/dominatus.xlsx",
+          "sizeKB": 32
+        },
+        {
+          "kind": "missions",
+          "title": "Warhammer Doubles",
+          "section": "Chapter Approved",
+          "version": "9cfd70a05526",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-doubles/warhammer-doubles.xlsx",
+          "sizeKB": 35
+        },
+        {
+          "kind": "missions",
+          "title": "Warhammer Event Companion",
+          "section": "Chapter Approved",
+          "version": "bbc57ff15c17",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-event-companion/warhammer-event-companion.xlsx",
+          "sizeKB": 35
+        },
+        {
+          "kind": "missions",
+          "title": "Warhammer Teams",
+          "section": "Chapter Approved",
+          "version": "347297e86907",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-teams/warhammer-teams.xlsx",
+          "sizeKB": 36
         }
       ],
       "profile": {
