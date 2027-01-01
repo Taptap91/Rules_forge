@@ -638,15 +638,6 @@
         },
         {
           "kind": "faction",
-          "title": "Aeldari Codex",
-          "faction": "Aeldari",
-          "version": "1239cfe6b569",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/factions/aeldari/aeldari.xlsx",
-          "sizeKB": 143
-        },
-        {
-          "kind": "faction",
           "title": "Astra Militarum Codex",
           "faction": "Astra Militarum",
           "version": "2e18d7e2123a",
@@ -710,30 +701,12 @@
         },
         {
           "kind": "faction",
-          "title": "Death Guard Codex",
-          "faction": "Death Guard",
-          "version": "c6c75bb11c3b",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/factions/death-guard/death-guard.xlsx",
-          "sizeKB": 88
-        },
-        {
-          "kind": "faction",
           "title": "Deathwatch Codex",
           "faction": "Deathwatch",
           "version": "17c63448779a",
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/deathwatch/deathwatch.xlsx",
           "sizeKB": 136
-        },
-        {
-          "kind": "faction",
-          "title": "Drukhari Codex",
-          "faction": "Drukhari",
-          "version": "5da6bba1eab6",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/factions/drukhari/drukhari.xlsx",
-          "sizeKB": 98
         },
         {
           "kind": "faction",
