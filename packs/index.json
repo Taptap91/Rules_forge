@@ -743,6 +743,33 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/ultramarines/ultramarines.xlsx",
           "sizeKB": 150
+        },
+        {
+          "kind": "missions",
+          "title": "Warhammer Doubles",
+          "section": "Chapter Approved",
+          "version": "2b3b391dc22b",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-doubles/warhammer-doubles.xlsx",
+          "sizeKB": 42
+        },
+        {
+          "kind": "missions",
+          "title": "Warhammer Event Companion",
+          "section": "Chapter Approved",
+          "version": "8605b9051027",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-event-companion/warhammer-event-companion.xlsx",
+          "sizeKB": 41
+        },
+        {
+          "kind": "missions",
+          "title": "Warhammer Teams",
+          "section": "Chapter Approved",
+          "version": "57737dcb13cd",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-teams/warhammer-teams.xlsx",
+          "sizeKB": 41
         }
       ],
       "profile": {
