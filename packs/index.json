@@ -575,15 +575,6 @@
         },
         {
           "kind": "faction",
-          "title": "Ultramarines Codex",
-          "faction": "Ultramarines",
-          "version": "4021b7747933",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/factions/ultramarines/ultramarines.xlsx",
-          "sizeKB": 129
-        },
-        {
-          "kind": "faction",
           "title": "White Scars Codex",
           "faction": "White Scars",
           "version": "9db95351551c",
@@ -698,15 +689,6 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/dark-angels/dark-angels.xlsx",
           "sizeKB": 138
-        },
-        {
-          "kind": "faction",
-          "title": "Deathwatch Codex",
-          "faction": "Deathwatch",
-          "version": "17c63448779a",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/factions/deathwatch/deathwatch.xlsx",
-          "sizeKB": 136
         },
         {
           "kind": "faction",
