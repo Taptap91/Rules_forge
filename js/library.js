@@ -1,32 +1,38 @@
 /* RulesForge · library.js
  * Library page: the document list — everything in it comes from a downloaded Game Pack (packs.js).
  */
-import { DB, esc, icon, kebabIcon, KINDS, KNOWN_FACTIONS, openPopMenu, state, toast, uid } from "./core.js?v=9.45";
-import { factionStyle } from "./factions.js?v=9.45";
-import { structuredToLibrary } from "./datasheets.js?v=9.45";
-import { readXlsx, structuredFromWorkbook, coreRulesFromWorkbook } from "./excel.js?v=9.45";
-import { editionLabel, effectiveRules, isReferenceDoc, isRulesDoc } from "./rules-doc.js?v=9.45";
-import { factionMatches } from "./search.js?v=9.45";
-import { packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=9.45";
+import { DB, esc, icon, kebabIcon, KINDS, KNOWN_FACTIONS, openPopMenu, state, toast, uid } from "./core.js?v=10.07";
+import { factionStyle } from "./factions.js?v=10.07";
+import { structuredToLibrary } from "./datasheets.js?v=10.07";
+import { FACTION_READER, readXlsx, structuredFromWorkbook, coreRulesFromWorkbook, missionPackFromWorkbook } from "./excel.js?v=10.07";
+import { IMG_BASE } from "./rules-viewer.js?v=10.07";
+import { editionLabel, effectiveRules, isReferenceDoc, isRulesDoc } from "./rules-doc.js?v=10.07";
+import { factionMatches } from "./search.js?v=10.07";
+import { packFaction, packTheme, sortDatasheetAbilities } from "./pack-rules.js?v=10.07";
 
 /** Imports one Game Pack workbook - every Game Pack download (packs.js) goes through this. A "core" component
- *  (the Core Rules workbook) is read by coreRulesFromWorkbook; every other workbook is a faction, read by
+ *  (the Core Rules workbook) is read by coreRulesFromWorkbook; a "missions" component (the Mission Pack workbook) by missionPackFromWorkbook; every other workbook is a faction, read by
  *  structuredFromWorkbook (excel.js), and one in any other shape fails with that reader's own error, leaving
  *  anything already installed as it is. `pack`, if given, is stamped onto the resulting doc so the Library can
  *  show where it came from and check for updates later. Returns the doc that was saved. */
-async function importWorkbookBuffer(buffer, fileName, { faction = "", pack = null, group = "", title: titleOverride = "", kind = "" } = {}) {
+async function importWorkbookBuffer(buffer, fileName, { faction = "", pack = null, group = "", title: titleOverride = "", kind = "", parent = "" } = {}) {
   const book = await readXlsx(buffer);
   if (kind === "core") return importCoreRules(book, fileName, { title: titleOverride, pack });
+  if (kind === "missions") return importMissionPack(book, fileName, { title: titleOverride, pack });
+  if (kind === "companion") return importCoreRules(book, fileName, { title: titleOverride, pack, kind: "companion" });
   const niceName = titleOverride || fileName.replace(/\.xlsx$/i, "").replace(/[_]+/g, " ").trim();
   const data = sortDatasheetAbilities(structuredFromWorkbook(book));
   // Faction pack ruleset, rules 2 and 7: the same faction name, symbol and colours as the PDF the workbook came from.
-  const docFaction = packFaction({ datasheets: data.datasheets, title: data.faction, fileName, typed: faction });
+  // A Combat Patrol is a faction in its own right, under its own name: reading the name from its datasheets' keywords would
+  // give the codex it is drawn from, and installing it would replace that codex. It borrows the parent's colours and symbol.
+  const docFaction = parent && faction ? faction : packFaction({ datasheets: data.datasheets, title: data.faction, fileName, typed: faction, trustTyped: !!pack });
   const theme = data.theme; delete data.faction; delete data.theme;
   const title = niceName;
   const lib = structuredToLibrary(data, docFaction);
-  const doc = { id: uid(), title, kind: "faction", faction: docFaction, pageCount: 0, importedAt: Date.now(), format: "structured", source: "excel", structured: data, chunks: lib.chunks, points: lib.points };
+  const doc = { id: uid(), title, kind: "faction", reader: FACTION_READER, faction: docFaction, pageCount: 0, importedAt: Date.now(), format: "structured", source: "excel", structured: data, chunks: lib.chunks, points: lib.points };
   if (theme?.icon) doc.icon = theme.icon;
-  const worked = await packTheme(docFaction, doc.icon);
+  const worked = await packTheme(parent || docFaction, doc.icon);
+  if (parent) doc.parent = parent;
   // A faction that isn't built in and has no coloured symbol keeps the colours its workbook was made with.
   doc.theme = { rules: 1, ...(worked.from === "name" && theme?.c1 ? { c1: theme.c1, c2: theme.c2 || worked.c2, from: "workbook" } : worked) };
   if (pack) doc.pack = pack; if (group) doc.group = group;
@@ -34,12 +40,26 @@ async function importWorkbookBuffer(buffer, fileName, { faction = "", pack = nul
   return doc;
 }
 
-/** Stores a Core Rules workbook as a "core" rules document, replacing the copy this same Game Pack component
- *  installed before, and returns it. */
-async function importCoreRules(book, fileName, { title, pack }) {
-  const doc = { id: uid(), title: title || fileName.replace(/\.xlsx$/i, ""), kind: "core", importedAt: Date.now(), source: "excel", structured: coreRulesFromWorkbook(book) };
+/** Stores a Mission Pack workbook as a "missions" document, replacing the copy this same Game Pack component
+ *  installed before, and returns it. Its pictures sit beside the workbook in the Game Pack (the same folder
+ *  rules-viewer.js loads Core Rules pictures from), so each picture's path is turned into that address here. */
+async function importMissionPack(book, fileName, { title, pack }) {
+  const base = pack?.bundleId ? `${IMG_BASE}${pack.bundleId}/${pack.docDir ? pack.docDir + "/" : ""}` : "";
+  const missionPack = missionPackFromWorkbook(book, path => base ? base + path.split("/").map(encodeURIComponent).join("/") : path);
+  const doc = { id: uid(), title: title || missionPack.title || fileName.replace(/\.xlsx$/i, ""), kind: "missions", importedAt: Date.now(), source: "excel", structured: { missionPack } };
   if (pack) doc.pack = pack;
-  const same = pack ? state.docs.filter(d => d.kind === "core" && d.pack?.componentKey === pack.componentKey) : [];
+  const same = pack ? state.docs.filter(d => d.kind === "missions" && d.pack?.componentKey === pack.componentKey) : [];
+  await storeDoc(doc, same);
+  return doc;
+}
+
+/** Stores a Core Rules workbook as a "core" rules document (or, for a rules-style page in a Mission Pack folder -
+ *  Dominatus, the Crusade packs, the Crucible of Champions - a "companion", read the same way), replacing the copy this same Game Pack component
+ *  installed before, and returns it. */
+async function importCoreRules(book, fileName, { title, pack, kind = "core" }) {
+  const doc = { id: uid(), title: title || fileName.replace(/\.xlsx$/i, ""), kind, importedAt: Date.now(), source: "excel", structured: coreRulesFromWorkbook(book) };
+  if (pack) doc.pack = pack;
+  const same = pack ? state.docs.filter(d => d.kind === kind && d.pack?.componentKey === pack.componentKey) : [];
   await storeDoc(doc, same);
   return doc;
 }

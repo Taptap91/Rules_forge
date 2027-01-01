@@ -8,97 +8,773 @@
       "editionTag": "11th Edition",
       "components": [
         {
-          "kind": "faction",
-          "title": "Custodes Codex",
-          "faction": "Adeptus Custodes",
-          "version": "9fb1884de0b1",
+          "kind": "companion",
+          "title": "Crucible of Champions",
+          "section": "The Maelstrom",
+          "version": "020e178e6abd",
           "description": "",
-          "file": "warhammer-40k-11th-edition/factions/adeptus-custodes.xlsx",
-          "sizeKB": 54
+          "file": "warhammer-40k-11th-edition/the-maelstrom/crucible-of-champions/crucible-of-champions.xlsx",
+          "sizeKB": 78
+        },
+        {
+          "kind": "core",
+          "title": "Core Rules",
+          "version": "f8aed811eb33",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/core-rules/core-rules/core-rules/core-rules.xlsx",
+          "sizeKB": 108
+        },
+        {
+          "kind": "companion",
+          "title": "Crusade Rules",
+          "section": "Core Rules",
+          "version": "32551753950b",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/core-rules/crusade-rules/crusade-rules.xlsx",
+          "sizeKB": 21
+        },
+        {
+          "kind": "companion",
+          "title": "Dominatus",
+          "section": "Chapter Approved",
+          "version": "881a699928ed",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/chapter-approved/dominatus/dominatus.xlsx",
+          "sizeKB": 32
+        },
+        {
+          "kind": "missions",
+          "title": "Mission Deck 2026 27",
+          "section": "Chapter Approved",
+          "version": "a04bf664beae",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/chapter-approved/mission-deck-2026-27/mission-deck-2026-27.xlsx",
+          "sizeKB": 38
+        },
+        {
+          "kind": "companion",
+          "title": "Armageddon",
+          "section": "Crusade Mission Packs",
+          "version": "25d488dad975",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/crusade-mission-packs/armageddon/armageddon.xlsx",
+          "sizeKB": 61
+        },
+        {
+          "kind": "companion",
+          "title": "Nachmund Gauntlet",
+          "section": "Crusade Mission Packs",
+          "version": "94e7dd40d151",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/crusade-mission-packs/nachmund-gauntlet/nachmund-gauntlet.xlsx",
+          "sizeKB": 56
+        },
+        {
+          "kind": "companion",
+          "title": "Pariah Nexus",
+          "section": "Crusade Mission Packs",
+          "version": "7c872f71439a",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/crusade-mission-packs/pariah-nexus/pariah-nexus.xlsx",
+          "sizeKB": 46
+        },
+        {
+          "kind": "companion",
+          "title": "Tyrannic War",
+          "section": "Crusade Mission Packs",
+          "version": "f211a39d9dbd",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/crusade-mission-packs/tyrannic-war/tyrannic-war.xlsx",
+          "sizeKB": 42
+        },
+        {
+          "kind": "companion",
+          "title": "Combat Patrol Core Rules",
+          "section": "Core Rules",
+          "version": "9592e4e5baf3",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrol-core-rules/core-rules/combat-patrol-core-rules/combat-patrol-core-rules.xlsx",
+          "sizeKB": 104
+        },
+        {
+          "kind": "companion",
+          "title": "Combat Patrol Missions",
+          "section": "Combat Patrol",
+          "version": "9f04aaaee3d2",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrol-missions/combat-patrol-missions/combat-patrol-missions.xlsx",
+          "sizeKB": 8
         },
         {
           "kind": "faction",
-          "title": "Adeptus Sororitas Codex",
-          "faction": "Adepta Sororitas",
-          "version": "683cc6a257e5",
+          "title": "Amonhotekh's Guard",
+          "faction": "Amonhotekh's Guard",
+          "section": "Combat Patrols",
+          "group": "Xenos",
+          "parent": "Necrons",
+          "version": "03381aace62a",
           "description": "",
-          "file": "warhammer-40k-11th-edition/factions/adepta-sororitas.xlsx",
-          "sizeKB": 65
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/amonhotekhs-guard/amonhotekhs-guard.xlsx",
+          "sizeKB": 19
         },
         {
           "kind": "faction",
-          "title": "T'au Empire Codex",
-          "faction": "T'au Empire",
-          "version": "d9eaa71e0030",
+          "title": "Aquilan Talon",
+          "faction": "Aquilan Talon",
+          "section": "Combat Patrols",
+          "group": "Imperium",
+          "parent": "Adeptus Custodes",
+          "version": "c3801c6d13ea",
           "description": "",
-          "file": "warhammer-40k-11th-edition/factions/tau-empire.xlsx",
-          "sizeKB": 80
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/aquilan-talon/aquilan-talon.xlsx",
+          "sizeKB": 19
         },
         {
           "kind": "faction",
-          "title": "Chaos Space Marines Codex",
-          "faction": "Chaos Space Marines",
-          "version": "58db89287d99",
+          "title": "Aquilan Wing",
+          "faction": "Aquilan Wing",
+          "section": "Combat Patrols",
+          "group": "Imperium",
+          "parent": "Adeptus Custodes",
+          "version": "b01225a0f9e2",
           "description": "",
-          "file": "warhammer-40k-11th-edition/factions/chaos-space-marines.xlsx",
-          "sizeKB": 128
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/aquilan-wing/aquilan-wing.xlsx",
+          "sizeKB": 20
         },
         {
           "kind": "faction",
-          "title": "Chaos Daemons Codex",
-          "faction": "Chaos Daemons",
-          "version": "fcf1756c51c4",
+          "title": "'Ardmob",
+          "faction": "'Ardmob",
+          "section": "Combat Patrols",
+          "group": "Xenos",
+          "parent": "Orks",
+          "version": "8114f95b8266",
           "description": "",
-          "file": "warhammer-40k-11th-edition/factions/chaos-daemons.xlsx",
-          "sizeKB": 111
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/ardmob/ardmob.xlsx",
+          "sizeKB": 21
         },
         {
           "kind": "faction",
-          "title": "Death Guard Codex",
-          "faction": "Death Guard",
-          "version": "8a014a5c3a05",
+          "title": "Askar's Wolfpack",
+          "faction": "Askar's Wolfpack",
+          "section": "Combat Patrols",
+          "group": "Imperium",
+          "parent": "Space Wolves",
+          "version": "df18bc135b86",
           "description": "",
-          "file": "warhammer-40k-11th-edition/factions/death-guard.xlsx",
-          "sizeKB": 71
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/askars-wolfpack/askars-wolfpack.xlsx",
+          "sizeKB": 21
+        },
+        {
+          "kind": "faction",
+          "title": "Assault Brood",
+          "faction": "Assault Brood",
+          "section": "Combat Patrols",
+          "group": "Xenos",
+          "parent": "Tyranids",
+          "version": "903c24df024d",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/assault-brood/assault-brood.xlsx",
+          "sizeKB": 19
+        },
+        {
+          "kind": "faction",
+          "title": "Assault Force",
+          "faction": "Assault Force",
+          "section": "Combat Patrols",
+          "group": "Imperium",
+          "parent": "Space Marines",
+          "version": "3066defa6928",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/assault-force/assault-force.xlsx",
+          "sizeKB": 20
+        },
+        {
+          "kind": "faction",
+          "title": "Bane-slayer's Bulwark",
+          "faction": "Bane-slayer's Bulwark",
+          "section": "Combat Patrols",
+          "group": "Xenos",
+          "parent": "Leagues of Votann",
+          "version": "65e700c1667d",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/bane-slayers-bulwark/bane-slayers-bulwark.xlsx",
+          "sizeKB": 21
+        },
+        {
+          "kind": "faction",
+          "title": "Callous Blades",
+          "faction": "Callous Blades",
+          "section": "Combat Patrols",
+          "group": "Chaos",
+          "parent": "Emperor's Children",
+          "version": "9f262e8a767a",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/callous-blades/callous-blades.xlsx",
+          "sizeKB": 19
+        },
+        {
+          "kind": "faction",
+          "title": "Claw of Ascension",
+          "faction": "Claw of Ascension",
+          "section": "Combat Patrols",
+          "group": "Xenos",
+          "parent": "Genestealer Cults",
+          "version": "6d56b035024f",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/claw-of-ascension/claw-of-ascension.xlsx",
+          "sizeKB": 20
+        },
+        {
+          "kind": "faction",
+          "title": "Coven of Agonies",
+          "faction": "Coven of Agonies",
+          "section": "Combat Patrols",
+          "group": "Xenos",
+          "parent": "Drukhari",
+          "version": "9711a35c5631",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/coven-of-agonies/coven-of-agonies.xlsx",
+          "sizeKB": 21
+        },
+        {
+          "kind": "faction",
+          "title": "Crowe's Sanctifiers",
+          "faction": "Crowe's Sanctifiers",
+          "section": "Combat Patrols",
+          "group": "Imperium",
+          "parent": "Grey Knights",
+          "version": "99a37aad74d1",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/crowes-sanctifiers/crowes-sanctifiers.xlsx",
+          "sizeKB": 20
+        },
+        {
+          "kind": "faction",
+          "title": "Drayden's Lance",
+          "faction": "Drayden's Lance",
+          "section": "Combat Patrols",
+          "group": "Imperium",
+          "parent": "Astra Militarum",
+          "version": "c13385a68458",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/draydens-lance/draydens-lance.xlsx",
+          "sizeKB": 21
+        },
+        {
+          "kind": "faction",
+          "title": "Frenzied Reavers",
+          "faction": "Frenzied Reavers",
+          "section": "Combat Patrols",
+          "group": "Chaos",
+          "parent": "World Eaters",
+          "version": "09621783cf2d",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/frenzied-reavers/frenzied-reavers.xlsx",
+          "sizeKB": 21
+        },
+        {
+          "kind": "faction",
+          "title": "Inquisitor's Hand",
+          "faction": "Inquisitor's Hand",
+          "section": "Combat Patrols",
+          "group": "Imperium",
+          "parent": "Imperial Agents",
+          "version": "fd245ef48fe4",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/inquisitors-hand/inquisitors-hand.xlsx",
+          "sizeKB": 22
+        },
+        {
+          "kind": "faction",
+          "title": "Kygharil's Protectors",
+          "faction": "Kygharil's Protectors",
+          "section": "Combat Patrols",
+          "group": "Xenos",
+          "parent": "Aeldari",
+          "version": "b439fda28f54",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/kygharils-protectors/kygharils-protectors.xlsx",
+          "sizeKB": 20
+        },
+        {
+          "kind": "faction",
+          "title": "Maggot Lords",
+          "faction": "Maggot Lords",
+          "section": "Combat Patrols",
+          "group": "Chaos",
+          "parent": "Death Guard",
+          "version": "41a29c91148f",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/maggot-lords/maggot-lords.xlsx",
+          "sizeKB": 19
+        },
+        {
+          "kind": "faction",
+          "title": "Prism of Zadophon",
+          "faction": "Prism of Zadophon",
+          "section": "Combat Patrols",
+          "group": "Chaos",
+          "parent": "Thousand Sons",
+          "version": "0953c29d88dc",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/prism-of-zadophon/prism-of-zadophon.xlsx",
+          "sizeKB": 22
+        },
+        {
+          "kind": "faction",
+          "title": "Purge Corps Deltic-9",
+          "faction": "Purge Corps Deltic-9",
+          "section": "Combat Patrols",
+          "group": "Imperium",
+          "parent": "Adeptus Mechanicus",
+          "version": "c399b4a5cf53",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/purge-corps-deltic-9/purge-corps-deltic-9.xlsx",
+          "sizeKB": 21
+        },
+        {
+          "kind": "faction",
+          "title": "Sanctuary Guardians",
+          "faction": "Sanctuary Guardians",
+          "section": "Combat Patrols",
+          "group": "Imperium",
+          "parent": "Adepta Sororitas",
+          "version": "6cce840f0713",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/sanctuary-guardians/sanctuary-guardians.xlsx",
+          "sizeKB": 21
+        },
+        {
+          "kind": "faction",
+          "title": "Sanguinary Spearhead",
+          "faction": "Sanguinary Spearhead",
+          "section": "Combat Patrols",
+          "group": "Imperium",
+          "parent": "Blood Angels",
+          "version": "f9a0d666a359",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/sanguinary-spearhead/sanguinary-spearhead.xlsx",
+          "sizeKB": 20
+        },
+        {
+          "kind": "faction",
+          "title": "Sudden Dawn Cadre",
+          "faction": "Sudden Dawn Cadre",
+          "section": "Combat Patrols",
+          "group": "Xenos",
+          "parent": "T'au Empire",
+          "version": "914bc437243e",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/sudden-dawn-cadre/sudden-dawn-cadre.xlsx",
+          "sizeKB": 21
+        },
+        {
+          "kind": "faction",
+          "title": "The Vardenghast Swarm",
+          "faction": "The Vardenghast Swarm",
+          "section": "Combat Patrols",
+          "group": "Xenos",
+          "parent": "Tyranids",
+          "version": "592323f433e0",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/the-vardenghast-swarm/the-vardenghast-swarm.xlsx",
+          "sizeKB": 20
+        },
+        {
+          "kind": "faction",
+          "title": "The Vengeful Brethren",
+          "faction": "The Vengeful Brethren",
+          "section": "Combat Patrols",
+          "group": "Imperium",
+          "parent": "Dark Angels",
+          "version": "2cb785d66630",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/the-vengeful-brethren/the-vengeful-brethren.xlsx",
+          "sizeKB": 20
+        },
+        {
+          "kind": "faction",
+          "title": "Tristraen's Gilded Blades",
+          "faction": "Tristraen's Gilded Blades",
+          "section": "Combat Patrols",
+          "group": "Imperium",
+          "parent": "Adeptus Custodes",
+          "version": "2633c6343b00",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/tristraens-gilded-blades/tristraens-gilded-blades.xlsx",
+          "sizeKB": 19
+        },
+        {
+          "kind": "faction",
+          "title": "Vow-Sworn of Vedrenn",
+          "faction": "Vow-Sworn of Vedrenn",
+          "section": "Combat Patrols",
+          "group": "Imperium",
+          "parent": "Black Templars",
+          "version": "91b14f8777e4",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/vow-sworn-of-vedrenn/vow-sworn-of-vedrenn.xlsx",
+          "sizeKB": 22
+        },
+        {
+          "kind": "faction",
+          "title": "Zarkan's Daemonkin",
+          "faction": "Zarkan's Daemonkin",
+          "section": "Combat Patrols",
+          "group": "Chaos",
+          "parent": "Chaos Space Marines",
+          "version": "225f44eefc4b",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/zarkans-daemonkin/zarkans-daemonkin.xlsx",
+          "sizeKB": 20
+        },
+        {
+          "kind": "faction",
+          "title": "Imperial Fists Codex",
+          "faction": "Imperial Fists",
+          "version": "82d780261c2f",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/imperial-fists/imperial-fists.xlsx",
+          "sizeKB": 124
+        },
+        {
+          "kind": "faction",
+          "title": "Imperial Knights Codex",
+          "faction": "Imperial Knights",
+          "version": "45248131da48",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/imperial-knights/imperial-knights.xlsx",
+          "sizeKB": 75
+        },
+        {
+          "kind": "faction",
+          "title": "Iron Hands Codex",
+          "faction": "Iron Hands",
+          "version": "d4f56e04ffa7",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/iron-hands/iron-hands.xlsx",
+          "sizeKB": 124
+        },
+        {
+          "kind": "faction",
+          "title": "Leagues of Votann Codex",
+          "faction": "Leagues of Votann",
+          "version": "530efa422e9c",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/leagues-of-votann/leagues-of-votann.xlsx",
+          "sizeKB": 68
         },
         {
           "kind": "faction",
           "title": "Necrons Codex",
           "faction": "Necrons",
-          "version": "2faf129a5c8c",
+          "version": "ccb1503e63ff",
           "description": "",
-          "file": "warhammer-40k-11th-edition/factions/necrons.xlsx",
-          "sizeKB": 60
+          "file": "warhammer-40k-11th-edition/factions/necrons/necrons.xlsx",
+          "sizeKB": 96
         },
         {
           "kind": "faction",
           "title": "Orks Codex",
           "faction": "Orks",
-          "version": "c04f5d033c12",
+          "version": "937df1f5acac",
           "description": "",
-          "file": "warhammer-40k-11th-edition/factions/orks.xlsx",
+          "file": "warhammer-40k-11th-edition/factions/orks/orks.xlsx",
+          "sizeKB": 87
+        },
+        {
+          "kind": "faction",
+          "title": "Raven Guard Codex",
+          "faction": "Raven Guard",
+          "version": "ca9606f5affa",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/raven-guard/raven-guard.xlsx",
+          "sizeKB": 125
+        },
+        {
+          "kind": "faction",
+          "title": "Salamanders Codex",
+          "faction": "Salamanders",
+          "version": "4ff6fe1da0eb",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/salamanders/salamanders.xlsx",
+          "sizeKB": 124
+        },
+        {
+          "kind": "faction",
+          "title": "Space Marines Codex",
+          "faction": "Space Marines",
+          "version": "56f093915820",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/space-marines/space-marines.xlsx",
+          "sizeKB": 121
+        },
+        {
+          "kind": "faction",
+          "title": "Space Wolves Codex",
+          "faction": "Space Wolves",
+          "version": "652977e9d5c9",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/space-wolves/space-wolves.xlsx",
+          "sizeKB": 141
+        },
+        {
+          "kind": "faction",
+          "title": "T'au Empire Codex",
+          "faction": "T'au Empire",
+          "version": "9c247e848199",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/tau-empire/tau-empire.xlsx",
+          "sizeKB": 98
+        },
+        {
+          "kind": "faction",
+          "title": "Thousand Sons Codex",
+          "faction": "Thousand Sons",
+          "version": "f1da1ddf3598",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/thousand-sons/thousand-sons.xlsx",
+          "sizeKB": 84
+        },
+        {
+          "kind": "faction",
+          "title": "Tyranids Codex",
+          "faction": "Tyranids",
+          "version": "d2f4ddf4dedd",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/tyranids/tyranids.xlsx",
+          "sizeKB": 84
+        },
+        {
+          "kind": "faction",
+          "title": "White Scars Codex",
+          "faction": "White Scars",
+          "version": "9db95351551c",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/white-scars/white-scars.xlsx",
+          "sizeKB": 124
+        },
+        {
+          "kind": "faction",
+          "title": "World Eaters Codex",
+          "faction": "World Eaters",
+          "version": "7fa62b1f0f3c",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/world-eaters/world-eaters.xlsx",
+          "sizeKB": 73
+        },
+        {
+          "kind": "faction",
+          "title": "Adepta Sororitas Codex",
+          "faction": "Adepta Sororitas",
+          "version": "3b34e3d000cf",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/adepta-sororitas/adepta-sororitas.xlsx",
+          "sizeKB": 79
+        },
+        {
+          "kind": "faction",
+          "title": "Adeptus Custodes Codex",
+          "faction": "Adeptus Custodes",
+          "version": "669ca5702d68",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/adeptus-custodes/adeptus-custodes.xlsx",
+          "sizeKB": 57
+        },
+        {
+          "kind": "faction",
+          "title": "Adeptus Mechanicus Codex",
+          "faction": "Adeptus Mechanicus",
+          "version": "7f29079132c9",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/adeptus-mechanicus/adeptus-mechanicus.xlsx",
+          "sizeKB": 80
+        },
+        {
+          "kind": "faction",
+          "title": "Adeptus Titanicus Codex",
+          "faction": "Adeptus Titanicus",
+          "version": "df40dd81dae4",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/adeptus-titanicus/adeptus-titanicus.xlsx",
+          "sizeKB": 19
+        },
+        {
+          "kind": "faction",
+          "title": "Astra Militarum Codex",
+          "faction": "Astra Militarum",
+          "version": "2e18d7e2123a",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/astra-militarum/astra-militarum.xlsx",
+          "sizeKB": 176
+        },
+        {
+          "kind": "faction",
+          "title": "Black Templars Codex",
+          "faction": "Black Templars",
+          "version": "19fc1065df3a",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/black-templars/black-templars.xlsx",
+          "sizeKB": 131
+        },
+        {
+          "kind": "faction",
+          "title": "Blood Angels Codex",
+          "faction": "Blood Angels",
+          "version": "ffc00011d3a3",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/blood-angels/blood-angels.xlsx",
+          "sizeKB": 137
+        },
+        {
+          "kind": "faction",
+          "title": "Chaos Daemons Codex",
+          "faction": "Chaos Daemons",
+          "version": "8b7cbec0216f",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/chaos-daemons/chaos-daemons.xlsx",
+          "sizeKB": 117
+        },
+        {
+          "kind": "faction",
+          "title": "Chaos Knights Codex",
+          "faction": "Chaos Knights",
+          "version": "8ff508b6faa9",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/chaos-knights/chaos-knights.xlsx",
           "sizeKB": 82
         },
         {
-          "kind": "core",
-          "title": "Core Rules",
-          "version": "21118ad1f5ab",
+          "kind": "faction",
+          "title": "Chaos Space Marines Codex",
+          "faction": "Chaos Space Marines",
+          "version": "f704dbb37f9e",
           "description": "",
-          "file": "warhammer-40k-11th-edition/core_rules/core rules.xlsx",
+          "file": "warhammer-40k-11th-edition/factions/chaos-space-marines/chaos-space-marines.xlsx",
+          "sizeKB": 146
+        },
+        {
+          "kind": "faction",
+          "title": "Dark Angels Codex",
+          "faction": "Dark Angels",
+          "version": "3b8625c2b1e9",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/dark-angels/dark-angels.xlsx",
+          "sizeKB": 138
+        },
+        {
+          "kind": "faction",
+          "title": "Emperor's Children Codex",
+          "faction": "Emperor's Children",
+          "version": "dba94348c30e",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/emperors-children/emperors-children.xlsx",
+          "sizeKB": 69
+        },
+        {
+          "kind": "faction",
+          "title": "Genestealer Cults Codex",
+          "faction": "Genestealer Cults",
+          "version": "e0f278170792",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/genestealer-cults/genestealer-cults.xlsx",
+          "sizeKB": 174
+        },
+        {
+          "kind": "faction",
+          "title": "Grey Knights Codex",
+          "faction": "Grey Knights",
+          "version": "641e0a1d9337",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/grey-knights/grey-knights.xlsx",
+          "sizeKB": 74
+        },
+        {
+          "kind": "faction",
+          "title": "Imperial Agents Codex",
+          "faction": "Imperial Agents",
+          "version": "2e28dd79ec7d",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/imperial-agents/imperial-agents.xlsx",
+          "sizeKB": 100
+        },
+        {
+          "kind": "faction",
+          "title": "Aeldari Codex",
+          "faction": "Aeldari",
+          "version": "18504dff679b",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/aeldari/aeldari.xlsx",
+          "sizeKB": 162
+        },
+        {
+          "kind": "faction",
+          "title": "Death Guard Codex",
+          "faction": "Death Guard",
+          "version": "5aa4293afcd9",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/death-guard/death-guard.xlsx",
+          "sizeKB": 98
+        },
+        {
+          "kind": "faction",
+          "title": "Deathwatch Codex",
+          "faction": "Deathwatch",
+          "version": "c516c9e66587",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/deathwatch/deathwatch.xlsx",
+          "sizeKB": 156
+        },
+        {
+          "kind": "faction",
+          "title": "Drukhari Codex",
+          "faction": "Drukhari",
+          "version": "e588650ca81b",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/drukhari/drukhari.xlsx",
           "sizeKB": 108
         },
         {
-          "kind": "collection",
-          "title": "Mission Deck 2026 27",
-          "section": "Mission Packs",
-          "version": "742df37b23e1",
+          "kind": "faction",
+          "title": "Ultramarines Codex",
+          "faction": "Ultramarines",
+          "version": "2f5ecd3a0593",
           "description": "",
-          "file": "warhammer-40k-11th-edition/mission_packs/mission deck 2026 27.xlsx",
-          "sizeKB": 38
+          "file": "warhammer-40k-11th-edition/factions/ultramarines/ultramarines.xlsx",
+          "sizeKB": 150
+        },
+        {
+          "kind": "missions",
+          "title": "Warhammer Doubles",
+          "section": "Chapter Approved",
+          "version": "2b3b391dc22b",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-doubles/warhammer-doubles.xlsx",
+          "sizeKB": 42
+        },
+        {
+          "kind": "missions",
+          "title": "Warhammer Event Companion",
+          "section": "Chapter Approved",
+          "version": "8605b9051027",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-event-companion/warhammer-event-companion.xlsx",
+          "sizeKB": 41
+        },
+        {
+          "kind": "missions",
+          "title": "Warhammer Teams",
+          "section": "Chapter Approved",
+          "version": "57737dcb13cd",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-teams/warhammer-teams.xlsx",
+          "sizeKB": 41
         }
       ],
       "profile": {
         "teamLabel": "Faction",
+        "packScreen": "armies",
         "formats": [
           "Matched play"
         ],

@@ -33,12 +33,13 @@ Edits to `.js`/`.css`/`.html` take effect immediately on page reload.
 
 ## Conventions
 
-- Every import uses a `?v=9.45`-style cache-busting query string. When bumping the version, update
+- Every import uses a `?v=10.06`-style cache-busting query string. When bumping the version, update
   it everywhere alongside `APP_VERSION` in `core.js` and the version shown in the UI together.
 - `state` (from `core.js`) is the single source of in-memory truth; `DB` persists to IndexedDB.
   Don't introduce a second store.
 - Reuse shared UI primitives (`icon()`, `kebabIcon()`, `openPopMenu`, `factionMatches`, etc.)
   instead of inlining another copy of a button/menu/icon — grep for existing patterns first.
+- Text from a workbook can carry `**bold**`, `*italic*` and `{c:#rrggbb|colour}` marks. Multi-line fields go through `richHTML()`; a one-line field such as a flavour sentence goes through `richInline()` (both in `js/text.js`). Never `esc()` workbook text straight into the page, or the marks show as stray asterisks.
 - Source comments are long-form and explain *why* a thing is the way it is, not just what it does.
   Match that style when adding non-obvious code.
 - No automated test suite and no build step. Verify changes by serving the repo root with a static
@@ -155,6 +156,14 @@ dialogs, menus and tags all use it; for one-sided corners use it per corner
   floating things: dialogs, menus, toasts, floating buttons.
 - Selected: `border-color: var(--accent)` with `--accent-soft` or `--panel-2`.
   Invalid: `--red`. Disabled: opacity `.35`–`.45` and `cursor: not-allowed`.
+
+### Non-faction Game Pack content
+
+Anything in a 40k Game Pack that isn't a faction pack (Core Rules, updates, companions, collections, Mission Packs, and
+whatever comes next) uses the Core Rules reader's frame and sizes: `toolbar rv-toolbar` on top, `fp-shell rv-shell` with
+`fp-left rv-list` (section boxes `.rv-chbtn.section-title`, chapters 20px, subchapters 18px) and `fp-right rv-read`
+(page title 28px with its underline, reading text 18px / 1.6, 24px 32px padding). Don't give a new kind of document its
+own banner or its own sizes; build on `.rv-*` and take the rest from the Core Rules rules in `styles.css`.
 
 ### Components to reuse
 
