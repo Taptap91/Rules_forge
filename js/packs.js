@@ -19,7 +19,7 @@ import { openBundleFromLibrary } from "./factions.js?v=10.07";
  *  GAMEPACKS_BRANCH by name, not a relative path, so a deployed copy always reads this branch's catalog
  *  even if it's ever served from somewhere other than this branch's own GitHub Pages build. Branch renamed
  *  or this work merged elsewhere? Update GAMEPACKS_BRANCH below, and IMG_BASE in rules-viewer.js, to match. */
-const GAMEPACKS_BRANCH = "step2-app-reads-converter-1-13-8"; // TEMP: revert to the merge target before merging (see REVERT-BEFORE-MERGE.md)
+const GAMEPACKS_BRANCH = "restructure/multi-game-sitemap";
 const PACKS_BASE = (() => {
   try {
     const { protocol, hostname } = location;
