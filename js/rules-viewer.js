@@ -3,12 +3,12 @@
  * narrow list on the left (each folding out into its rules), the selected rule's full text on the right,
  * and a slide-out panel for a rule that the text mentions (factions.js calls into this).
  */
-import { esc, icon } from "./core.js?v=9.45";
-import { cardOf, richHTML, seqRowOf, softenCaps } from "./text.js?v=9.45";
-import { renderCard } from "./card-templates.js?v=9.45";
-
+import { esc, icon } from "./core.js?v=10.07";
+import { blockPlain, cardOf, richHTML, seqRowOf, sheetOf, softenCaps, tableOf } from "./text.js?v=10.07";
+import { renderCard } from "./card-templates.js?v=10.07";
 /** A section has no stable id of its own, so its number (or, when unnumbered, its title) stands in for one. */
-const ruleKey = s => `${s.num || ""}|${s.title}`;
+/** A page is found by its number and title; a page with no number (the companion documents) also by its chapter, since Crucible of Champions has an "01 – Archetype" under every faction. */
+const ruleKey = s => s.num ? `${s.num}|${s.title}` : `|${s.title}${s.chapter ? `|${s.chapter}` : ""}`;
 
 /** When a subsection's title repeats its own position as a leading "N. " (e.g. num "02.03", title
  *  "3. Abilities"), that numbering is redundant once the "##.##" number is already shown, so it's
@@ -30,7 +30,8 @@ const MARKUP = /\[(?:image|side|icon|die): [^\]]*\]|\[\/side\]|\{c:#[0-9a-f]{6}\
 function ruleSearchText(s) {
   const raw = Object.entries(s || {}).filter(([k, v]) => typeof v === "string" && k !== "rich").map(([, v]) => v).join(" ");
   const unrowed = raw.replace(/\[seqrow: [^\]]+\]/g, m => { const r = seqRowOf(m); return r ? `${r.cond} ${r.result}` : ""; });
-  return unrowed.replace(MARKUP, " ").replace(/\s+/g, " ").toLowerCase();
+  const unblocked = unrowed.replace(/\[(?:table|sheet): [^\]]+\]/g, blockPlain);
+  return unblocked.replace(MARKUP, " ").replace(/\s+/g, " ").toLowerCase();
 }
 
 /** The 40k Core Rules' contents are printed in sections, each holding a run of numbered chapters. The
@@ -43,7 +44,7 @@ const partName = c => String(c || "").toLowerCase().replace(/\band\b/g, "&");
  *  after the rules chapters they add to, marked "(Appendix)" (see excel.js), and make a section of their own. */
 const isAppendix = c => / \(Appendix\)$/.test(c || "");
 /** The section a chapter ("07 The Battle Round") belongs to, if any. */
-const partOfChapter = (doc, chapter) => { if (isAppendix(chapter)) return partsFor(doc).length ? "Appendix" : null; const n = +(/^\d+/.exec(chapter || "")?.[0] || 0); return partsFor(doc).find(([, from, to]) => n >= from && n <= to)?.[0] || null; };
+const partOfChapter = (doc, chapter) => { if (doc?.structured?.partOf?.[chapter]) return doc.structured.partOf[chapter]; if (isAppendix(chapter)) return partsFor(doc).length ? "Appendix" : null; const n = +(/^\d+/.exec(chapter || "")?.[0] || 0); return partsFor(doc).find(([, from, to]) => n >= from && n <= to)?.[0] || null; };
 
 function sectionsGrouped(doc) {
   const groups = [];
@@ -54,7 +55,7 @@ function sectionsGrouped(doc) {
     byChapter.get(key).items.push(s);
   }
   // A section's own sheet ("Basic Rules") is only its title: the list draws that itself, with nothing to read.
-  const titles = new Set(partsFor(doc).map(([name]) => partName(name)));
+  const titles = new Set([...partsFor(doc).map(([name]) => partName(name)), ...(doc.structured.partTitles || []).map(partName)]);
   return groups.filter(g => !titles.has(partName(g.chapter)));
 }
 
@@ -93,12 +94,15 @@ function rulesLeftHTML(doc, selKey, openCh, openParts) {
     const head = g.items.find(isChapterRow), kids = g.items.filter(s => s !== head);
     if (!g.chapter) return list(g.items);
     const { num, name } = chapterParts(g.chapter);
-    const label = `<span class="rv-chnum">${esc(num)}</span><span class="${num || isAppendix(g.chapter) ? "chapters" : "rv-name"}">${esc(softenCaps(name))}</span>`;
+    const label = `<span class="rv-chnum">${esc(num)}</span><span class="${num || isAppendix(g.chapter) || partOfChapter(doc, g.chapter) ? "chapters" : "rv-name"}">${esc(softenCaps(name))}</span>`;
+    // A companion (Crusade Rules, Crucible of Champions, the Crusade mission packs...) has no printed sections to group its chapters
+    // under, so each chapter is a section box itself, as the Core Rules' sections are: its pages unfold beneath it.
+    const box = doc.kind === "companion" && !partOfChapter(doc, g.chapter) ? " section-title" : "";
     // A chapter that is only its own text has nothing to unfold: its row opens that text.
-    if (head && !kids.length) return `<div class="rv-ch"><button type="button" class="rv-chbtn${partsFor(doc).length && g.chapter === "Introduction" ? " section-title" : ""}${ruleKey(head) === selKey ? " on" : ""}" data-rv-rule="${esc(ruleKey(head))}" data-search="${esc(ruleSearchText(head))}">${label}</button></div>`;
+    if (head && !kids.length) return `<div class="rv-ch"><button type="button" class="rv-chbtn${box || (partsFor(doc).length && g.chapter === "Introduction" ? " section-title" : "")}${ruleKey(head) === selKey ? " on" : ""}" data-rv-rule="${esc(ruleKey(head))}" data-search="${esc(ruleSearchText(head))}">${label}</button></div>`;
     const open = g.chapter === openCh;
     return `<div class="rv-ch${open ? " open" : ""}" data-chapter="${esc(g.chapter)}">
-      <button type="button" class="rv-chbtn" data-rv-ch aria-expanded="${open}" data-head="${esc(`${g.chapter.toLowerCase()} ${head ? ruleSearchText(head) : ""}`)}">${label}<span class="rv-chev" aria-hidden="true">›</span></button>
+      <button type="button" class="rv-chbtn${box}" data-rv-ch aria-expanded="${open}" data-head="${esc(`${g.chapter.toLowerCase()} ${head ? ruleSearchText(head) : ""}`)}">${label}<span class="rv-chev" aria-hidden="true">›</span></button>
       <div class="rv-fold"><div class="rv-foldin">${list(kids)}</div></div></div>`;
   };
   // Chapters are gathered under their section's title, at the place the section's first chapter would sit.
@@ -206,6 +210,53 @@ const seqHTML = (rows, opts) => `<div class="rf-seq">${rows.map(r => `<div class
   <span class="rf-seq-arrow">${icon("arrow-right")}</span><div class="rf-seq-cond">${richHTML(r.cond, opts)}</div>
   <span class="rf-seq-result">${esc(r.result)}</span></div>`).join("")}</div>`;
 
+/** A table block (see tableOf in text.js) as an HTML table: a title bar, header rows, then the rows. A cell holds rich text
+ *  (and a picture, where the page has one in the cell); a table wider than the pane scrolls inside its own box rather
+ *  than widening the page. `rich` draws a cell's text, `pic` a picture's tag. */
+function cellHTML(c, tag, rich, pic) {
+  const o = typeof c === "string" ? { t: c } : c;
+  let html = "", buf = [];
+  const flush = () => { if (buf.length) html += rich(buf.join("\n")); buf = []; };
+  for (const l of String(o.t || "").split("\n")) {
+    const m = /^\[image: (.+?)\]$/.exec(l.trim());
+    if (m) { flush(); html += pic(m[1]); } else buf.push(l);
+  }
+  flush();
+  return `<${tag}${o.c > 1 ? ` colspan="${o.c}"` : ""}${o.r > 1 ? ` rowspan="${o.r}"` : ""}>${html}</${tag}>`;
+}
+// short values under the first column (a weapon's A, BS, S, AP, D; a roll's result) sit centred and narrow, text-heavy tables left-aligned
+const isNumeric = tb => !!(tb.r || []).length && tb.r.every(r => r.length > 2 && r.slice(1).every(c => String(typeof c === "string" ? c : c.t || "").length <= 9));
+/** A weapon's keywords in capitals as the rules print them ("Rapid Fire 1", "Anti-Infantry 4+", "Twin-Linked"): the pages mix "Twin-linked" and "anti-infantry". */
+const kwTitle = k => k.trim().replace(/(^|[\s-])([a-z])/g, (_, a, b) => a + b.toUpperCase());
+/** The keywords line of a weapon row ("Rapid Fire 2, anti-infantry 4+"), split on commas outside brackets. */
+const kwSplit = line => line.split(/,\s*(?![^(]*\))/).map(kwTitle).filter(Boolean);
+/** A weapons table's first cell is "**Name**" over "*keyword, keyword*". The keywords are drawn as a datasheet draws them: outlined
+ *  tags in the faction's colours (the page's accent, see rvAccent in factions.js), each opening its Core Rules text in the same popup. */
+function weaponCell(c, rich) {
+  const m = typeof c === "string" && /^\*\*(.+?)\*\*\n\*(.+)\*$/s.exec(c.trim());
+  if (!m) return null;
+  const tags = kwSplit(m[2]).map(k => `<button type="button" class="fv-kw fv-kw-btn" data-core="${esc(k)}" aria-haspopup="dialog">${esc(k)}</button>`).join("");
+  return `<td>${rich(`**${m[1]}**`)}<div class="fv-kws rf-wkws">${tags}</div></td>`;
+}
+/** A weapons table ("Ranged Weapons", "Pistols", "Melee Weapons") is told by its AP column. */
+const isWeapons = tb => (tb.h?.[0] || []).some(c => /^ap$/i.test(String(typeof c === "string" ? c : c.t || "").replace(/[*_]/g, "").trim()));
+const tableHTML = (tb, rich, pic) => `<div class="rf-table-box">${tb.t ? `<div class="rf-table-title">${rich(tb.t)}</div>` : ""}<div class="rf-table-scroll"><table class="rf-table${isNumeric(tb) ? " rf-short" : ""}">
+  ${(tb.h || []).length ? `<thead>${tb.h.map(r => `<tr>${r.map(c => cellHTML(c, "th", rich, pic)).join("")}</tr>`).join("")}</thead>` : ""}
+  <tbody>${(tb.r || []).map(r => `<tr>${r.map((c, i) => (i === 0 && isWeapons(tb) && weaponCell(c, rich)) || cellHTML(c, "td", rich, pic)).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+
+/** A datasheet block (see sheetOf in text.js): the name, the stat line in a row of boxes with the invulnerable save beside
+ *  it, the sheet's parts under their small headings, then its keywords. */
+const sheetHTML = (sh, rich, pic) => {
+  const part = b => b.h ? `<div class="rf-sheet-h">${esc(b.h)}</div>`
+    : b.kv ? `<div class="rf-sheet-kv">${b.kv.map(([k, v]) => `<div><span class="rf-kv-k">${esc(softenCaps(k))}</span><span>${esc(softenCaps(v))}</span></div>`).join("")}</div>`
+    : b.tb ? tableHTML(b.tb, rich, pic) : rich(b.x || "");
+  const stat = ([l, v], cls = "") => `<div class="rf-stat${cls}"><span class="rf-stat-l">${esc(l)}</span><span class="rf-stat-v">${esc(v)}</span></div>`;
+  return `<div class="rf-sheet"><div class="rf-sheet-name">${esc(softenCaps(sh.n))}</div>
+  <div class="rf-sheet-stats">${(sh.s || []).map(x => stat(x)).join("")}${sh.i ? stat(["Invuln", sh.i], " rf-stat-inv") : ""}</div>
+  <div class="rf-sheet-body">${(sh.b || []).map(part).join("")}</div>
+  ${sh.k || sh.f ? `<div class="rf-sheet-kw">${sh.k ? `<div><span class="rf-kv-k">Keywords</span>${esc(softenCaps(sh.k))}</div>` : ""}${sh.f ? `<div><span class="rf-kv-k">Faction keywords</span>${esc(softenCaps(sh.f))}</div>` : ""}</div>` : ""}</div>`;
+};
+
 /** Text with "[image: images/x.png]" placeholder lines: the pictures sit in the pack's own images folder on GitHub and are shown
  *  in place between the paragraphs around them. */
 const IMG_BASE = "https://raw.githubusercontent.com/Taptap91/Rules_forge/restructure/multi-game-sitemap/packs/";
@@ -296,13 +347,13 @@ function bodyHTML(text, bundleId, keepCaps, title, docDir) {
   // a section starts at a bold title line or at the next picture. DOM order stays the page's own order, which is
   // what a narrow screen, showing one column, reads top to bottom.
   const figures = !!bundleId && /^\[image: /m.test(String(text || ""));
-  let done = "", head = "", pic = "", before = "";
+  let done = "", head = "", pic = "", before = "", series = false;
   const closeFig = () => {
     flush(); flushSeq();
     if (!pic) done += head + html;
-    else if (!html && !before) done += head + pic;   // a picture with no text of its own keeps the whole width
+    else if ((!html && !before) || series) done += head + before + pic + html;   // a picture with no text of its own keeps the whole width; so does the text after a series (see below)
     else done += `<div class="rv-fig">${head}<div class="rv-fig-grid"><div>${before}</div><div class="rv-fig-pic">${pic}</div><div>${html}</div></div></div>`;
-    html = head = pic = before = "";
+    html = head = pic = before = ""; series = false;
   };
   for (const line of lines) {
     const t = line.trim();
@@ -317,6 +368,14 @@ function bodyHTML(text, bundleId, keepCaps, title, docDir) {
     if (sd) { flush(); side = sd[1]; continue; }
     const dc = cardOf(t);
     if (dc) { flush(); html += renderCard(dc, base); continue; }
+    const tb = tableOf(t), sh = tb ? null : sheetOf(t);
+    if (tb || sh) {
+      flush();
+      const cellRich = x => richHTML(x, { iconBase: base });   // caps softened: keywords print in capitals ("BATTLE SISTERS SQUAD")
+      const cellPic = f => (bundleId ? `<img class="rf-cellimg" loading="lazy" alt="" src="${esc(base + f)}">` : "");
+      html += tb ? tableHTML(tb, cellRich, cellPic) : sheetHTML(sh, cellRich, cellPic);
+      continue;
+    }
     const pl = /^\[ployhtml: (\d+)\]$/.exec(t);
     if (pl) { flush(); html += ployCards[+pl[1]]; continue; }
     if (t === "[/side]") {
@@ -328,8 +387,11 @@ function bodyHTML(text, bundleId, keepCaps, title, docDir) {
     flush();
     if (!bundleId) continue;
     if (!figures) { html += imgTag(im[1]); continue; }
+    // A picture straight after another, with no text between, belongs to a series (Death Guard's Contagion Range diagrams). Text after the
+    // last of a series is a note on all of them, not a caption for that one, so it goes underneath at full width instead of beside it.
+    const follows = !!pic && !html;
     if (pic) closeFig();
-    before = html; html = ""; pic = imgTag(im[1]);
+    before = html; html = ""; pic = imgTag(im[1]); series = follows;
   }
   closeFig(); html = done;
   return html.replace(/\u2063(\d+)\u2063/g, '<span class="rf-num">$1</span>');
@@ -354,8 +416,12 @@ function applyLayout(img) {
   // an icon-sized picture (a turn marker, a phase symbol) stays in the line of text instead of taking a column of its own
   if (img.naturalWidth < 200) img.closest(".rv-fig")?.classList.add("rv-fig-small");
   // In the rules reader the stylesheet sizes pictures (.rv-pic), so they follow the pane as it narrows; it only needs the natural width.
-  else if (img.closest(".rv-read, .rv-side")) {
+  else if (img.closest(".rv-read, .rv-side, .fv-figs")) {
     img.classList.add("rv-pic");
+    // 1.5 times as wide as tall or more: its rule goes to one column with the picture last (.rv-fig-wide in styles.css)
+    const wide = img.naturalWidth >= 1.5 * img.naturalHeight;
+    img.classList.toggle("rv-wide", wide);
+    if (wide) img.closest(".rv-fig")?.classList.add("rv-fig-wide");   // only ever added: a rule with one wide picture stays single-column
     img.style.width = "";
     img.style.setProperty("--nw", img.naturalWidth + "px");
     img.style.setProperty("--sc", sc);
@@ -516,4 +582,4 @@ function rulesSideHTML(section, doc) {
     <button type="button" class="btn primary rv-open" data-rv-open="${esc(ruleKey(section))}">Open This Rule</button></div>`;
 }
 
-export { linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped };
+export { IMG_BASE, bodyHTML, linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped };

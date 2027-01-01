@@ -282,6 +282,18 @@ a.btn { text-decoration: none; color: var(--text); }
 .fv-strat { margin-bottom: 36px; }
 .fv-strat-head { font-size: 16px; font-weight: 600; color: var(--text); padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--border-strong); }
 .fv-strat-name { font-weight: 700; }
+/* Combat Patrol pages: the Primary Mission's ways to score (text left, VP right) and the list of units the force is made of. */
+.fv-pm-scores { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.fv-pm-score { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
+.fv-pm-score .fv-rich { min-width: 0; }
+.fv-pm-score .fv-rich p { margin: 0; }
+.fv-pm-vp { flex: none; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
+.fp-unitlist { display: flex; flex-direction: column; gap: 8px; }
+.fp-unitrow { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); color: var(--text); font: inherit; cursor: pointer; }
+.fp-unitrow:hover { border-color: var(--border-strong); background: var(--panel-2); }
+.fp-unitcount { flex: none; min-width: 24px; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
+.fp-unitname { flex: 1; min-width: 0; font-weight: 600; }
+.fp-unitmodels { flex: none; font-size: 15px; color: var(--text-2); }
 .fv-panel-head { font-size: 18px; color: var(--text-2); padding-bottom: 6px; margin-bottom: 10px; border-bottom: 1px solid var(--border-strong); }
 /* Stat and weapon tables: 24px more room per column (when the screen has it) on a slightly lighter box. */
 .fv-stats { display: grid; grid-template-columns: repeat(6, 84px); row-gap: 6px; padding: 12px 16px; border-radius: var(--radius); background: rgba(255,255,255,.035); border: 1px solid var(--border); width: fit-content; max-width: 100%; }
@@ -309,8 +321,12 @@ a.btn { text-decoration: none; color: var(--text); }
 /* Keywords as outlined tags, starting under the weapon's name (same corner rounding as the faction buttons). */
 .fv-kws { display: flex; flex-wrap: wrap; gap: 4px 6px; }
 .fv-weapons .fv-wkw.fv-kws { grid-column: 1 / -1; padding: 4px 0 10px; }
-.fv-kw { display: inline-block; font-size: 11.5px; line-height: 1.5; color: var(--kw-t, var(--text-2)); padding: 1px 8px; border: 1px solid var(--kw-b, var(--border-strong)); border-radius: var(--radius); white-space: nowrap; }
+/* Keyword tags are 14px on every screen. text-box trims the line box to the capitals' top and the baseline, so the
+   6px above and below the text look the same; without trimming, the font's built-in space below the baseline makes the
+   bottom look deeper. Browsers that can't trim keep the old 1px padding, so the tags don't grow taller there. */
+.fv-kw { display: inline-block; font-size: 14px; line-height: 1.5; text-box: trim-both cap alphabetic; color: var(--kw-t, var(--text-2)); padding: 6px 8px; border: 1px solid var(--kw-b, var(--border-strong)); border-radius: var(--radius); white-space: nowrap; }
 .fv-kw.lb-buffkw { color: #64aaff; border-color: rgba(100,170,255,.45); }
+@supports not (text-box: trim-both cap alphabetic) { .fv-kw { padding-top: 1px; padding-bottom: 1px; } }
 
 /* Abilities: name in its own column so it's easy to find, rules text aligned beside it. */
 .fv-panel { container-type: inline-size; }
@@ -322,7 +338,7 @@ a.btn { text-decoration: none; color: var(--text); }
   .fv-stats.named > span:first-child { display: none; }
   .fv-weapons.ranged { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .fv-weapons.melee { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .fv-weapons > span:empty:not(.fv-wsep) { display: none; }
+  .fv-weapons > span:empty, .fv-weapons .fv-wprofiles > span:empty { display: none; }
   .fv-weapons > .fv-wh:first-child, .fv-weapons .fv-wname, .fv-weapons .fv-wkw { grid-column: 1 / -1; }
 
 }
@@ -330,6 +346,8 @@ a.btn { text-decoration: none; color: var(--text); }
 /* Detachment rule entries have no name column, so their text takes the full width. */
 .fv-ab.fv-ab-solo { grid-template-columns: minmax(0, 1fr); }
 .fv-ab + .fv-ab { border-top: 1px solid var(--border); }
+/* Items that follow a section's own text (the Plagues under Afflicted's paragraph) are divided from it by the same line as they are from each other. */
+.fv-rich + .fv-ab { border-top: 1px solid var(--border); margin-top: 12px; }
 .fv-ab:first-child { padding-top: 2px; }
 .fv-ab:last-child { padding-bottom: 2px; }
 .fv-ab-name { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.35; }
@@ -356,7 +374,7 @@ a.btn { text-decoration: none; color: var(--text); }
   /* Weapons: name on its own line, values in equal columns beneath */
   .fv-weapons.ranged { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .fv-weapons.melee { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .fv-weapons > span:empty:not(.fv-wsep) { display: none; }
+  .fv-weapons > span:empty, .fv-weapons .fv-wprofiles > span:empty { display: none; }
   .fv-weapons > .fv-wh:first-child, .fv-wname, .fv-wkw { grid-column: 1 / -1; }
 
   .fv-wkw { padding-bottom: 10px; }
@@ -451,6 +469,28 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .pk-name { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pk-meta { font-size: 15px; color: var(--text-2); }
 .pk-get { flex: none; font-size: 16px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+/* While a Game Pack downloads, the row's trailing label becomes a fixed-width status line over a bar, so the row keeps
+   its size whatever the count says. The fill's width is --p (a percentage, set in packs.js) and eases to each new value. */
+.pk-get.pk-progress { width: 176px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600; color: var(--text-2); }
+.pk-progress .pk-count { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk-progress .pk-bar { display: block; height: 6px; border-radius: 999px; background: var(--control); overflow: hidden; }
+.pk-progress .pk-fill { display: block; height: 100%; width: calc(var(--p, 0) * 1%); border-radius: 999px; background: var(--accent); transition: width 1.2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .pk-progress .pk-fill { transition: none; } }
+/* On a phone there isn't room beside the name for 176px: the status drops under it and spans the row, so the row changes
+   size once when the download starts and not again as the count changes. */
+@media (max-width: 760px) {
+  .pk-head:has(.pk-progress) { flex-wrap: wrap; }
+  .pk-get.pk-progress { width: 100%; flex: 1 0 100%; }
+}
+/* The box that shows an update's progress when it was started from a Game Pack's menu: it floats at the bottom of the Game
+   Packs screen (.view is its positioning box), 80% of that screen's width and centred, with the same status line and bar. */
+.pk-float { position: absolute; left: 10%; bottom: 18px; width: 80%; z-index: 40; display: flex; flex-direction: column; gap: 32px;
+  padding: 12px 14px; background: var(--panel); border: 1px solid var(--border-strong); border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0,0,0,.4); font-size: 15px; font-weight: 600; color: var(--text); }
+/* One box: the bar on top, a 32px gap, then the line saying what is being downloaded (the markup has the text first, as in a row's corner). */
+.pk-float .pk-bar { order: 1; }
+.pk-float .pk-count { order: 2; }
+@media (max-width: 1279px), (pointer: coarse) and (max-width: 1400px) { .pk-float { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); } }
 .pk-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: 2px 7px; border-radius: var(--radius); background: var(--control); color: var(--text-2); }
 .pk-tag-new { background: var(--accent-soft); color: var(--accent); }
 /* Bundles stacked on the catalog sheet: a divider between one bundle's row and the next. */
@@ -517,14 +557,20 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fv-ab-ref { display: block; font-size: 15px; font-weight: 400; color: var(--text-3); margin-top: 2px; }
 /* Factions page: list on the left (30%), the selected item on the right (70%) */
 .fp-host { flex: 1; min-height: 0; }
-/* Swipe or tap back (a finger, a trackpad, or the ‹ Back button): the old screen slides out to the
-   right, the new one slides in from the left — the same transition iOS uses for back navigation. */
-.fp-host.fp-leaving { animation: fpSlideOut .15s ease-in forwards; }
-.fp-host.fp-entering { animation: fpSlideIn .18s ease-out; }
-@keyframes fpSlideOut { to { transform: translateX(32px); opacity: 0; } }
-@keyframes fpSlideIn { from { transform: translateX(-28px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+/* Screen changes inside Game Packs slide in the direction of travel, like iOS navigation. Opening something ("fwd"): the screen
+   you are on drifts left and fades while the new one arrives from the right. Going back (swipe, trackpad or the ‹ Back button):
+   the old one drifts right and the previous one returns from the left. The slide is short (140ms out, 240ms in) and only
+   moves 24px, so it reads as direction rather than as motion; the ease-out on the way in makes the new screen settle softly. */
+.fp-host.fp-leaving-fwd { animation: fpOutLeft .14s ease-in forwards; }
+.fp-host.fp-leaving-back { animation: fpOutRight .14s ease-in forwards; }
+.fp-host.fp-entering-fwd { animation: fpInRight .24s cubic-bezier(.2, .7, .2, 1); }
+.fp-host.fp-entering-back { animation: fpInLeft .24s cubic-bezier(.2, .7, .2, 1); }
+@keyframes fpOutLeft { to { transform: translateX(-24px); opacity: 0; } }
+@keyframes fpOutRight { to { transform: translateX(24px); opacity: 0; } }
+@keyframes fpInRight { from { transform: translateX(24px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fpInLeft { from { transform: translateX(-24px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .fp-host.fp-leaving, .fp-host.fp-entering { animation: none; }
+  .fp-host.fp-leaving-fwd, .fp-host.fp-leaving-back, .fp-host.fp-entering-fwd, .fp-host.fp-entering-back { animation: none; }
 }
 .fp-shell { display: grid; grid-template-columns: calc(30% + 30px) minmax(0, 1fr); height: 100%; min-height: 0; }
 .fp-left, .fp-right { overflow-y: auto; min-height: 0; min-width: 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
@@ -569,14 +615,39 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-grp .fp-grp { margin-left: 14px; margin-top: 8px; }
 .fp-grp .fp-grp > summary { padding: 3px 0 5px; }
 .fp-grp .fp-grp .lb-grp-title { font-weight: 600; font-size: .95em; opacity: .85; }
+/* A faction's list (.fp-fac-list) reads larger than the other lists, since its menus are what you find your way by: the top-level menus
+   (FAQs, Army Rules, Detachments, Datasheets, Crusade Rules) at 20px, the groups inside Datasheets at 18px, and the unit names
+   under those at 16px, set in from the group's edge by 24px so they read as belonging to it. */
+.fp-fac-list > .fp-grp > summary .lb-grp-title { font-size: 20px; }
+.fp-fac-list .fp-grp .fp-grp .lb-grp-title { font-size: 18px; }
+.fp-fac-list .fp-grp .fp-grp > .fp-items { padding-left: 24px; }
+.fp-fac-list .fp-grp .fp-grp .fp-item .fp-iname { font-size: 16px; }
+/* The faction list's three levels, in the words the app's owner uses for them: chapters (FAQs, Army Rules, Detachments, Datasheets, Crusade
+   Rules), submenus (the boxes under a chapter: Nurgle's Gift, Epic Characters, Boons of Nurgle) and subsubmenus (the boxes under a submenu:
+   a unit such as Plague Marines, or a rule's own sections such as Contagion Range). Submenus are 18px and 4px apart, subsubmenus 16px and
+   4px apart (the 4px is the lists' own gap), and 24px lies between the last subsubmenu box and whatever comes next, a submenu or a chapter.
+   A group's heading box keeps 8px of padding above and below its text. */
+.fp-fac-list > .fp-grp > .fp-items > .fp-item .fp-iname, .fp-fac-list > .fp-grp > .fp-items > .fp-detwrap > .fp-item .fp-iname { font-size: 18px; }
+.fp-fac-list .fp-grp .fp-grp > summary { padding: 8px 0; }
+.fp-fac-list .fp-grp .fp-grp { margin-top: 0; }
+.fp-fac-list .fp-subbox { font-size: 16px; }
+/* Under an open submenu its last box is 24px from the next one (4px list gap + 20px), or from the next chapter (10px + that chapter's own 10px margin + the 4px gap between chapters). */
+.fp-fac-list .fp-grp .fp-grp[open] + .fp-grp { margin-top: 20px; }
+.fp-fac-list .fp-grp .fp-grp[open]:last-child { margin-bottom: 10px; }
 /* Under a selected detachment: the arrow is indented 20px from its name box, and every gap in this block is 10px. */
 .fp-subs { display: flex; flex-direction: column; gap: 10px; padding: 6px 0 4px 20px; }
+/* In a faction's list the boxes under a selected item are 4px apart, with 24px below the last (4px list gap + 20px) before the next submenu,
+   or 10px before the next chapter (which adds its own 10px and the 4px gap between chapters). */
+.fp-fac-list .fp-subs { gap: 4px; padding: 4px 0 20px 20px; }
+.fp-fac-list .fp-detwrap:last-child > .fp-subs { padding-bottom: 10px; }
 .fp-subrow { display: flex; align-items: center; gap: 10px; }
 .fp-arrow { flex: none; width: 14px; height: 14px; color: var(--text-2); }
 .fp-arrow path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .fp-subbox { flex: 1; min-width: 0; display: block; text-align: left; font: 600 13px/1.3 var(--font); color: var(--text); padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); cursor: pointer; }
 .fp-subbox:hover { border-color: var(--border-strong); background: var(--panel-2); }
 .fp-subbox.on { border-color: var(--accent); background: var(--accent-soft); }
+/* A heading chosen under an army rule scrolls its block to the top of the column, with 16px of room above it (js/factions.js, armySectionsHTML). */
+[data-fp-secbox] { scroll-margin-top: 16px; }
 .fp-disp { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
 .fp-disp-sym { color: var(--accent); font-size: 16px; line-height: 1; }
 .fp-subbox > summary::-webkit-details-marker { display: none; }
@@ -661,7 +732,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-det .fp-uq-k { display: none; }
 .fp-det .fp-uq-v { color: #9fa0a1; }
 .fp-det .fp-uq-v::before { content: "◆ "; color: #9fa0a1; }
-.fp-det .fp-dp { color: var(--acc, #b8b8b9); border-color: var(--acc, #6e6e6f); font-size: 12px; }
+.fp-det .fp-dp { color: var(--acc, #b8b8b9); border-color: var(--acc, #6e6e6f); font-size: 14px; padding: 4px 8px; }
 .fp-dp { flex: none; font-size: 15px; font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; padding: 1px 7px; border: 1px solid var(--border-strong); border-radius: var(--radius); }
 /* The DP badge in the right panel's heading: same size as the heading, with a bigger box around it. */
 .fp-head h2 .fp-dp { color: var(--acc, var(--text-2)); border-color: var(--acc, var(--border-strong)); display: inline-flex; align-items: center; justify-content: center; text-align: center; line-height: 1; font-size: 16px; padding: 8px 11px; margin-left: auto; margin-right: 100px; }
@@ -710,8 +781,10 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
    bottom line. It sits in a slot 30px wider than it is tall, centred in that slot, so every symbol's centre lines up
    whatever its shape; a wide image can use the full slot width. */
 .fp-banner { --mark-gap: 5px; --mark-w: 131px; }   /* 101px tall on desktop + 30px */
-.fp-banner:has(> .fp-banner-mark) { padding-right: calc(30px + var(--mark-w) + 20px); }
-.fp-banner-mark { position: absolute; right: 30px; top: var(--mark-gap); bottom: calc(var(--mark-gap) + 2px); height: calc(100% - 2 * var(--mark-gap) - 2px); width: var(--mark-w); object-fit: contain; object-position: center; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--c1) 60%, transparent)); }
+/* The symbol sits 56px from the right edge on every screen and has 4px of padding above and below, which shrinks the
+   image inside its slot. The banner's text keeps clear of it by the same 56px plus the slot and a gap. */
+.fp-banner:has(> .fp-banner-mark) { padding-right: calc(56px + var(--mark-w) + 20px); }
+.fp-banner-mark { position: absolute; right: 56px; padding: 4px 0; top: var(--mark-gap); bottom: calc(var(--mark-gap) + 2px); height: calc(100% - 2 * var(--mark-gap) - 2px); width: var(--mark-w); object-fit: contain; object-position: center; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--c1) 60%, transparent)); }
 .fp-banner-text { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .fp-banner-kicker { font: 700 11px/1 var(--font); letter-spacing: .16em; text-transform: uppercase; color: #000; color: rgba(0, 0, 0, 0); }
 .fp-banner-name { font: 700 30px/1.05 Georgia, "Iowan Old Style", "Palatino Linotype", serif; letter-spacing: .01em; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.55); overflow-wrap: anywhere; }
@@ -723,8 +796,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
   .fp-banner-name { font-size: 24px; }
   .fp-banner-counts { font-size: 15px; }
   .fp-banner { --mark-w: 112px; }   /* 82px tall on phones + 30px */
-  .fp-banner:has(> .fp-banner-mark) { padding-right: calc(16px + var(--mark-w) + 12px); }
-  .fp-banner-mark { right: 16px; }
+  .fp-banner:has(> .fp-banner-mark) { padding-right: calc(56px + var(--mark-w) + 12px); }
 }
 
 /* Parts of an army rule ("[Name] Ability" rules) shown under it on datasheets. */
@@ -791,7 +863,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 
 /* Core abilities: tags styled like weapon keywords (same size, border and faction colours), each opening a popup. */
 .fv-core-tags { padding: 2px 0; }
-.fv-kw-btn { font: inherit; font-size: 11.5px; line-height: 1.5; background: transparent; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.fv-kw-btn { font: inherit; font-size: 14px; line-height: 1.5; background: transparent; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
 .fv-kw-btn:hover { background: color-mix(in srgb, var(--kw-b, var(--border-strong)) 22%, transparent); color: var(--text); }
 .fv-kw-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--kw-b, var(--border-strong)) 30%, transparent); color: var(--text); }
 .fv-kw-btn:focus-visible { outline: 2px solid var(--kw-b, var(--accent, #0a84ff)); outline-offset: 2px; }
@@ -827,8 +899,14 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fv-unsorted p { margin: 10px 0 8px; font-size: 15px; }
 .fv-unsorted-text { font-size: 15px; line-height: 1.6; color: var(--text-2); padding: 10px 12px; border: 1px dashed var(--border-strong); border-radius: var(--radius); user-select: text; }
 .fv-kmodel { color: var(--text); font-weight: 600; }
-/* A light line above and below the profiles of one weapon, when other weapons share the table. */
-.fv-weapons .fv-wsep { grid-column: 1 / -1; height: 0; border-top: 1px solid rgba(255,255,255,.10); margin: 6px 0; }
+/* A weapon with more than one profile: its name on a line of its own, then each profile indented behind a thin vertical
+   rule and led by the pointer arrow Wahapedia draws. The group and its profile list are subgrids, so the profiles' stats
+   stay in the table's own columns (lined up with the headings and with single weapons); the indent only widens the name
+   column. The arrow is a clipped box in the text colour rather than an image, so it follows the theme. */
+.fv-weapons .fv-wgroup, .fv-weapons .fv-wprofiles { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; row-gap: 4px; }
+.fv-weapons .fv-wbase { grid-column: 1 / -1; }
+.fv-weapons .fv-wprofiles { margin-left: 4px; padding-left: 16px; border-left: 2px solid var(--border); }
+.fv-wprofile .fv-warrow { flex: none; align-self: center; width: 24px; height: 8px; margin-right: 8px; background: var(--text); opacity: .85; clip-path: polygon(0 0, 85.7% 0, 100% 50%, 85.7% 100%, 0 100%); }
 
 /* ---------- Phones and tablets: boxed categories, bordered Back ---------- */
 @media (max-width: 1279px), (pointer: coarse) and (max-width: 1400px) {
@@ -904,7 +982,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
   .fp-unitbanner.compact .fp-banner-name { font-size: 19px; }
   .fp-unitbanner.compact .fp-bannerback { min-height: 30px; padding: 3px 12px; }
   .fp-unitbanner.compact { --mark-w: 72px; }
-  .fp-unitbanner.compact:has(> .fp-banner-mark) { padding-right: calc(16px + 72px + 12px); }
+  .fp-unitbanner.compact:has(> .fp-banner-mark) { padding-right: calc(56px + 72px + 12px); }
   .fp-unitbanner:has(> .fp-banner-mark) { transition: padding .28s ease; }
   #view-factions.fp-unitmode .fp-shell.show-detail .fp-right { padding-top: 14px; }
 }
@@ -943,7 +1021,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
   .lb-wtitle { min-height: 54px; display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; padding-right: 150px; font-size: 15px; }
   .lb-wopt > .lb-count { top: 6px; }
   .lb-wkws { padding-top: 2px; gap: 8px; }
-  .lb-wkws .fv-kw { font-size: 14px; line-height: 1.2; padding: 7px 12px; border-radius: var(--radius); min-height: 34px; display: inline-flex; align-items: center; }
+  .lb-wkws .fv-kw { font-size: 14px; line-height: 1.2; padding: 7px 8px; border-radius: var(--radius); min-height: 34px; display: inline-flex; align-items: center; }
   .lb-enhopt { grid-template-columns: 32px minmax(0, 1fr); }
 }
 
@@ -966,6 +1044,11 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fv-statrow.has-inv .fv-stats { column-gap: 11px; }
 .fv-statrow .fv-stats .lab { font-size: 15px; }
 .fv-statrow .fv-stats .val { font-size: 17px; font-weight: 600; }
+/* The line under M T Sv W Ld Oc matches the one under "Ranged Weapons" / "Melee Weapons" (.fv-wh): 1px --border-strong,
+   6px below the labels and 10px above the values. It's one full-width row rather than a border on each label, because the
+   stat grid's wider column gap would otherwise break it into dashes. The grid's 6px row gap gives the space above; the
+   4px margin tops up the space below to the weapon table's 10px (6px margin + 4px row gap). */
+.fv-stats .fv-ssep { grid-column: 1 / -1; height: 0; border-top: 1px solid var(--border-strong); margin-bottom: 4px; }
 .fv-invshield { flex: 0 0 auto; position: relative; width: 52px; height: 60px; margin: 0 auto; padding: 0 12px; box-sizing: content-box; display: grid; place-items: center; }
 .fv-invshield svg { position: absolute; inset: 0; margin: auto; width: 52px; height: 60px; fill: color-mix(in srgb, var(--kw-b, var(--accent)) 18%, transparent); stroke: var(--kw-b, var(--border-strong)); stroke-width: 2.2; }
 .fv-invshield span { position: relative; font: 700 17px/1 var(--font); color: var(--text); font-variant-numeric: tabular-nums; }
@@ -1011,7 +1094,7 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 
 /* 7.3: "Inv" over the save in the shield; hazard sign on army lists; weapon rows without options. */
 .fv-invshield span { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 14px; margin-top: -3px; }
-.fv-invshield small { font: 600 9px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
+.fv-invshield small { font: 600 12px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); }
 .lb-hazard { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; vertical-align: -3px; font-weight: 600; }
 .lb-wopt.fixed summary { padding-right: 70px !important; }
 @media (max-width: 1279px), (pointer: coarse) and (max-width: 1400px) { .lb-wopt.fixed .lb-wtitle { padding-right: 60px; } .lb-wopt.fixed > .lb-count { top: 16px; } }
@@ -1154,35 +1237,170 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .mc-table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
 .mc-table th, .mc-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
 .mc-table thead th { color: var(--text-2); font-weight: 600; background: var(--panel-2); }
+/* In the corner cell ("You / Opponent"), "You" labels the row headings under it, so it takes their colour; "/ Opponent" stays the column-heading grey. */
+.mc-table thead .mc-you { color: var(--text); }
 .mc-table tbody th { color: var(--text); background: var(--panel-2); }
 .mc-maps { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
 .mc-map { margin: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
 .mc-map figcaption { font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+/* Pictures from a Mission Pack workbook: Force Disposition and Deployment Card Key icons sit beside their name
+   (the icons are small and square), and a recommended terrain layout fills its card like a deployment map does. */
+.mc-icon { flex: none; width: 40px; height: 40px; object-fit: contain; align-self: center; }
+.mc-key > span { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mc-map > img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+/* Mission Pack screen is built on the Core Rules reader's frame (.rv-shell, .rv-list, .rv-read - see "A rules document" below), so
+   its toolbar, section boxes, page title and padding come from there. What that frame styles through .fp-text, this does for the
+   cards: reading text 18px with 1.6 line height, cards 14px apart, card and step titles a step above the text. Tags, labels and
+   VP badges keep their own sizes. The !important matches the one on .mc-drawn/.mc-note above. */
+.mp-text { display: flex; flex-direction: column; gap: 14px; font-size: 18px; line-height: 1.6; }
+.mp-text .mc p, .mp-text .mc-row, .mp-text .mc-steps p, .mp-text .mc-faq p, .mp-text .mc-intro, .mp-text .mc-when, .mp-text .mc-table,
+.mp-text .mc .mc-flavour, .mp-text .mc .mc-intro { font-size: 18px; line-height: 1.6; }
+.mp-text .mc-drawn, .mp-text .mc-note { font-size: 18px !important; }
+/* The line above the Force Dispositions table is set to 16px, a step above the 15px secondary text. */
+.mp-text > .mc-hint { font-size: 16px; }
+.mp-text .mc > header h3 { font-size: 22px; }
+.mp-text .mc-step-h { font-size: 20px; }
+/* In the compact layout the reading pane is narrow (the section list takes half a tablet), so the larger text would be squeezed
+   into a thin column beside its VP badges; the badges drop below it instead. */
+@media (max-width: 1279px), (pointer: coarse) and (max-width: 1400px) {
+  .mp-text .mc-row { flex-wrap: wrap; row-gap: 6px; }
+  .mp-text .mc-row > span:first-child { flex: 1 1 100%; }
+}
 .mc-faq { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
 .mc-faq p { margin: 0; font-size: 14px; line-height: 1.5; }
 .fv-flavour { margin: 0 0 8px; font-style: italic; color: var(--text-2); font-size: 15px; }
+/* An errata note under an entry's text (an enhancement): set off with a rule above and a small label, like the other notes in a panel. */
+.fv-errata { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.fv-errata-k { display: block; margin-bottom: 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+/* The FAQs: a grid of two columns shared by every row - the first just wide enough for "Q:" or "A:", the second the text, 36px apart.
+   A question sits on a box the colour of the sidebar, running across both columns (24px above and below, 16px at the sides); its answer
+   has the same padding without the box, so the letters line up. Rows take the columns from the grid (subgrid). */
+.fv-faq { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 36px; }
+.fv-faq-q, .fv-faq-a { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; padding: 24px 16px; align-items: baseline; }
+.fv-faq-q { background: var(--sidebar); border-radius: var(--radius); }
+.fv-faq-q .fv-rich { font-weight: 600; }
+/* The space from the bottom of an answer row (its own 24px padding included) to the top of the next question's box is 36px. It was 0,
+   outside the 36-51px band that would have made it 52px, so it is 36px. */
+.fv-faq-a + .fv-faq-q { margin-top: 36px; }
+.fv-faq-k { font-size: 16px; font-weight: 700; color: var(--text); }
+/* A keyword inside FAQ text: the datasheet keyword button in the faction's colour, without its box, sized to sit in a line of text. Underlined on hover/open so it still reads as tappable. */
+.fv-kw-inline { --kw-t: var(--acc, var(--accent)); --kw-b: var(--acc, var(--accent)); font-size: inherit; font-weight: 600; line-height: 1.3; padding: 0; border: 0; border-radius: 0; background: none; white-space: normal; vertical-align: baseline; text-box: normal; }
+.fv-kw-inline:hover, .fv-kw-inline[aria-expanded="true"] { background: none; text-decoration: underline; }
+.fv-faq-a .fv-faq-k { color: var(--red); }
 
-/* ---------- A Game Pack's sections screen: titled columns that reflow with the width of the screen ---------- */
-/* Wide: Core Rules | Mission Packs (+ Dominatus) | Event Companions, three across, and the factions three across
-   below them. Medium: two columns (Event Companion + Teams on the left, Doubles on the right). Narrow: one. */
+/* ---------- A Game Pack's sections screen: titled groups stacked down the screen, boxes four to a row ---------- */
+/* Core Rules, Chapter Approved, The Maelstrom, Crusade Mission Packs, any others, then Factions. Each group's boxes sit four
+   across (10px between rows, 20px between boxes), then two, then one as the screen narrows. Titles are 16px and the box
+   icons and faction marks 48px here so four fit side by side; the Library's own boxes keep their sizes. */
 .fp-bundle-sections { container: bsec / inline-size; }
-.bs-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 20px; align-items: start; }
-.fp-faccards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 20px; }
+.bs-groups { display: flex; flex-direction: column; gap: 18px; }
+.fp-faccards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 20px; }
 .fp-faccards .fp-empty { grid-column: 1 / -1; }
 .bs-col[hidden] { display: none !important; }
-.bs-cols .lib-card, .fp-faccards .lib-card { padding-right: 22px; }
+.fp-faccards .lib-card { padding-right: 22px; }
+.fp-faccards .lib-name, .fp-faccards .lib-core .lib-name { font-size: 16px; }
+.fp-faccards .lib-mark { width: 48px; height: 48px; }
 @container bsec (max-width: 900px) {
-  .bs-cols, .fp-faccards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bs-comp, .bs-comp > .lib-cards { display: contents; }
-  .bs-comp > .group-title { grid-column: 1 / -1; margin-top: 6px; }
+  .fp-faccards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container bsec (max-width: 600px) {
-  .bs-cols, .fp-faccards { grid-template-columns: minmax(0, 1fr); }
+  .fp-faccards { grid-template-columns: minmax(0, 1fr); }
 }
-/* Kill Team's top row is four columns (Core Rules, Updates, FAQs, Expansions): four across, then two, then one as the space narrows. */
-.bs-cols.bs-kt { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@container bsec (max-width: 900px) { .bs-cols.bs-kt { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@container bsec (max-width: 600px) { .bs-cols.bs-kt { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Pack Contents, Warhammer 40,000: one search bar and two sides (js/factions.js, packScreen "armies") ---------- */
+/* Rules and Missions | Armies switch and the search sit in one row; below it a list on the left and the chosen thing on the right.
+   Armies: the Imperium / Chaos / Xenos list, and on the right a "Combat Patrol" then a "Codex" heading (chapter size, underlined
+   the full width) with a full-width box under each. Rules and Missions: the sections as a jump list, each a heading with its boxes. */
+.fp-packscreen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.fp-packscreen { overflow-x: clip; }
+.fp-pk-top { display: flex; align-items: center; gap: 12px; flex: none; padding: 14px 24px; }
+.fp-pk-top .segmented { flex: none; flex-wrap: nowrap; }
+.fp-pk-top .segmented button { white-space: nowrap; }
+.fp-pk-search { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--control); }
+.fp-pk-search:focus-within { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
+.fp-pk-search > svg { flex: none; color: var(--text-3); }
+.fp-pk-search input { flex: 1; min-width: 0; border: 0; padding: 0; background: transparent; outline: 0; }
+/* The chosen army as a token inside the box, with a × to clear it. */
+.fp-pk-chip { display: inline-flex; align-items: center; gap: 4px; flex: none; max-width: 60%; height: 28px; padding: 0 4px 0 10px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent-soft); font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fp-pk-chip button { flex: none; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-2); line-height: 1; }
+.fp-pk-chip button:hover { background: var(--control-hover); color: var(--text); }
+.fp-pk-body { flex: 1; min-height: 0; display: flex; border-top: 1px solid var(--border); }
+.fp-pk-left { flex: none; width: 310px; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--border); }
+.fp-pk-tabs { margin: 14px 14px 8px; }
+.fp-pk-list { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px 14px; display: flex; flex-direction: column; gap: 2px; overscroll-behavior: contain; }
+.fp-pk-row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--radius); background: transparent; color: var(--text); font-size: 14px; text-align: left; }
+.fp-pk-row:hover { background: var(--panel); }
+.fp-pk-row.on { background: var(--panel-2); font-weight: 600; }
+.fp-pk-row[hidden] { display: none; }
+.fp-pk-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The army's symbol sits inside its colour swatch so the list reads at a glance; the swatch glows in the faction colour like the banner and card marks, and a faint dark edge keeps pale symbols readable on a light swatch (e.g. Imperial Fists yellow). */
+.fp-pk-sw { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius); background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: 0 0 10px color-mix(in srgb, var(--c1) 55%, transparent); }
+.fp-pk-sw img { width: 24px; height: 24px; object-fit: contain; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .6)) drop-shadow(0 0 6px color-mix(in srgb, var(--c1) 70%, transparent)); }
+.fp-pk-name { min-width: 0; overflow-wrap: anywhere; }
+.fp-pk-count { margin-left: auto; flex: none; padding: 2px 8px; border-radius: 999px; background: var(--control); color: var(--text-2); font-size: 11px; font-weight: 700; }
+.fp-pk-right { flex: 1; min-width: 0; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 24px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+/* Sliding pill behind the selected button of the Rules and Missions | Armies switch and the Imperium | Chaos | Xenos tabs (placePills in
+   factions.js). The pill is absolutely placed from variables set in JS; the buttons sit above it, and their own selected fill is
+   dropped once the pill exists so there is only one highlight. */
+.fp-pk-top .segmented, .fp-pk-tabs { position: relative; }
+.fp-pk-top .segmented > button, .fp-pk-tabs > .set-tab { position: relative; z-index: 1; }
+.fp-pill { position: absolute; left: 0; top: 0; z-index: 0; width: var(--pw); height: var(--ph); transform: translate(var(--px), var(--py)); border-radius: var(--radius); pointer-events: none; }
+.fp-pk-top .segmented .fp-pill { background: #636366; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.fp-pk-tabs .fp-pill { background: var(--panel); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.fp-pill-go { transition: transform var(--pd, .28s) cubic-bezier(.2, .7, .2, 1), width var(--pd, .28s) cubic-bezier(.2, .7, .2, 1); }
+.fp-pk-top .segmented.has-pill > button[aria-pressed="true"], .fp-pk-tabs.has-pill > .set-tab.on { background: transparent; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .fp-pill-go { transition: none; } }
+/* Short entrances inside the Pack Contents screen (played from playPackIn): a change of side or of faction group slides in from the direction the pill travelled (36px, 0.28s, the same length as the pill's glide), and a different army rises into the right pane. The screen clips the sideways travel so nothing spills out. */
+.fp-pk-in-left { animation: fpPkInLeft .28s cubic-bezier(.2, .7, .2, 1); }
+.fp-pk-in-right { animation: fpPkInRight .28s cubic-bezier(.2, .7, .2, 1); }
+/* The content that is leaving slides out the opposite way to the pill ("out-left" travels left) before the screen changes (slidePack). */
+.fp-pk-out-left { animation: fpPkOutLeft .13s ease-in forwards; }
+.fp-pk-out-right { animation: fpPkOutRight .13s ease-in forwards; }
+@keyframes fpPkOutLeft { to { transform: translateX(-36px); opacity: 0; } }
+@keyframes fpPkOutRight { to { transform: translateX(36px); opacity: 0; } }
+.fp-pk-in-up { animation: fpPkInUp .2s ease-out; }
+.fp-pk-in-fade { animation: fpPkInFade .2s ease-out; }
+@keyframes fpPkInLeft { from { transform: translateX(-36px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fpPkInRight { from { transform: translateX(36px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fpPkInUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes fpPkInFade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .fp-pk-in-left, .fp-pk-in-right, .fp-pk-in-up, .fp-pk-in-fade, .fp-pk-out-left, .fp-pk-out-right { animation: none; }
+}
+.fp-pk-army { display: flex; flex-direction: column; gap: 24px; }
+/* Spare room under the last Rules and Missions section so any section can be scrolled to 24px from the top; its height is set when a section is picked. The -24px cancels the pane's row gap, so it adds nothing until it grows. */
+/* Rules and Missions sections sit 16px from the top of the panel, at rest and after a jump (the Armies side keeps its 24px). */
+.fp-packscreen[data-pkmode="rules"] .fp-pk-right { padding-top: 16px; }
+.fp-pk-tail { flex: none; height: 0; margin-top: -24px; }
+.fp-csec { display: flex; flex-direction: column; gap: 8px; }
+.fp-csec[hidden], .fp-pk-army[hidden] { display: none; }
+.fp-chead { margin: 0; padding-bottom: 6px; font-size: 20px; font-weight: 600; line-height: 1.3; border-bottom: 1px solid var(--border-strong); }
+.fp-stack { display: flex; flex-direction: column; gap: 10px; }
+.fp-stack .lib-card { width: 100%; padding-right: 14px; cursor: pointer; }
+.fp-stack .lib-card[hidden] { display: none; }
+.fp-stack .lib-name { font-size: 16px; }
+.fp-stack .lib-meta { color: var(--text-2); opacity: 1; }
+.fp-stack .lib-mark { width: 48px; height: 48px; }
+.fp-chev { flex: none; margin-left: auto; display: grid; place-items: center; color: var(--text-3); }
+.fp-chev svg { width: 18px; height: 18px; }
+@media (max-width: 1279px), (pointer: coarse) and (max-width: 1400px) {
+  .fp-pk-left { width: 260px; }
+  .fp-pk-top .segmented button, .fp-pk-chip button { min-height: 44px; }
+  .fp-pk-search { height: 44px; }
+}
+@media (max-width: 760px) {
+  .fp-pk-top { flex-wrap: wrap; padding: 12px 16px; }
+  .fp-pk-top .segmented { width: 100%; }
+  .fp-pk-top .segmented button { flex: 1; }
+  .fp-pk-body { flex-direction: column; }
+  /* The list becomes one row to swipe along, so the boxes keep nearly the whole screen. */
+  .fp-pk-left { flex: none; width: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+  .fp-pk-tabs { margin: 12px 16px 4px; }
+  .fp-pk-list { flex: none; flex-direction: row; gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 8px 16px 12px; }
+  .fp-pk-row { flex: none; border: 1px solid var(--border); background: var(--panel); }
+  .fp-pk-row.on { border-color: var(--accent); background: var(--accent-soft); }
+  .fp-pk-right { padding: 24px 16px 16px; /* 24px above the first heading on phones too, matching where a picked section lands */ }
+}
 
 /* ---------- Battle maps: every map, deployment or terrain, in the same frame, cropped to the board (js/map-crop.js) ---------- */
 .map-frame { width: 100%; max-width: 520px; margin: 0 auto; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--radius); background: #fff; }
@@ -1456,6 +1674,57 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-text .rf-seq-cond p + p { margin-top: 6px; }
 .fp-text .rf-seq-result { flex: 0 0 auto; padding: 4px 10px; border-radius: var(--radius); font-weight: 800; font-size: 12px;
   letter-spacing: .03em; text-align: center; color: #fff; white-space: nowrap; }
+/* Tables and datasheets of the Chapter Approved / Maelstrom / Crusade pages (converter blocks.py): a table is a box with a title bar,
+   a header row and rows; a datasheet is a box with its name, the stat line in a row of boxes, then its parts. The box edge is the
+   Q/A and sequence boxes' own (1px --border, --radius); labels are the small caps used for tags. */
+.fp-text .rf-table-box, .fp-text .rf-sheet { border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); overflow: hidden; margin: 10px 0 16px; }
+.fp-text .rf-table-title { padding: 10px 12px; background: var(--panel-2); border-bottom: 1px solid var(--border); font-size: 15px; font-weight: 600; color: var(--text-2); }
+.fp-text .rf-table-title p, .fp-text .rf-table p, .fp-text .rf-sheet-body .rf-sheet-kv p { margin: 0; }
+.fp-text .rf-table p + p { margin-top: 6px; }
+.fp-text .rf-table-scroll { overflow-x: auto; }
+.fp-text .rf-table { width: 100%; border-collapse: collapse; }
+.fp-text .rf-table th, .fp-text .rf-table td { padding: 10px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--border); }
+.fp-text .rf-table tr:first-child > th, .fp-text .rf-table tr:first-child > td { border-top: 0; }
+.fp-text .rf-table thead th { background: var(--panel-2); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--text-2); vertical-align: middle; }
+.fp-text .rf-table thead th p, .fp-text .rf-table thead th strong { font-size: 11px; font-weight: 700; line-height: 1.4; }
+.fp-text .rf-table.rf-short th:not(:first-child), .fp-text .rf-table.rf-short td:not(:first-child) { width: 1%; white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; }
+.fp-text .rf-table .rf-die { width: 24px; height: 24px; vertical-align: middle; }
+/* A Crusade world (Death Guard's Hive World, Agri World, Forge World) as Wahapedia draws it: a title bar over a table whose rows are a label
+   and a row of boxes, the filled ones being the value. The bar takes the faction's colour where there is one (--acc, set on a faction's
+   screens) and the panel colour elsewhere; it sits flush on the table, which loses its top margin and rounded top corners. */
+.fp-text .rf-bar { margin: 10px 0 0; padding: 8px 14px; font-size: 16px; font-weight: 700; color: var(--text); background: color-mix(in srgb, var(--acc, var(--border-strong)) 45%, var(--sidebar)); border: 1px solid var(--border); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; }
+.fp-text .rf-bar + .rf-table-box { margin-top: 0; border-radius: 0 0 var(--radius) var(--radius); }
+.fp-text .rf-pips { display: inline-flex; gap: 4px; vertical-align: middle; }
+.fp-text .rf-pips i { width: 28px; height: 14px; border-radius: var(--radius); background: var(--control); border: 1px solid var(--border-strong); }
+.fp-text .rf-pips i.on { background: var(--acc, var(--text-2)); border-color: var(--acc, var(--text-2)); }
+.fp-text .rf-table td:has(> .rf-pips) { white-space: nowrap; }
+/* A weapon's keyword tags (the datasheet's .fv-kw) sit under its name. */
+.fp-text .rf-table .rf-wkws { margin-top: 6px; }
+/* the reader's own paragraph spacing (.rv-read .fp-text p) is for running text; inside a table box or a sheet's key/value rows it would
+   leave a gap under every cell */
+.rv-read .fp-text .rf-table p, .rv-read .fp-text .rf-table-title p, .rv-read .fp-text .rf-sheet-kv p { margin: 0; }
+.rv-read .fp-text .rf-table p + p { margin-top: 6px; }
+.rv-read .fp-text .rf-table ul { margin: 0; padding-left: 18px; }
+/* a weapons table has seven columns: on a phone the number columns are 15px and tight so all of them fit beside the name */
+@media (max-width: 760px) {
+  .fp-text .rf-table.rf-short th:not(:first-child), .fp-text .rf-table.rf-short td:not(:first-child) { padding-left: 4px; padding-right: 4px; font-size: 15px; }
+  .fp-text .rf-table.rf-short td:first-child, .fp-text .rf-table.rf-short th:first-child { min-width: 112px; padding-right: 6px; }
+}
+.fp-text .rf-cellimg { display: block; max-width: 56px; height: auto; }
+.fp-text .rf-sheet-name { padding: 10px 14px; background: var(--panel-2); border-bottom: 1px solid var(--border); font-size: 20px; font-weight: 700; }
+.fp-text .rf-sheet-stats { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+.fp-text .rf-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 56px; padding: 8px 10px; background: var(--control); border: 1px solid var(--border-strong); border-radius: var(--radius); }
+.fp-text .rf-stat-inv { border-color: var(--accent); background: var(--accent-soft); }
+.fp-text .rf-stat-l, .fp-text .rf-kv-k { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--text-2); }
+.fp-text .rf-stat-v { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fp-text .rf-sheet-body { padding: 4px 14px 14px; }
+.fp-text .rf-sheet-body > p { margin: 0 0 .6em; }
+.fp-text .rf-sheet-body .rf-table-box { margin: 8px 0 0; }
+.fp-text .rf-sheet-h { margin: 14px 0 6px; font-size: 15px; font-weight: 600; color: var(--text-2); }
+.fp-text .rf-sheet-kv > div { display: flex; gap: 12px; padding: 4px 0; align-items: baseline; }
+.fp-text .rf-sheet-kv .rf-kv-k { flex: 0 0 150px; }
+.fp-text .rf-sheet-kw { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; border-top: 1px solid var(--border); font-size: 15px; color: var(--text-2); }
+.fp-text .rf-sheet-kw .rf-kv-k { margin-right: 8px; }
 .fp-text .rf-seq-row.rf-seq-ok .rf-seq-result { background: #1fa34a; }
 .fp-text .rf-seq-row.rf-seq-fail .rf-seq-result { background: #e23b2e; }
 .rf-die { width: 13px; height: 13px; vertical-align: -2px; margin: 0 1px; color: var(--text-2, var(--text)); }
@@ -1552,6 +1821,8 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
    rules column (a few long names wrap there). */
 .fp-left.rv-list { flex: 0 0 min(530px, 50%); padding: 0 0 40px; gap: 0; }
 .rv-list .fp-search-wrap { position: sticky; top: 0; z-index: 1; flex: none; padding: 12px 12px 8px; background: var(--bg); border: 0; }
+/* A list with no search bar above it (a Mission Pack's sections) gets the bar's top room, so its first box clears the toolbar. */
+.rv-list > .rv-chapters:first-child { padding-top: 12px; }
 .rv-chapters { display: flex; flex-direction: column; padding: 0 8px; }
 .rv-chbtn, .subchapter { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-radius: var(--radius); background: none; color: var(--text); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 .rv-chbtn { min-height: 36px; padding: 8px 10px; font-weight: 600; }
@@ -1560,6 +1831,14 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-chnum { flex: none; min-width: 20px; color: var(--accent); font-variant-numeric: tabular-nums; }
 .rv-chnum:empty { display: none; }
 .rv-name, .chapters { flex: 1; min-width: 0; }
+/* Section, chapter and subchapter text sits in the exact middle of its button. A line box centres the font's ascent and descent,
+   not the letters, so the glyphs sat 1-3px off (and by different amounts per size and font). text-box trims the box to the
+   cap height and baseline, so flex centring centres what you see. The trim shrinks each button, so the heights they had
+   before (padding plus a 1.45 line) are kept as min-heights. Browsers without text-box keep the old look. */
+.rv-name, .chapters, .rv-chnum, .rv-num { text-box: trim-both cap alphabetic; }
+.rv-chbtn.section-title { min-height: 54px; }
+.rv-chbtn:has(> .chapters) { min-height: 45px; }
+.subchapter { min-height: 38px; }
 /* Contents sizes, set by eye: sections 22px, chapters 20px, subchapters 18px, so each level reads a step down. */
 .chapters { font-size: 20px; }
 .rv-chev { flex: none; font-size: 17px; color: var(--text-3); transition: transform .2s ease; }
@@ -1574,7 +1853,19 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-group .rv-ch .rv-chbtn { font-weight: 500; }
 .rv-group.open > .rv-chbtn .rv-chev { transform: rotate(90deg); }
 .rv-group.open > .rv-fold { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition: grid-template-rows .3s ease, opacity .3s ease; }
+/* 8px between a section's box and the first chapter under it. It is a margin on the first child, not padding on the fold: the
+   fold is clipped to nothing when shut, and padding would keep a gap open there. */
 .rv-group > .rv-fold > .rv-foldin { padding-left: 8px; }
+.rv-group > .rv-fold > .rv-foldin > :first-child { margin-top: 8px; }
+/* Subchapters: 4px between one button and the next, and 8px between the first and the chapter button it unfolds from. */
+.rv-ch > .rv-fold > .rv-foldin { display: flex; flex-direction: column; gap: 4px; }
+.rv-ch > .rv-fold > .rv-foldin > :first-child { margin-top: 8px; }
+/* 16px between an open chapter's last subchapter and the next title below it. Where that title is a box the list already
+   spaces 8px away (the next section's box, or the next box in a contents made only of boxes), the margin is 8px, so the
+   total is the same 16px. It is a margin on the last child so the shut fold, which clips it, takes up no room. */
+.rv-ch > .rv-fold > .rv-foldin > :last-child { margin-bottom: 16px; }
+.rv-chapters > .rv-ch > .rv-fold > .rv-foldin > :last-child,
+.rv-group > .rv-fold > .rv-foldin > .rv-ch:last-child > .rv-fold > .rv-foldin > :last-child { margin-bottom: 8px; }
 .rv-chapters:not(.searching) .rv-group:not(.open) .rv-fold { visibility: hidden; }
 .rv-group[hidden] { display: none; }
 .rv-ch.open .rv-chev { transform: rotate(90deg); }
@@ -1588,23 +1879,41 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-num { flex: none; font-size: 14px; font-weight: 700; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .rv-part { padding: 8px 10px 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .rv-shell .fp-right.rv-read { flex: 1 1 0; padding: 24px 32px 48px; }
+/* The same picture layout is used inside a faction's army rule (.fv-figs, see armySectionsHTML in js/factions.js), so its diagrams sit
+   beside their text the way Core Rules' do. */
 /* A rule's pictures show at 85% of the room they have (and never more than 85% of their own size). */
-.rv-read .fp-text img.fp-img.rv-pic, .rv-side .fp-text img.fp-img.rv-pic { width: calc(min(var(--nw), 100%) * .85 * var(--sc, 1)); }
+:is(.rv-read, .fv-figs) .fp-text img.fp-img.rv-pic, .rv-side .fp-text img.fp-img.rv-pic { width: calc(min(var(--nw), 100%) * .85 * var(--sc, 1)); }
 /* A rule's picture sits to the right of its text when the reading pane is wide enough for both (the container query
    measures the pane, so opening the linked-rule panel stacks them again). The title is outside the grid, so its underline
    runs across both. A dividing line runs down the middle of the pane, with the text 32px (the pane's own side padding)
    short of it. The picture is centred between the line and the pane's edge: the column's 32px left padding matches the
    pane's right padding, so centring it in what's left does that. Its width, 85% of the column plus 20px, keeps it the
    size it was when its column hugged it. The second row takes up the height of a tall picture, which keeps the text from being spread down the left column. */
-.rv-read .rv-fig { container-type: inline-size; }
+:is(.rv-read, .fv-figs) .rv-fig { container-type: inline-size; }
 @container (min-width: 560px) {
-  .rv-read .rv-fig:not(.rv-fig-small) .rv-fig-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
-  .rv-read .rv-fig:not(.rv-fig-small) .rv-fig-grid > * { grid-column: 1; min-width: 0; padding-right: 32px; }
-  .rv-read .rv-fig:not(.rv-fig-small) .rv-fig-grid > .rv-fig-pic { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; padding: 0 0 0 32px; border-left: 1px solid rgba(255,255,255,.5); }
+  :is(.rv-read, .fv-figs) .rv-fig:not(.rv-fig-small):not(.rv-fig-wide) .rv-fig-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
+  :is(.rv-read, .fv-figs) .rv-fig:not(.rv-fig-small):not(.rv-fig-wide) .rv-fig-grid > * { grid-column: 1; min-width: 0; padding-right: 32px; }
+  :is(.rv-read, .fv-figs) .rv-fig:not(.rv-fig-small):not(.rv-fig-wide) .rv-fig-grid > .rv-fig-pic { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; padding: 0 0 0 32px; border-left: 1px solid rgba(255,255,255,.5); }
   /* 8px down, to meet the top of the lettering rather than the top of the line's box */
-  .rv-read .rv-fig:not(.rv-fig-small) .fp-text img.fp-img.rv-pic, .rv-read .fp-text .rv-fig:not(.rv-fig-small) .rv-fig-pic img.fp-img.rv-pic { width: calc(min(var(--nw), 85% + 20px) * var(--sc, 1)); margin: 8px auto 0; }
-  .rv-read .rv-sec .fp-text > .rv-fig:last-child:not(.rv-fig-small) .rv-fig-pic img.fp-img { margin-bottom: 0; }
+  :is(.rv-read, .fv-figs) .rv-fig:not(.rv-fig-small):not(.rv-fig-wide) .fp-text img.fp-img.rv-pic, :is(.rv-read, .fv-figs) .fp-text .rv-fig:not(.rv-fig-small):not(.rv-fig-wide) .rv-fig-pic img.fp-img.rv-pic { width: calc(min(var(--nw), 85% + 20px) * var(--sc, 1)); margin: 8px auto 0; }
+  .rv-read .rv-sec .fp-text > .rv-fig:last-child:not(.rv-fig-small):not(.rv-fig-wide) .rv-fig-pic img.fp-img { margin-bottom: 0; }
+  /* A picture with no text beside it (Death Guard's 2nd Battle Round diagram sits between two that have) takes the size of the pictures beside text:
+     85% of the right-hand column's content width plus 20px, which works out as 42.5% of the rule's width less 7px. */
+  /* It sits in the picture column like the others: that column's picture is centred between its 32px padding and the pane's right edge,
+     so its centre is 75% of the width plus 16px across, and the margin pulls its left edge back by half its own width. */
+  .fv-figs .fp-text > img.fp-img.rv-pic:not(.rv-wide) { --w: calc(min(var(--nw), 42.5% - 7px) * var(--sc, 1)); width: var(--w); display: block; margin: 8px 0 0 calc(75% + 16px - var(--w) / 2); }
 }
+/* A picture at least 1.5 times as wide as it is tall (a banner, a track, a table graphic) never goes in the right-hand column: it would be
+   squeezed to half the pane. Its rule keeps one column, text first, and the picture comes last, 16px under the text (the gap between
+   paragraphs), at the same size and centring a picture has on its own. The rule is set by the picture's natural size, so applyLayout
+   in js/rules-viewer.js adds .rv-wide to it and .rv-fig-wide to the rule. */
+.rv-fig-wide .rv-fig-grid { display: flex; flex-direction: column; gap: 16px; }
+.rv-fig-wide .rv-fig-grid > :empty { display: none; }
+.rv-fig-wide .rv-fig-grid > .rv-fig-pic { order: 1; }
+.rv-fig-wide .fp-text img.fp-img.rv-pic, .fp-text .rv-fig-wide .rv-fig-pic img.fp-img.rv-pic { margin: 0 auto; }
+/* Text straight under a picture that has no text beside it (the note under a series of pictures) is a paragraph's 16px away, not the 8px the
+   picture's own margin leaves. */
+:is(.rv-read, .fv-figs) .fp-text > img.fp-img.rv-pic + p { margin-top: 16px; }
 /* No reading-width cap: the rule fills the pane up to its own padding. With the linked-rule panel open the pane
    is narrower, and the text narrows with it. */
 .rv-read > * { width: 100%; }
@@ -1618,12 +1927,12 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .rv-read .fp-text p.rv-subhead { padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.5); }
 /* 36px from whatever is above to a title inside a rule. A block with a picture doesn't let margins through its edges,
    so there the space goes on the block, and its own last line and picture drop theirs to avoid adding to it. */
-.rv-read .fp-text p.rv-subhead, .rv-read .fp-text .rv-fig:has(> .rv-subhead),
+.rv-read .fp-text p.rv-subhead, :is(.rv-read, .fv-figs) .fp-text .rv-fig:has(> .rv-subhead),
 .rv-read .fp-text .rv-note:has(> .rv-subhead:first-child) { margin-top: 36px; }
-.rv-read .fp-text .rv-fig { margin-bottom: 16px; }
-.rv-read .fp-text .rv-fig .rv-fig-grid > :last-child > :last-child,
-.rv-read .fp-text .rv-fig .rv-fig-grid > :last-child > ul:last-child > li:last-child,
-.rv-read .fp-text .rv-fig .rv-fig-grid > .rv-fig-pic:has(+ :empty) img.fp-img { margin-bottom: 0; }
+:is(.rv-read, .fv-figs) .fp-text .rv-fig { margin-bottom: 16px; }
+:is(.rv-read, .fv-figs) .fp-text .rv-fig .rv-fig-grid > :last-child > :last-child,
+:is(.rv-read, .fv-figs) .fp-text .rv-fig .rv-fig-grid > :last-child > ul:last-child > li:last-child,
+:is(.rv-read, .fv-figs) .fp-text .rv-fig .rv-fig-grid > .rv-fig-pic:has(+ :empty) img.fp-img { margin-bottom: 0; }
 /* No extra space where nothing but a title is above: at the start of a rule or a boxed note, or straight under another title. */
 .rv-read .fp-text .rv-fig > p.rv-subhead,
 .rv-read .fp-text > p.rv-subhead:first-child, .rv-read .fp-text > .rv-fig:first-child,
@@ -1699,3 +2008,26 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 /* The Back button at the top of a screen, in all its forms: one size everywhere. Last in the file so it
    outranks the size each form sets for itself above. Battle's arrow-only back buttons aren't text and are left alone. */
 .toolbar .btn.plain[data-fp-home], .toolbar .btn.plain[data-pk-back], .fp-homelink, .fp-readback, .fp-bannerback, .lb-titleback { font-size: 16px; line-height: 1.6; }
+
+/* ---- Step 2: converter 1.13.x fields ---- */
+/* A stratagem's category (Strategic Ploy, Battle Tactic, Epic Deed, Wargear) as a tag after its name: the tag size from the type scale (11px / 700). */
+.fv-strat-type { display: inline-block; margin-left: 8px; padding: 2px 6px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--panel-2); color: var(--text-2); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; vertical-align: middle; }
+/* A conditional keyword: dotted underline and a dagger; its explanation is drawn from data-tip on hover or keyboard focus (a tooltip on a touch screen would never show). */
+.fv-kcond { position: relative; cursor: help; border-bottom: 1px dotted var(--text-3); }
+.fv-kcond sup { margin-left: 1px; color: var(--accent); }
+.fv-kcond::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 20; width: max-content; max-width: min(280px, 70vw); padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--panel-2); box-shadow: 0 6px 18px rgba(0,0,0,.4); color: var(--text); font-size: 15px; font-weight: 400; line-height: 1.4; white-space: normal; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s ease; }
+.fv-kcond:hover::after, .fv-kcond:focus-visible::after { opacity: 1; visibility: visible; }
+.fv-kcond:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .fv-kcond::after { transition: none; } }
+/* Legends / Forge World switches above the datasheet list; the buttons are the same as the tabs elsewhere, kept 44px high to tap. */
+.fp-dsfilter { padding: 0 2px; }
+.fp-dsfilter .set-tabs { margin-bottom: 8px; }
+.fp-dsfilter .set-tab { min-height: 44px; }
+/* A chapter of a mission pack's Event Rules: its text is reading text, so it takes the mission cards' secondary text size. */
+.mc-chapter .mc-chtext { display: flex; flex-direction: column; gap: 8px; }
+.mc-chapter .mc-chtext p, .mc-chapter .mc-chtext li { font-size: 15px; line-height: 1.5; color: var(--text-2); }
+.mc-chapter .mc-chtext ul { margin: 0; padding-left: 20px; }
+.mc-chapter .group-title { margin: 6px 0 0; }
+.mc-steps .mc-tablewrap { margin-top: 4px; }
+/* Table headings in mission text may wrap (the Teams scoring table has long ones), so the table fits the reading pane instead of scrolling sideways. */
+.mc-steps .mc-table th, .mc-steps .mc-table td, .mc-chapter .mc-table th, .mc-chapter .mc-table td { white-space: normal; }

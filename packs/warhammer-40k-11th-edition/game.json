@@ -1,5 +1,6 @@
 {
   "teamLabel": "Faction",
+  "packScreen": "armies",
   "formats": ["Matched play"],
   "limit": { "label": "Points", "unit": "pts", "sizes": [1000, 2000] },
   "listOptions": "detachments",

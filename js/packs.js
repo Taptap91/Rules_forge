@@ -8,10 +8,11 @@
  * entry added to packs/index.json. This module only handles the browsing/downloading side, once a bundle
  * is already published there.
  */
-import { $, DB, esc, icon, openSheet, state, toast } from "./core.js?v=9.45";
-import { importWorkbookBuffer } from "./library.js?v=9.45";
-import { renderAll, showView } from "./main.js?v=9.45";
-import { openBundleFromLibrary } from "./factions.js?v=9.45";
+import { $, DB, esc, icon, openSheet, state, toast } from "./core.js?v=10.07";
+import { FACTION_READER } from "./excel.js?v=10.07";
+import { importWorkbookBuffer } from "./library.js?v=10.07";
+import { renderAll, showView } from "./main.js?v=10.07";
+import { openBundleFromLibrary } from "./factions.js?v=10.07";
 
 /** Where the catalog and its files live: the repo's own local packs/ folder when running from a local dev
  *  server or opened straight from disk, otherwise this branch's own packs/ folder on GitHub - pinned to
@@ -62,7 +63,9 @@ const componentKey = c => c.kind === "faction" ? `faction:${(c.faction || "").tr
  *  up-to-date component untouched. */
 function bundleStatus(bundle) {
   const installed = state.docs.filter(d => d.pack?.bundleId === bundle.id);
-  const have = new Map(installed.map(d => [d.pack.componentKey, d.pack.version]));
+  // A faction stored by an older reader (see FACTION_READER) is listed under a version that matches nothing, so it counts as out of date
+  // and is fetched again by the Update button even though its file has not changed.
+  const have = new Map(installed.map(d => [d.pack.componentKey, d.kind === "faction" && d.reader !== FACTION_READER ? `${d.pack.version}#old-reader` : d.pack.version]));
   if (!installed.length) return { have: false, update: false, haveMap: have };
   // Installed files the catalog no longer lists count as an update too: applying it removes them.
   const update = staleDocs(bundle).length > 0 || bundle.components.some(c => have.get(componentKey(c)) !== (c.version || ""));
@@ -188,12 +191,24 @@ async function openPacksSheet() {
   });
 }
 
+/** The floating progress box for an update started from a Game Pack's menu: it sits at the bottom of the Game Packs screen,
+ *  80% of that screen's width (see .pk-float), and downloadPack fills it the same way as a row's corner. */
+function floatBox() {
+  const box = document.createElement("div");
+  box.className = "pk-float";
+  box.setAttribute("role", "status");
+  ($("#view-factions") || document.body).appendChild(box);
+  return box;
+}
+
 /** mode "redownload" replaces every component in the bundle, same as a first-time download. mode "update"
  *  only fetches components that are missing or whose catalog version differs from what's installed —
  *  anything already matching the catalog is left alone (and not even fetched). */
 async function downloadPack(bundle, row, body, mode = "update", only = null) {
   row?.classList.add("busy");
-  const chip = row?.querySelector(".pk-get") || { textContent: "" };   // opened from a Game Pack's menu there's no row to show progress on
+  // Started from a row on the catalog sheet, progress shows in that row's corner. Started from a Game Pack's menu there is no
+  // row, so a floating box over the Game Packs screen shows it instead (floatBox, made once there are files to fetch).
+  let chip = row?.querySelector(".pk-get") || null;
   // The catalog is the source of truth: anything installed that it no longer lists is removed first, so the
   // Library and every count match what the Game Pack actually contains. (Not when only one box was clicked.)
   const stale = only ? [] : staleDocs(bundle);
@@ -220,11 +235,25 @@ async function downloadPack(bundle, row, body, mode = "update", only = null) {
     return [];
   }
   const total = toFetch.length;
+  // Progress is a fixed-width label and bar in the row's own corner (see .pk-progress), so the row doesn't change size
+  // as the count changes. The bar's width is a CSS variable (--p, a percentage) that eases to each new value, and it
+  // is moved in three steps per file (started, downloaded, installed) so it keeps creeping while a big file loads.
+  chip ??= floatBox();
+  chip.classList.add("pk-progress");
+  chip.innerHTML = `<span class="pk-count"></span><span class="pk-bar"><span class="pk-fill"></span></span>`;
+  const countEl = chip.querySelector(".pk-count"), fillEl = chip.querySelector(".pk-fill");
+  // The floating box has room for more, so it also names the file and says what is happening to it: "Updating" when only
+  // changed files are fetched, "Replacing" when everything is re-downloaded. The row's corner is narrow and keeps the count.
+  const verb = mode === "redownload" ? "Replacing" : "Updating";
+  const progress = (word, i, step) => {
+    if (countEl) countEl.textContent = row ? `${word} ${i + 1} of ${total}…` : `${verb} ${i + 1} of ${total}: ${toFetch[i].title || toFetch[i].file.split("/").pop()}`;
+    fillEl?.style.setProperty("--p", String(Math.round(((i + step) / total) * 1000) / 10));
+  };
   const failures = [];
   const gone = [];   // listed in the catalog but no longer published (404): reported apart from real failures
   for (let i = 0; i < total; i++) {
     const c = toFetch[i];
-    chip.textContent = `Downloading ${i + 1} of ${total}…`;
+    progress("Downloading", i, 0.4);
     // Cache-busted by the component's own version, not a fresh one every time: a download of a version
     // already fetched by someone else can still come from the CDN's cache, but a volunteer bumping a
     // component's version (as updating its file should) always reaches GitHub for the new one rather
@@ -241,11 +270,12 @@ async function downloadPack(bundle, row, body, mode = "update", only = null) {
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
       const buffer = await res.arrayBuffer();
       stage = "Installing";
-      chip.textContent = `Installing ${i + 1} of ${total}…`;
+      progress("Installing", i, 0.8);
       await importWorkbookBuffer(buffer, c.file.split("/").pop(), {
         title: c.title,
         kind: c.kind,
         group: c.group || "",
+        parent: c.parent || "",
         faction: c.kind === "faction" ? (c.faction || c.title) : "",
         pack: { bundleId: bundle.id, bundleTitle: bundle.title, componentKey: componentKey(c), version: c.version || "", game: bundle.game || "", editionTag: bundle.editionTag || "", profile: bundle.profile || null, section: c.section || "", docDir: c.file.includes("/") ? c.file.slice(bundle.id.length + 1, c.file.lastIndexOf("/")) : "" },
       });
@@ -257,7 +287,9 @@ async function downloadPack(bundle, row, body, mode = "update", only = null) {
       failures.push(failure);
       console.error(`[RulesForge] Game Pack install failed: ${bundle.title} / ${c.title} (${c.file})`, failure, err);
     }
+    fillEl?.style.setProperty("--p", String(Math.round(((i + 1) / total) * 1000) / 10));
   }
+  if (!row) chip.remove();   // the floating box goes before the result toast, which appears in the same spot
   renderAll();
   const listed = total - gone.length;   // files the catalog lists and still publishes
   const installedCount = listed - failures.length;

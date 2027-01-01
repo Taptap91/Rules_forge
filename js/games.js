@@ -5,12 +5,13 @@
  * tools/build_pack_index.py copies into the catalog and packs.js stamps onto every document it installs
  * (doc.pack.profile). Nothing outside this module should test a game by its name.
  */
-import { state } from "./core.js?v=9.45";
-import { factionMatches } from "./search.js?v=9.45";
+import { state } from "./core.js?v=10.07";
+import { factionMatches } from "./search.js?v=10.07";
 
 /** For a pack with no game.json: only what practically every tabletop game has, so nothing 40k-specific leaks in. */
 const GENERIC = {
   teamLabel: "Faction / Team",
+  packScreen: null,                              // "armies": Pack Contents shows a Rules and Missions side and an Armies side
   formats: [],                                   // e.g. ["Matched play", "Skirmish"]
   limit: { label: "Points", unit: "pts", sizes: [500, 1000, 2000] },   // null: the game has no list limit
   listOptions: null,                             // "detachments" is the only kind the app can read so far
@@ -30,6 +31,7 @@ const GENERIC = {
  *  with packs/warhammer-40k-11th-edition/game.json. */
 const WH40K = {
   teamLabel: "Faction",
+  packScreen: "armies",
   formats: ["Matched play"],
   limit: { label: "Points", unit: "pts", sizes: [1000, 2000] },
   listOptions: "detachments",
@@ -96,4 +98,8 @@ function profileOfList(list) {
   return same ? same.profile : fillProfile(!game || isWh40k(game) ? WH40K : {});
 }
 
-export { fillProfile, gameOfDoc, gameOfFaction, gameOfList, installedGames, installedPacks, listDocs, packById, profileOfDoc, profileOfList };
+/** Which Pack Contents layout a game uses. Packs installed before game.json had this setting carry a profile without it,
+ *  so Warhammer 40,000 is recognised by the same stand-in profile the rest of this file uses. */
+const packScreenOf = d => profileOfDoc(d).packScreen || (isWh40k(gameOfDoc(d)) ? "armies" : null);
+
+export { packScreenOf, fillProfile, gameOfDoc, gameOfFaction, gameOfList, installedGames, installedPacks, listDocs, packById, profileOfDoc, profileOfList };

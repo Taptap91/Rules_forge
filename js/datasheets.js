@@ -1,12 +1,12 @@
 /* RulesForge · datasheets.js
  * Datasheet data helpers and the display pieces shared by the Library viewer and the list builder.
  */
-import { esc, isPhone, state, uid } from "./core.js?v=9.45";
-import { wargearOf } from "./loadout.js?v=9.45";
-import { factionMatches } from "./search.js?v=9.45";
-import { coreAbilityRule } from "./rules-doc.js?v=9.45";
-import { simpleKeywordHTML } from "./keyword-glossary.js?v=9.45";
-import { capWords, itemize, joinParagraphs, keywordList, letterCount, niceKeywords, normName, richHTML, softenCaps, stripRich, titleCase } from "./text.js?v=9.45";
+import { esc, isPhone, state, uid } from "./core.js?v=10.07";
+import { wargearOf } from "./loadout.js?v=10.07";
+import { factionMatches } from "./search.js?v=10.07";
+import { coreAbilityRule } from "./rules-doc.js?v=10.07";
+import { simpleKeywordHTML } from "./keyword-glossary.js?v=10.07";
+import { capWords, itemize, joinParagraphs, keywordList, letterCount, niceKeywords, normName, richHTML, softenCaps, stripRich, titleCase } from "./text.js?v=10.07";
 
 /** Stat lines exactly as the datasheet shows them: one line, or one per model type (exact repeats dropped). */
 function distinctProfiles(ds) {
@@ -190,6 +190,15 @@ const DATASHEET_GROUPS = [
 ];
 /** "Grenade Launcher - Frag": one weapon with several profiles. */
 const isProfileName = name => /\S\s+[-–—]\s+\S/.test(String(name || ""));
+/** { base, profile } when a weapon row is one profile of a weapon, otherwise null. A workbook made by converter 1.12.0 or later
+ *  says so outright ("weapon" is always filled in, "profile" only for a profile row), so nothing is guessed from the name.
+ *  Older workbooks have no "weapon" column, and only they fall back to splitting the name on a dash. */
+const weaponProfile = w => {
+  if (w.weapon !== undefined) return w.profile ? { base: w.weapon, profile: w.profile } : null;
+  if (!isProfileName(w.name)) return null;
+  const [base, ...rest] = String(w.name).split(/\s+[–—-]\s+/);
+  return { base, profile: rest.join(" – ") };
+};
 
 /** Keywords a detachment rule hands out: "Friendly HELBRUTE / MYPHITIC BLIGHT-HAULER have CONTAGION ENGINE." */
 function keywordGrants(det) {
@@ -354,10 +363,10 @@ function datasheetDetailsHTML(ds, armyRules, opts = {}) {
     factionAbilitiesHTML(v.factionNames, armyRules),
     own.length ? panelHTML("Datasheet Abilities", abilitiesHTML(own)) : "",
     gear.length ? panelHTML("Wargear Abilities", abilitiesHTML(gear)) : "",
-    ...v.extras.map(s => panelHTML(esc(titleCase(s.heading)), `<div class="fv-rich">${richHTML(s.rich || s.text)}</div>`)),
+    ...v.extras.map(extraSectionHTML),
     ...(opts.battle ? [] : attachLists(ds, opts.siblings)).map(l => panelHTML(l.heading,
       `${l.intro ? `<div class="fv-intro">${esc(l.intro)}</div>` : ""}<ul class="fv-units">${l.units.sort((a, b) => a.localeCompare(b)).map(n => `<li>${unitName(n)}</li>`).join("")}</ul>`)),
-    kws || fkws ? panelHTML("Keywords", (ds.modelKeywords?.length ? `<div class="fv-kh">Keywords</div>${ds.modelKeywords.map(m => `<div class="fv-kv"><span class="fv-kmodel">${esc(m.model)}:</span> ${esc(niceKeywords(m.keywords))}</div>`).join("")}` : kws ? `<div class="fv-kh">Keywords</div><div class="fv-kv">${esc(kws)}</div>` : "") + (fkws ? `<div class="fv-kh">Faction Keywords</div><div class="fv-kv">${esc(fkws)}</div>` : "")) : "",
+    keywordsPanelHTML(ds, kws, fkws),
     // Text the reader couldn't place, folded away at the bottom so it can be moved to the right place in Excel.
     ds.unsorted?.length && !opts.battle ? panelHTML("", `<details class="fv-unsorted"><summary>Unsorted Text <span class="fv-ab-count">${ds.unsorted.length} line${ds.unsorted.length === 1 ? "" : "s"} the reader couldn't place</span></summary>
       <p class="lb-subtle">This is also in the "Unsorted text" sheet of the faction's Excel download. Copy it into the right sheet, then add the file back in Library.</p>
@@ -388,6 +397,40 @@ function modStat(v, delta, stat) {
   return m ? `${m[1]}+${(+m[2] || 0) + delta}` : s;
 }
 
+/** The datasheet's base size, as the workbook writes it (free text: "40mm", "Use model", "60mm flying base"). One line when every model
+ *  has the same size; otherwise each model with its own size, so "Use model" or a different base is never pinned on the wrong model.
+ *  Empty for a workbook made before base sizes were read (the name still carries "(40mm)" there and stripBaseSize drops it). */
+function baseSizeText(ds) {
+  const list = ds.baseSizes || [];
+  if (!list.length) return "";
+  const sizes = [...new Set(list.map(b => b.size))];
+  if (sizes.length === 1) return sizes[0];
+  return [...new Set(list.map(b => `${b.model ? b.model + ": " : ""}${b.size}`))].join("; ");
+}
+
+/** Why a conditional keyword isn't counted: the text for its hover popup. condition is the workbook's code (AE:DY, CH:DA) and
+ *  condition_name what it stands for ("Devoted of Ynnead", "DARK ANGELS"); the name is blank on some pages, and then the code is all there is. */
+const conditionTip = k => k.conditionName
+  ? `Not active by default. It applies only when ${titleCase(k.conditionName)} is selected.`
+  : `Not active by default. It applies only when the army or detachment for condition ${k.condition} is selected.`;
+/** A conditional keyword, marked with a dagger and explained on hover or keyboard focus (data-tip is drawn by CSS, so it works without a mouse). */
+const conditionalTag = k => `<span class="fv-kcond" tabindex="0" role="note" data-tip="${esc(conditionTip(k))}" aria-label="${esc(`${titleCase(k.keyword)}, conditional. ${conditionTip(k)}`)}">${esc(titleCase(k.keyword))}<sup aria-hidden="true">†</sup></span>`;
+
+/** The Keywords panel: the unit's own keywords first, then a line for each model that has keywords of its own (a group after the first in the
+ *  workbook), then Faction Keywords. Conditional keywords sit at the end of their line with a marker and are never merged into the unit's
+ *  keywords (see structuredFromWorkbook), so they show without changing what the unit counts as. */
+function keywordsPanelHTML(ds, kws, fkws) {
+  const cond = faction => [...new Map((ds.conditionalKeywords || []).filter(k => k.faction === faction).map(k => [`${k.keyword}|${k.condition}`, k])).values()];
+  const line = (plain, conds) => {
+    const parts = [...(plain ? niceKeywords(plain).split(/,\s*/).map(esc) : []), ...conds.map(conditionalTag)];
+    return parts.length ? `<div class="fv-kv">${parts.join(", ")}</div>` : "";
+  };
+  const unitLine = line(ds.keywords, cond(false)), factionLine = line(ds.factionKeywords, cond(true));
+  const models = (ds.modelKeywords || []).map(m => `<div class="fv-kv"><span class="fv-kmodel">${esc(m.model)}:</span> ${esc(niceKeywords(m.keywords))}</div>`).join("");
+  if (!unitLine && !factionLine && !models) return "";
+  return panelHTML("Keywords", (unitLine || models ? `<div class="fv-kh">Keywords</div>${unitLine}${models}` : "") + (factionLine ? `<div class="fv-kh">Faction Keywords</div>${factionLine}` : ""));
+}
+
 function panelHTML(title, inner, cls = "") {
   return `<section class="fv-panel${cls ? " " + cls : ""}">${title ? `<div class="fv-panel-head">${title}</div>` : ""}${inner}</section>`;
 }
@@ -400,10 +443,21 @@ function statsHTML(ds) {
   const inv = /^\s*(\d)\+\s*$/.exec(ds.invuln || "");
   const shield = inv ? `<div class="fv-invshield" title="Invulnerable save ${esc(ds.invuln)}" role="img" aria-label="Invulnerable save ${inv[1]}+"><svg viewBox="0 0 48 56" aria-hidden="true"><path d="M24 2 4 9v16c0 14 8.6 24.6 20 29 11.4-4.4 20-15 20-29V9z"/></svg><span><small>Inv</small>${inv[1]}+</span></div>` : "";
   return `<section class="fv-panel"><div class="fv-statrow${inv ? " has-inv" : ""}"><div class="fv-stats${named ? " named" : ""}">
-      ${named ? "<span></span>" : ""}${cells(["M", "T", "Sv", "W", "Ld", "Oc"], "lab")}
+      ${named ? "<span></span>" : ""}${cells(["M", "T", "Sv", "W", "Ld", "Oc"], "lab")}<span class="fv-ssep" aria-hidden="true"></span>
       ${profiles.map(p => (named ? `<span class="model">${esc(p.name)}</span>` : "") + cells([p.M, p.T, p.SV, p.W, p.LD, p.OC], "val")).join("")}
-    </div>${shield}</div>${ds.invuln && !inv ? `<div class="fv-inv"><span>Invulnerable Save</span><span class="val">${esc(ds.invuln)}</span></div>` : ""}</section>`;
+    </div>${shield}</div>${ds.invuln && !inv ? `<div class="fv-inv"><span>Invulnerable Save</span><span class="val">${esc(ds.invuln)}</span></div>` : ""}${baseSizeText(ds) ? `<div class="fv-inv"><span>Base Size</span><span class="val">${esc(baseSizeText(ds))}</span></div>` : ""}</section>`;
 }
+/** One extra datasheet section (Lord of the Death Guard, Damaged, Transport...). When every paragraph starts with an ability name
+ *  ("Diseased Influence: ..."), it is laid out like Datasheet Abilities, name beside text, so the two read as one family; any
+ *  other section (a Damaged line, a Transport note) stays running text. */
+function extraSectionHTML(s) {
+  const heading = esc(titleCase(s.heading));
+  const lines = (s.lines || String(s.text || "").split("\n")).map(l => String(l).trim()).filter(Boolean);
+  const named = lines.map(l => l.match(/^\*{0,2}([A-Z][^:.*]{1,60}?):\*{0,2}\s+(.*)$/));
+  if (lines.length && named.every(Boolean)) return panelHTML(heading, abilitiesHTML(named.map(m => ({ name: m[1], text: m[2] }))));
+  return panelHTML(heading, `<div class="fv-rich">${richHTML(s.rich || s.text)}</div>`);
+}
+
 const abilitiesHTML = list => list.map(a => `<div class="fv-ab"><div class="fv-ab-name">${esc(softenCaps(a.name))}</div><div class="fv-rich">${richHTML(a.rich || a.text)}</div></div>`).join("");
 
 /** A datasheet's weapons as tables: Ranged and Melee, or one "Weapons" table when a weapon has a ranged
@@ -427,43 +481,50 @@ function weaponGridHTML(ws, type, buffs, withHead = true, baseName = "") {
   const heads = melee ? ["A", "Ws", "S", "Ap", "D"] : ["Range", "A", mixed ? "Bs/Ws" : "Bs", "S", "Ap", "D"];
   const mine = buffs.filter(b => !b.type || b.type === type || mixed);
   const statKey = { A: "A", S: "S", D: "D", AP: "AP" };
-  // Profiles of one weapon ("Plasma Gun – Standard", "– Supercharge") are grouped: no dash, and when the table has other
-  // weapons too, a light line above the first profile and below the last.
-  const baseOf = w => isProfileName(w.name) ? w.name.split(/\s+[–—-]\s+/)[0].toLowerCase() : null;
-  const bases = ws.map(baseOf);
-  const grouped = i => bases[i] && (bases[i - 1] === bases[i] || bases[i + 1] === bases[i]);
-  const others = i => bases.some((b, j) => b !== bases[i] || (j !== i && !grouped(j)));
-  let lastSep = -2;
-  const sep = i => { lastSep = i; return `<span class="fv-wsep" aria-hidden="true"></span>`; };
+  // Profiles of one weapon ("Plasma Gun – Standard", "– Supercharge") are grouped under the weapon's name, each led by a
+  // pointer arrow. Under a weapon's own bar (list building, baseName) the name is already shown, so nothing is grouped there.
+  const profs = ws.map(weaponProfile);
+  const key = i => profs[i] ? profs[i].base.toLowerCase() : null;
+  // With the converter's explicit columns every profile row belongs to a group, even a lone one; for an older workbook the
+  // old rule holds: a name with a dash only counts when a neighbouring row shares its weapon.
+  const explicit = ws.some(w => w.weapon !== undefined);
+  const inRun = i => !baseName && key(i) && (explicit || key(i - 1) === key(i) || key(i + 1) === key(i));
+  /** One weapon row: its name cell, the stats, and the keyword tags beneath. */
+  const rowHTML = (w, nameHTML) => {
+    const vals = keys.map(k => {
+      const b = mine.filter(b => b.stat && statKey[b.stat] === k);
+      if (!b.length) return `<span class="c">${esc(w[k])}</span>`;
+      const v = b.reduce((acc, x) => modStat(acc, x.delta, x.stat), w[k]);
+      return `<span class="c lb-buffed" title="${esc(b.map(x => `${x.delta > 0 ? "+" : ""}${x.delta} ${x.stat} – ${x.source}`).join(", "))}">${esc(v)}</span>`;
+    });
+    const own = keywordList(w.tags);
+    const extra = mine.filter(b => b.keyword && !own.some(k => normName(k).startsWith(normName(b.keyword.split(" (")[0]))))
+      .map(b => `<span class="lb-buffkw">${esc(b.keyword)} – ${esc(b.source)}</span>`);
+    const statNotes = mine.filter(b => b.stat).map(b => `<span class="lb-buffkw">${b.delta > 0 ? "+" : ""}${b.delta} ${esc(b.stat)} – ${esc(b.source)}</span>`);
+    // Keywords as outlined tags under the weapon's name, lined up with it (no "Keywords" label). Each
+    // one is a button that opens its rules text from the Core Rules, the same popup Core Abilities use.
+    const tags = [...own.map(k => `<button type="button" class="fv-kw fv-kw-btn" data-core="${esc(k)}" aria-haspopup="dialog">${esc(k)}</button>`), ...extra.map(e => e.replace('class="lb-buffkw"', 'class="fv-kw lb-buffkw"')), ...statNotes.map(e => e.replace('class="lb-buffkw"', 'class="fv-kw lb-buffkw"'))];
+    return `${nameHTML}${vals.join("")}<span></span>
+      ${tags.length ? `<span class="fv-wkw fv-kws">${tags.join("")}</span>` : ""}`;
+  };
+  const out = [];
+  for (let i = 0; i < ws.length; i++) {
+    const w = ws[i];
+    if (inRun(i)) {
+      let j = i;
+      while (j + 1 < ws.length && inRun(j + 1) && key(j + 1) === key(i)) j++;
+      const rows = ws.slice(i, j + 1).map((p, k) => rowHTML(p, `<span class="fv-wname fv-wprofile"><i class="fv-warrow" aria-hidden="true"></i>${esc(capWords(profs[i + k].profile))}</span>`)).join("");
+      out.push(`<div class="fv-wgroup"><span class="fv-wname fv-wbase">${esc(capWords(profs[i].base))}</span><div class="fv-wprofiles">${rows}</div></div>`);
+      i = j;
+    } else {
+      // Under a weapon's own bar a profile is labelled by what differs ("Standard" / "Supercharge"), otherwise "Ranged" or "Melee".
+      const label = baseName ? (profs[i]?.profile ? capWords(profs[i].profile) : w.type) : capWords(w.name.replace(/\s+non-?\s*$/i, ""));
+      out.push(rowHTML(w, `<span class="fv-wname">${esc(label)}</span>`));
+    }
+  }
   return `<div class="fv-weapons ${melee ? "melee" : "ranged"}">
     ${withHead ? `<span class="fv-wh">${withHead === "profile" ? "Profile" : mixed ? "Weapons" : melee ? "Melee Weapons" : "Ranged Weapons"}</span>${heads.map(h => `<span class="fv-wh c">${h}</span>`).join("")}<span></span>` : ""}
-    ${ws.map((w, i) => {
-      const inGroup = grouped(i) && others(i);
-      const before = inGroup && bases[i - 1] !== bases[i] && i > 0 && lastSep !== i - 1 ? sep(i - 0.5) : "";
-      const after = inGroup && bases[i + 1] !== bases[i] && i < ws.length - 1 ? sep(i) : "";
-      const vals = keys.map(k => {
-        const b = mine.filter(b => b.stat && statKey[b.stat] === k);
-        if (!b.length) return `<span class="c">${esc(w[k])}</span>`;
-        const v = b.reduce((acc, x) => modStat(acc, x.delta, x.stat), w[k]);
-        return `<span class="c lb-buffed" title="${esc(b.map(x => `${x.delta > 0 ? "+" : ""}${x.delta} ${x.stat} – ${x.source}`).join(", "))}">${esc(v)}</span>`;
-      });
-      const own = keywordList(w.tags);
-      const extra = mine.filter(b => b.keyword && !own.some(k => normName(k).startsWith(normName(b.keyword.split(" (")[0]))))
-        .map(b => `<span class="lb-buffkw">${esc(b.keyword)} – ${esc(b.source)}</span>`);
-      const statNotes = mine.filter(b => b.stat).map(b => `<span class="lb-buffkw">${b.delta > 0 ? "+" : ""}${b.delta} ${esc(b.stat)} – ${esc(b.source)}</span>`);
-      // Keywords as outlined tags under the weapon's name, lined up with it (no "Keywords" label). Each
-      // one is a button that opens its rules text from the Core Rules, the same popup Core Abilities use.
-      const tags = [...own.map(k => `<button type="button" class="fv-kw fv-kw-btn" data-core="${esc(k)}" aria-haspopup="dialog">${esc(k)}</button>`), ...extra.map(e => e.replace('class="lb-buffkw"', 'class="fv-kw lb-buffkw"')), ...statNotes.map(e => e.replace('class="lb-buffkw"', 'class="fv-kw lb-buffkw"'))];
-      // Under a weapon's own bar (list building) its name is already shown, so a profile is labelled by what differs:
-      // "Standard" / "Supercharge", otherwise "Ranged" or "Melee".
-      let label = capWords(w.name.replace(/\s+non-?\s*$/i, "")), dash = false;
-      if (baseName) {
-        const rest = w.name.slice(0, baseName.length).toLowerCase() === baseName.toLowerCase() ? w.name.slice(baseName.length).replace(/^\s*[–—-]\s*/, "").trim() : "";
-        label = rest ? capWords(rest) : w.type; dash = false;
-      }
-      return `${before}<span class="fv-wname">${dash ? `<span class="fv-dash">–</span>` : ""}${esc(label)}</span>${vals.join("")}<span></span>
-        ${tags.length ? `<span class="fv-wkw fv-kws">${tags.join("")}</span>` : ""}${after}`;
-    }).join("")}
+    ${out.join("")}
   </div>`;
 }
 
