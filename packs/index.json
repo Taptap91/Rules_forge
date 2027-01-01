@@ -44,33 +44,6 @@
         },
         {
           "kind": "missions",
-          "title": "Warhammer Doubles",
-          "section": "Chapter Approved",
-          "version": "9cfd70a05526",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-doubles/warhammer-doubles.xlsx",
-          "sizeKB": 35
-        },
-        {
-          "kind": "missions",
-          "title": "Warhammer Event Companion",
-          "section": "Chapter Approved",
-          "version": "bbc57ff15c17",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-event-companion/warhammer-event-companion.xlsx",
-          "sizeKB": 35
-        },
-        {
-          "kind": "missions",
-          "title": "Warhammer Teams",
-          "section": "Chapter Approved",
-          "version": "347297e86907",
-          "description": "",
-          "file": "warhammer-40k-11th-edition/chapter-approved/warhammer-teams/warhammer-teams.xlsx",
-          "sizeKB": 36
-        },
-        {
-          "kind": "missions",
           "title": "Mission Deck 2026 27",
           "section": "Chapter Approved",
           "version": "a04bf664beae",
@@ -175,10 +148,10 @@
           "section": "Combat Patrols",
           "group": "Xenos",
           "parent": "Orks",
-          "version": "430368e63fad",
+          "version": "8114f95b8266",
           "description": "",
           "file": "warhammer-40k-11th-edition/combat-patrol/combat-patrols/ardmob/ardmob.xlsx",
-          "sizeKB": 19
+          "sizeKB": 21
         },
         {
           "kind": "faction",
@@ -725,6 +698,51 @@
           "description": "",
           "file": "warhammer-40k-11th-edition/factions/imperial-agents/imperial-agents.xlsx",
           "sizeKB": 100
+        },
+        {
+          "kind": "faction",
+          "title": "Aeldari Codex",
+          "faction": "Aeldari",
+          "version": "18504dff679b",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/aeldari/aeldari.xlsx",
+          "sizeKB": 162
+        },
+        {
+          "kind": "faction",
+          "title": "Death Guard Codex",
+          "faction": "Death Guard",
+          "version": "5aa4293afcd9",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/death-guard/death-guard.xlsx",
+          "sizeKB": 98
+        },
+        {
+          "kind": "faction",
+          "title": "Deathwatch Codex",
+          "faction": "Deathwatch",
+          "version": "c516c9e66587",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/deathwatch/deathwatch.xlsx",
+          "sizeKB": 156
+        },
+        {
+          "kind": "faction",
+          "title": "Drukhari Codex",
+          "faction": "Drukhari",
+          "version": "e588650ca81b",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/drukhari/drukhari.xlsx",
+          "sizeKB": 108
+        },
+        {
+          "kind": "faction",
+          "title": "Ultramarines Codex",
+          "faction": "Ultramarines",
+          "version": "2f5ecd3a0593",
+          "description": "",
+          "file": "warhammer-40k-11th-edition/factions/ultramarines/ultramarines.xlsx",
+          "sizeKB": 150
         }
       ],
       "profile": {
