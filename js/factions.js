@@ -3,7 +3,7 @@
  */
 import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=10.07";
 import { armyData } from "./army.js?v=10.07";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=10.07";
+import { DATASHEET_GROUPS, baseSizeHTML, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=10.07";
 import { factionMatches } from "./search.js?v=10.07";
 import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=10.07";
 import { keywordList, normName, richHTML, richInline, softenCaps } from "./text.js?v=10.07";
@@ -506,7 +506,7 @@ function bannerHTML(f, c) {
     const pts = opts.length ? `${opts.map(o => o.points).join(" / ")} pts` : "";
     return `<div class="fp-banner fp-unitbanner${art ? " has-art" : ""}" style="--c1:${st.c1};--c2:${st.c2}${art ? `;--art:url('${art}')` : ""}">
     ${!art && st.img ? `<img class="fp-banner-mark" src="${esc(st.img)}" alt="">` : ""}
-    <div class="fp-banner-text"><button type="button" class="btn fp-bannerback" data-fp-back>‹ Back</button><div class="fp-banner-nameline"><span class="fp-banner-name">${esc(ds.name)}</span>${pts ? `<span class="fp-banner-pts">${esc(pts)}</span>` : ""}</div><div class="fp-banner-counts">${cost}</div></div>
+    <div class="fp-banner-text"><button type="button" class="btn fp-bannerback" data-fp-back>‹ Back</button><div class="fp-banner-nameline"><span class="fp-banner-name">${esc(ds.name)}</span>${pts ? `<span class="fp-banner-pts">${esc(pts)}</span>` : ""}</div><div class="fp-banner-counts">${cost}${baseSizeHTML(ds, "fp-base")}</div></div>
   </div>`;
   }
   return `<div class="fp-banner${art ? " has-art" : ""}" style="--c1:${st.c1};--c2:${st.c2}${art ? `;--art:url('${art}')` : ""}">
@@ -935,7 +935,7 @@ function rightHTML(c) {
   const opts = u?.options || ds.points || [];
 
   if (unitMode()) return `${statsHTML(ds)}${weaponPanelsHTML(ds)}${wargearOptionsHTML(ds)}${datasheetDetailsHTML(ds, c.armyRules, { siblings: c.datasheets, link: true })}`;
-  return `<div class="fp-head"><h2>${esc(ds.name)}</h2>
+  return `<div class="fp-head"><h2>${esc(ds.name)}${baseSizeHTML(ds)}</h2>
       <div class="fp-sub">${opts.map(o => o.label || `${o.models} model${o.models === 1 ? "" : "s"} – ${o.points} pts`).join(" · ") || (c.patrol ? "Combat Patrol" : "No points listed")}${u?.pointsFrom ? ` · points from ${esc(u.pointsFrom)}` : ""}</div></div>
     ${statsHTML(ds)}${weaponPanelsHTML(ds)}${wargearOptionsHTML(ds)}${datasheetDetailsHTML(ds, c.armyRules, { siblings: c.datasheets, link: true })}`;
 }
