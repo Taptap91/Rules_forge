@@ -1,16 +1,16 @@
 /* RulesForge · factions.js
  * Factions page: a faction's army rules, detachments and units on the left (30%), the selected one in full on the right (70%).
  */
-import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=10.06";
-import { armyData } from "./army.js?v=10.06";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=10.06";
-import { factionMatches } from "./search.js?v=10.06";
-import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=10.06";
-import { keywordList, normName, richHTML, richInline, softenCaps } from "./text.js?v=10.06";
-import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=10.06";
-import { bodyHTML, linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=10.06";
-import { libraryHTML } from "./library.js?v=10.06";
-import { packScreenOf } from "./games.js?v=10.06";
+import { $, DB, esc, icon, isPhone, kebabIcon, openSheet, state, store, toast, settingsTabsHTML } from "./core.js?v=10.07";
+import { armyData } from "./army.js?v=10.07";
+import { DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, panelHTML, statsHTML, tidyDatasheet, wargearOptionsHTML, armyRuleParts, pluralKind, weaponPanelsHTML } from "./datasheets.js?v=10.07";
+import { factionMatches } from "./search.js?v=10.07";
+import { defaultColours, kitPending, kitSymbol } from "./pack-rules.js?v=10.07";
+import { keywordList, normName, richHTML, richInline, softenCaps } from "./text.js?v=10.07";
+import { sectionCount, sectionItems, TABS as MISSION_TABS, tabHTML as missionTabHTML } from "./mission-viewer.js?v=10.07";
+import { bodyHTML, linkIndex, linkRules, partOfChapter, ruleKey, rulesLeftHTML, rulesRightHTML, rulesSideHTML, searchRules, sectionsGrouped } from "./rules-viewer.js?v=10.07";
+import { libraryHTML } from "./library.js?v=10.07";
+import { packScreenOf } from "./games.js?v=10.07";
 
 /** The back button to the Game Packs home screen (the Library), shown inside every banner — a faction's, a
  *  mission pack's, a rules document's, and a Game Pack's own sections screen. */
@@ -115,7 +115,9 @@ function factionContent(f) {
   const crusade = docs.flatMap(d => d.structured.crusade || []).filter(ch => add("c", ch));
   // The FAQ_Errata sheet's questions and answers (see structuredFromWorkbook), shown as one box in the list.
   const faq = docs.flatMap(d => d.structured.faq || []).filter(x => add("q", { name: x.q }));
-  return { armyRules, topRules: armyRules.filter(r => !r.partOf), detachments, datasheets, priced, patrol, pack, crusade, faq };
+  // The lore printed under the faction's heading (Flavour_text, scope Faction); a Combat Patrol keeps its own with the patrol.
+  const lore = docs.map(d => d.structured.lore?.length ? d.structured.lore : d.structured.patrol?.lore).find(x => x?.length) || [];
+  return { armyRules, topRules: armyRules.filter(r => !r.partOf), detachments, datasheets, priced, patrol, pack, crusade, faq, lore };
 }
 
 /* ---------- Faction buttons: colours and symbol ---------- */
@@ -498,7 +500,8 @@ function bannerHTML(f, c) {
   const ds = unitMode() && c.datasheets.find(x => normName(x.name) === fUI.sel.k);
   if (ds) {
     const u = c.priced.get(normName(ds.name)), opts = u?.options || ds.points || [];
-    const cost = opts.map(o => `<span><b>${o.models}</b> model${o.models === 1 ? "" : "s"} – <b>${o.points}</b> pts</span>`).join("") || "<span>No points listed</span>";
+    // The converter's own label ("1 model – 255 pts (3rd+ unit)") when the workbook has one; points from a Munitorum Field Manual have none and are laid out here.
+    const cost = opts.map(o => o.label ? `<span>${esc(o.label)}</span>` : `<span><b>${o.models}</b> model${o.models === 1 ? "" : "s"} – <b>${o.points}</b> pts</span>`).join("") || "<span>No points listed</span>";
     // Shown beside the name once the header has shrunk (the model counts are hidden then).
     const pts = opts.length ? `${opts.map(o => o.points).join(" / ")} pts` : "";
     return `<div class="fp-banner fp-unitbanner${art ? " has-art" : ""}" style="--c1:${st.c1};--c2:${st.c2}${art ? `;--art:url('${art}')` : ""}">
@@ -734,7 +737,8 @@ const searchBlob = (...parts) => JSON.stringify(parts).toLowerCase();
  *  Enhancements & Upgrades, Stratagems and the list of units the force is made of. */
 function patrolLeftHTML(c, item, group) {
   const p = c.patrol;
-  return `${group("pmission", "Primary Mission", p.missions.map(m => item("pmission", normName(m.name), m.name, "", searchBlob(m))))}
+  return `${p.dp || p.forceDisposition ? group("pinfo", "Combat Patrol", [item("pinfo", "all", "Patrol Details", p.dp ? `${parseInt(p.dp, 10) || p.dp} DP` : "", searchBlob(p.dp, p.forceDisposition))]) : ""}
+    ${group("pmission", "Primary Mission", p.missions.map(m => item("pmission", normName(m.name), m.name, "", searchBlob(m))))}
     ${group("prule", p.rules.length > 1 ? "Detachment Rules" : "Detachment Rule", p.rules.map(r => item("prule", normName(r.name), r.name, "", searchBlob(r))))}
     ${p.enhancements.length || p.stratagems.length ? group("pextra", "Enhancements & Stratagems", [
       p.enhancements.length ? item("penh", "all", "Enhancements & Upgrades", String(p.enhancements.length), searchBlob(p.enhancements)) : "",
@@ -750,7 +754,13 @@ function leftHTML(c) {
   const group = (id, title, items) => items.length ? `<details class="fp-grp" data-grp="${esc(id)}" ${fUI.collapsed.has(id) ? "" : "open"}>
       <summary><span class="lb-grp-title">${esc(title)}</span></summary><div class="fp-items">${items.join("")}</div></details>` : "";
   const groups = DATASHEET_GROUPS.map(([title]) => ({ title, items: [] }));
-  for (const ds of c.datasheets) {
+  // Legends and Forge World datasheets can each be hidden from the list (the choice is kept in this browser). Hiding only takes them out of
+  // this list: a unit already in a saved list, or open on the right, is untouched.
+  const nLegends = c.datasheets.filter(ds => ds.legends).length, nForge = c.datasheets.filter(ds => ds.forgeWorld).length;
+  const hide = { legends: store.get("rf.hideLegends", false), forge: store.get("rf.hideForgeWorld", false) };
+  const filterBtn = (key, label, n) => `<button type="button" class="set-tab${hide[key] ? "" : " on"}" aria-pressed="${!hide[key]}" data-fp-dsfilter="${key}">${label} <span class="fp-imeta">${n}</span></button>`;
+  const dsFilter = nLegends || nForge ? `<div class="fp-dsfilter" role="group" aria-label="Datasheets to show"><div class="set-tabs">${nLegends ? filterBtn("legends", "Legends", nLegends) : ""}${nForge ? filterBtn("forge", "Forge World", nForge) : ""}</div></div>` : "";
+  for (const ds of c.datasheets.filter(ds => !(hide.legends && ds.legends) && !(hide.forge && ds.forgeWorld))) {
     const kws = keywordList(ds.keywords).map(k => k.toUpperCase());
     groups[DATASHEET_GROUPS.findIndex(([, test]) => test(kws))].items.push(ds);
   }
@@ -766,14 +776,15 @@ function leftHTML(c) {
   const pts = ds => { const u = c.priced.get(normName(ds.name)); const o = u?.options || ds.points || []; return o.length ? `${Math.min(...o.map(p => p.points))} pts` : ""; };
   // An army rule with sub-sections (Nurgle's Gift: Contagion Range, Afflicted) opens a list of them under itself while it is selected.
   // Choosing one scrolls the rule's page to it.
-  return `${group("faq", "FAQs & Errata", c.faq.length ? [item("faq", "all", "Questions and Answers", `${c.faq.length}`, c.faq.map(x => x.q + " " + x.a).join(" "))] : [])}
+  return `${group("lore", "Introduction", c.lore.length ? [item("lore", "all", c.patrol ? "About This Combat Patrol" : "About This Faction", "", searchBlob(c.lore))] : [])}
+    ${group("faq", "FAQs & Errata", c.faq.length ? [item("faq", "all", "Questions and Answers", `${c.faq.length}`, c.faq.map(x => x.q + " " + x.a).join(" "))] : [])}
     ${group("army", "Army Rules", c.topRules.map(r => { const ps = armyRuleParts(r, c.armyRules), k = normName(r.name);
       const it = item("army", k, r.name, r.special ? "Special move" : ps.length ? `${ps.length} ${pluralKind(ps[0].kind, ps.length)}` : "", searchBlob(r, ps));
       return r.sections?.length ? `<div class="fp-detwrap" data-name="${esc(k)}">${it}${fUI.sel?.t === "army" && fUI.sel.k === k ? armySubsHTML(r) : ""}</div>` : it; }))}
     ${c.patrol ? patrolLeftHTML(c, item, group) : ""}
     ${group("det", "Detachments", c.detachments.map(d => { const k = normName(d.name);
       return `<div class="fp-detwrap" data-name="${esc(k)}">${detItem(d)}${inDet(k) ? detSubsHTML(d) : ""}</div>`; }))}
-    ${group("datasheets", "Datasheets", [groups.map(g => group(g.title, g.title, g.items.sort((a, b) => a.name.localeCompare(b.name)).map(ds => item("unit", normName(ds.name), ds.name, pts(ds), searchBlob(ds))))).join("")].filter(Boolean))}
+    ${group("datasheets", "Datasheets", [dsFilter, groups.map(g => group(g.title, g.title, g.items.sort((a, b) => a.name.localeCompare(b.name)).map(ds => item("unit", normName(ds.name), ds.name, pts(ds), searchBlob(ds))))).join("")].filter(Boolean))}
     ${group("crusade", "Crusade Rules", c.crusade.map(ch => { const k = normName(ch.name), it = item("crusade", k, ch.name, "", searchBlob(ch));
       return ch.sections.length ? `<div class="fp-detwrap" data-name="${esc(k)}">${it}${fUI.sel?.t === "crusade" && fUI.sel.k === k ? armySubsHTML(ch) : ""}</div>` : it; }))}
     <div class="fp-none fp-search-none" hidden>Nothing matches your search.</div>`;
@@ -825,7 +836,17 @@ const errataNote = text => `<div class="fv-errata"><span class="fv-errata-k">Err
 
 function rightHTML(c) {
   const s = fUI.sel;
-  if (!s) return `<div class="fp-empty">Choose an army rule, detachment or unit on the left.</div>`;
+  const loreHTML = list => list.map(x => String(x.text).split("\n").filter(Boolean).map(t => `<p class="fv-flavour">${richInline(t, { keepCaps: true })}</p>`).join("")).join("");
+  if (!s) return `${c.lore.length ? panelHTML("", loreHTML(c.lore)) : ""}<div class="fp-empty">Choose an army rule, detachment or unit on the left.</div>`;
+  // The faction's lore, always in italics, in the order the page prints it.
+  if (s.t === "lore") return `<div class="fp-head"><h2>${c.patrol ? "About This Combat Patrol" : "About This Faction"}</h2><div class="fp-sub">${esc(fUI.faction)}</div></div>${panelHTML("", loreHTML(c.lore))}`;
+  // Patrol_info: the patrol's DP and Force Disposition, for reading only. Nothing in the app counts or chooses by either.
+  if (c.patrol && s.t === "pinfo") {
+    const p = c.patrol;
+    return `<div class="fp-head"><h2>Patrol Details</h2><div class="fp-sub">Combat Patrol · ${esc(fUI.faction)}</div></div>
+      ${p.dp ? panelHTML("Detachment Points", `<div class="fp-disp"><span class="fp-disp-name">${esc(String(p.dp).replace(/(\d+)\s*DP/i, "$1").trim())} DP</span></div>`, "fv-panel-flush") : ""}
+      ${p.forceDisposition ? panelHTML("", `<h3 class="fp-fd-head">Force Disposition</h3><div class="fp-fd-rule"></div>${dispositionList(p.forceDisposition)}`, "fv-panel-flush") : ""}`;
+  }
   if (s.t === "faq") {
     return `<div class="fp-head"><h2>Questions and Answers</h2><div class="fp-sub">FAQs &amp; Errata · ${esc(fUI.faction)}</div></div>
       <div class="fv-faq">${c.faq.map(x => `<div class="fv-faq-q"><span class="fv-faq-k">Q:</span><div class="fv-rich">${kwLinks(richInline(x.q))}</div></div>
@@ -860,7 +881,8 @@ function rightHTML(c) {
     const r = c.patrol.rules.find(x => normName(x.name) === s.k);
     if (!r) return "";
     return `<div class="fp-head"><h2>${esc(softenCaps(r.name))}</h2><div class="fp-sub">Detachment Rule · ${esc(fUI.faction)}</div></div>
-      ${panelHTML("", `${r.flavour ? `<p class="fv-flavour">${richInline(r.flavour, { keepCaps: true })}</p>` : ""}<div class="fv-rich fp-text">${richHTML(r.rich || r.text)}</div>`)}`;
+      ${panelHTML("", `${r.flavour ? `<p class="fv-flavour">${richInline(r.flavour, { keepCaps: true })}</p>` : ""}<div class="fv-rich fp-text">${richHTML(r.rich || r.text)}</div>`)}
+      ${r.forceDisposition ? panelHTML("", `<h3 class="fp-fd-head">Force Disposition</h3><div class="fp-fd-rule"></div>${dispositionList(r.forceDisposition)}`, "fv-panel-flush") : ""}`;
   }
   if (c.patrol && s.t === "punits") {
     // The force as it is bought: each unit's count and models, tapping one opens its datasheet.
@@ -880,7 +902,7 @@ function rightHTML(c) {
     const strat = s.t === "dstrat" || s.t === "pstrat";
     const items = strat
       ? d.stratagems.map(st => { const cp = String(st.cp || "");
-          return `<div class="fv-strat"><div class="fv-strat-head"><span class="fv-strat-name">${esc(softenCaps(st.name))}</span>${cp ? ` - ${esc(cp)}` : ""}</div><div class="fv-rich">${fl(st) + richHTML(st.rich || labelled(st.text))}</div></div>`; })
+          return `<div class="fv-strat"><div class="fv-strat-head"><span class="fv-strat-name">${esc(softenCaps(st.name))}</span>${cp ? ` - ${esc(cp)}` : ""}${st.type ? `<span class="fv-strat-type">${esc(st.type)}</span>` : ""}</div><div class="fv-rich">${fl(st) + richHTML(st.rich || labelled(st.text))}</div></div>`; })
       : d.enhancements.map(e => { const pts = enhPts(e) != null ? `${enhPts(e)} pts` : "";
           const head = [softenCaps(e.name), e.type, pts].filter(Boolean).map(esc).join(" - ");
           return `<div class="fv-strat"><div class="fv-strat-head"><span class="fv-strat-name">${head}</span></div><div class="fv-rich">${fl(e) + richHTML(e.rich || e.text)}${e.errata ? errataNote(e.errata) : ""}</div></div>`; });
@@ -898,6 +920,7 @@ function rightHTML(c) {
     const fl = x => x.flavour ? `<p class="fv-flavour">${richInline(x.flavour, { keepCaps: true })}</p>` : "";
     const ab = (name, meta, body) => `<div class="fv-ab"><div class="fv-ab-name">${esc(softenCaps(name))}${meta ? `<span class="fv-ab-ref">${esc(meta)}</span>` : ""}</div><div class="fv-rich">${body}</div></div>`;
       return `<div class="fp-head"><h2>${esc(d.name)}${d.dp ? ` <span class="fp-dp">${esc(String(d.dp).replace(/(\d+)\s*DP/i, "$1 DP"))}</span>` : ""}</h2><div class="fp-sub">Detachment</div></div>
+      ${d.lore?.length ? panelHTML("", loreHTML(d.lore), "fv-panel-flush") : ""}
       ${uq ? `<div class="fv-unique"><b>Unique: ${esc(uq)}</b><span>${rivals.length ? `Can't be taken in the same army as ${esc(rivals.join(", "))}.` : "No other detachment in your army may share this tag."}</span></div>` : ""}
       ${disp.length ? panelHTML("Force Disposition:", `<div class="fp-disp"><span class="fp-disp-sym" aria-hidden="true">◆</span><span class="fp-disp-name">${esc(disp.join(", "))}</span></div>`, "fv-panel-flush") : ""}
       ${d.description ? panelHTML("", `<div class="fv-rich fp-text">${richHTML(d.description)}</div>`, "fv-panel-flush") : ""}
@@ -913,7 +936,7 @@ function rightHTML(c) {
 
   if (unitMode()) return `${statsHTML(ds)}${weaponPanelsHTML(ds)}${wargearOptionsHTML(ds)}${datasheetDetailsHTML(ds, c.armyRules, { siblings: c.datasheets, link: true })}`;
   return `<div class="fp-head"><h2>${esc(ds.name)}</h2>
-      <div class="fp-sub">${opts.map(o => `${o.models} model${o.models === 1 ? "" : "s"} – ${o.points} pts`).join(" · ") || (c.patrol ? "Combat Patrol" : "No points listed")}${u?.pointsFrom ? ` · points from ${esc(u.pointsFrom)}` : ""}</div></div>
+      <div class="fp-sub">${opts.map(o => o.label || `${o.models} model${o.models === 1 ? "" : "s"} – ${o.points} pts`).join(" · ") || (c.patrol ? "Combat Patrol" : "No points listed")}${u?.pointsFrom ? ` · points from ${esc(u.pointsFrom)}` : ""}</div></div>
     ${statsHTML(ds)}${weaponPanelsHTML(ds)}${wargearOptionsHTML(ds)}${datasheetDetailsHTML(ds, c.armyRules, { siblings: c.datasheets, link: true })}`;
 }
 
@@ -1095,6 +1118,15 @@ function wireFactionsPage() {
     // A heading under the selected army rule: the rule's page scrolls to it.
     const sec = e.target.closest("[data-fp-sec]");
     if (sec) { view.querySelector(`.fp-right [data-fp-secbox="${sec.dataset.fpSec}"]`)?.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" }); return; }
+    const dsf = e.target.closest("[data-fp-dsfilter]");
+    if (dsf) {
+      const key = dsf.dataset.fpDsfilter === "legends" ? "rf.hideLegends" : "rf.hideForgeWorld";
+      store.set(key, !store.get(key, false));
+      const left = view.querySelector(".fp-left"), keep = left?.scrollTop;
+      renderFactionsPage();
+      if (left) view.querySelector(".fp-left").scrollTop = keep;
+      return;
+    }
     const it = e.target.closest("[data-fp]");
     if (it) {
       // Clicking a detachment that's already open closes it; anything else selects as before.

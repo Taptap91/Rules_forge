@@ -1,13 +1,13 @@
 /* RulesForge · army.js
  * Army rules and list legality (battle sizes, detachments, enhancements, attachments).
  */
-import { DB, state, toast } from "./core.js?v=10.06";
-import { gameOfList, listDocs, profileOfList } from "./games.js?v=10.06";
-import { detUnique, keywordGrants, tidyDatasheet, viewerDatasheet } from "./datasheets.js?v=10.06";
-import { attackBuffs, loadoutIssues, loadoutOf, loadoutProblem, weaponSummary } from "./loadout.js?v=10.06";
-import { factionMatches } from "./search.js?v=10.06";
-import { keywordList, normName, stripRich, } from "./text.js?v=10.06";
-import { battleSizes, compareEditions } from "./rules-doc.js?v=10.06";
+import { DB, state, toast } from "./core.js?v=10.07";
+import { gameOfList, listDocs, profileOfList } from "./games.js?v=10.07";
+import { detUnique, keywordGrants, tidyDatasheet, viewerDatasheet } from "./datasheets.js?v=10.07";
+import { attackBuffs, loadoutIssues, loadoutOf, loadoutProblem, weaponSummary } from "./loadout.js?v=10.07";
+import { factionMatches } from "./search.js?v=10.07";
+import { keywordList, normName, stripRich, } from "./text.js?v=10.07";
+import { battleSizes, compareEditions } from "./rules-doc.js?v=10.07";
 
 /* Lists are built from the structured faction data (converted faction workbooks).
    Battle sizes (points, detachment points, enhancement and unit limits) come from the Core Rules in the Library,
@@ -73,8 +73,25 @@ function canTakeEnhancement(unit, enh) {
 }
 
 /** Units and detachments for one faction, from the converted faction documents. */
+/** The "Deathwatch Support" detachment, whole: its Detachments row, its rules (Detachment_abilities), Enhancements & Upgrades and Stratagems, taken from the
+ *  Deathwatch faction's document in the Library and kept in state.deathwatchSupport ({ detachment, docId } or null).
+ *
+ *  Why it lives apart: every Space Marines page on Wahapedia prints this detachment, but it is the Deathwatch's. The converter therefore writes it
+ *  only into the Deathwatch workbook and leaves it out of the other chapters' (Ultramarines, Dark Angels, ... and plain Space Marines), so a chapter
+ *  that may take it has no copy of its own and must read this one. This only loads the data; which chapters may take it, and when, is list-building's
+ *  decision and is not made here. Deathwatch's own Black Spear "Mission Tactics" and Imperial Agents' "Deathwatch Mission Tactics" are different
+ *  rules with similar names and are not part of this detachment. */
+function loadDeathwatchSupport() {
+  const doc = state.docs.filter(d => d.structured?.detachments && normName(d.faction || "") === "deathwatch").sort((a, b) => b.importedAt - a.importedAt)[0];
+  const detachment = doc?.structured.detachments.find(d => normName(d.name) === "deathwatch support") || null;
+  const had = state.deathwatchSupport;
+  if (had?.detachment === detachment) return had;          // unchanged: keep the same object so anything holding it stays valid
+  return (state.deathwatchSupport = detachment ? { detachment, docId: doc.id } : null);
+}
+
 /** Units and detachments for a faction, from your library — or from `docs` given (an opponent's synced rules). */
 function armyData(faction, docsGiven = null) {
+  loadDeathwatchSupport();   // cheap, and keeps state.deathwatchSupport current whenever the app asks for army data
   const docs = docsGiven || state.docs.filter(d => d.structured?.datasheets && (!faction || factionMatches(d.faction, faction)));
   const units = new Map(), dets = new Map();
   for (const doc of docs) {
@@ -324,4 +341,4 @@ function saveList(list, now = false) {
 /** Copies of one datasheet allowed: doubled for Battleline and Dedicated Transports, one for an Epic Hero (Core Rules 25.03). */
 const unitMax = (u, rules) => (u.epic ? 1 : u.battleline || u.transport ? rules.dup * 2 : rules.dup);
 
-export { attachedGroup, enhLimit, pointSizes, armyData, canAttach, canTakeEnhancement, charSlot, detachmentsBudgetOK, evaluateList, listToText, saveList, sizeRules, unitMax };
+export { loadDeathwatchSupport, attachedGroup, enhLimit, pointSizes, armyData, canAttach, canTakeEnhancement, charSlot, detachmentsBudgetOK, evaluateList, listToText, saveList, sizeRules, unitMax };

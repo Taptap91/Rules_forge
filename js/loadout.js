@@ -1,7 +1,7 @@
 /* RulesForge · loadout.js
  * Wargear: model groups, default weapons, swap options and limits read from datasheets, and weapon changes in the list builder.
  */
-import { normName, stripRich, titleCase } from "./text.js?v=10.06";
+import { normName, stripRich, titleCase } from "./text.js?v=10.07";
 
 /** "Bolt Rifle - Focused Fire" → "Bolt Rifle". */
 /** The weapon a row belongs to ("Plasma gun" for "Plasma gun – supercharge"). Given a weapon row from a workbook that has the

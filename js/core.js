@@ -81,6 +81,8 @@ function toast(msg) {
   lists: [],
   building: false,
   points: store.get("rf.points", 2000),
+  // "Deathwatch Support" as read from the Deathwatch faction's own document (see loadDeathwatchSupport in army.js); null until that faction is in the Library.
+  deathwatchSupport: null,
 };/** The app's own confirmation window (browser pop-ups are blocked in some places). Resolves true or false. */
 function confirmSheet(title, message, actionLabel) {
   return new Promise(resolve => {
@@ -161,6 +163,6 @@ function askText(title, label, value) {
 }
 
 /** Must match <meta name="rf-version"> in index.html; a mismatch means some files on the site are out of date. */
-const APP_VERSION = "10.06";
+const APP_VERSION = "10.07";
 
 export { $, $$, APP_VERSION, askText, confirmSheet, DB, esc, gameFilterHTML, icon, isPhone, kebabIcon, KINDS, KNOWN_FACTIONS, missionPack, openSheet, openPopMenu, closePopMenu, settingsTabsHTML, state, store, toast, uid };

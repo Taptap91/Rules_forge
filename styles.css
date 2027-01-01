@@ -2008,3 +2008,26 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 /* The Back button at the top of a screen, in all its forms: one size everywhere. Last in the file so it
    outranks the size each form sets for itself above. Battle's arrow-only back buttons aren't text and are left alone. */
 .toolbar .btn.plain[data-fp-home], .toolbar .btn.plain[data-pk-back], .fp-homelink, .fp-readback, .fp-bannerback, .lb-titleback { font-size: 16px; line-height: 1.6; }
+
+/* ---- Step 2: converter 1.13.x fields ---- */
+/* A stratagem's category (Strategic Ploy, Battle Tactic, Epic Deed, Wargear) as a tag after its name: the tag size from the type scale (11px / 700). */
+.fv-strat-type { display: inline-block; margin-left: 8px; padding: 2px 6px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--panel-2); color: var(--text-2); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; vertical-align: middle; }
+/* A conditional keyword: dotted underline and a dagger; its explanation is drawn from data-tip on hover or keyboard focus (a tooltip on a touch screen would never show). */
+.fv-kcond { position: relative; cursor: help; border-bottom: 1px dotted var(--text-3); }
+.fv-kcond sup { margin-left: 1px; color: var(--accent); }
+.fv-kcond::after { content: attr(data-tip); position: absolute; left: 0; top: calc(100% + 6px); z-index: 20; width: max-content; max-width: min(280px, 70vw); padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--panel-2); box-shadow: 0 6px 18px rgba(0,0,0,.4); color: var(--text); font-size: 15px; font-weight: 400; line-height: 1.4; white-space: normal; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s ease; }
+.fv-kcond:hover::after, .fv-kcond:focus-visible::after { opacity: 1; visibility: visible; }
+.fv-kcond:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .fv-kcond::after { transition: none; } }
+/* Legends / Forge World switches above the datasheet list; the buttons are the same as the tabs elsewhere, kept 44px high to tap. */
+.fp-dsfilter { padding: 0 2px; }
+.fp-dsfilter .set-tabs { margin-bottom: 8px; }
+.fp-dsfilter .set-tab { min-height: 44px; }
+/* A chapter of a mission pack's Event Rules: its text is reading text, so it takes the mission cards' secondary text size. */
+.mc-chapter .mc-chtext { display: flex; flex-direction: column; gap: 8px; }
+.mc-chapter .mc-chtext p, .mc-chapter .mc-chtext li { font-size: 15px; line-height: 1.5; color: var(--text-2); }
+.mc-chapter .mc-chtext ul { margin: 0; padding-left: 20px; }
+.mc-chapter .group-title { margin: 6px 0 0; }
+.mc-steps .mc-tablewrap { margin-top: 4px; }
+/* Table headings in mission text may wrap (the Teams scoring table has long ones), so the table fits the reading pane instead of scrolling sideways. */
+.mc-steps .mc-table th, .mc-steps .mc-table td, .mc-chapter .mc-table th, .mc-chapter .mc-table td { white-space: normal; }

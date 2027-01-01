@@ -1,12 +1,12 @@
 /* RulesForge · datasheets.js
  * Datasheet data helpers and the display pieces shared by the Library viewer and the list builder.
  */
-import { esc, isPhone, state, uid } from "./core.js?v=10.06";
-import { wargearOf } from "./loadout.js?v=10.06";
-import { factionMatches } from "./search.js?v=10.06";
-import { coreAbilityRule } from "./rules-doc.js?v=10.06";
-import { simpleKeywordHTML } from "./keyword-glossary.js?v=10.06";
-import { capWords, itemize, joinParagraphs, keywordList, letterCount, niceKeywords, normName, richHTML, softenCaps, stripRich, titleCase } from "./text.js?v=10.06";
+import { esc, isPhone, state, uid } from "./core.js?v=10.07";
+import { wargearOf } from "./loadout.js?v=10.07";
+import { factionMatches } from "./search.js?v=10.07";
+import { coreAbilityRule } from "./rules-doc.js?v=10.07";
+import { simpleKeywordHTML } from "./keyword-glossary.js?v=10.07";
+import { capWords, itemize, joinParagraphs, keywordList, letterCount, niceKeywords, normName, richHTML, softenCaps, stripRich, titleCase } from "./text.js?v=10.07";
 
 /** Stat lines exactly as the datasheet shows them: one line, or one per model type (exact repeats dropped). */
 function distinctProfiles(ds) {
@@ -366,7 +366,7 @@ function datasheetDetailsHTML(ds, armyRules, opts = {}) {
     ...v.extras.map(extraSectionHTML),
     ...(opts.battle ? [] : attachLists(ds, opts.siblings)).map(l => panelHTML(l.heading,
       `${l.intro ? `<div class="fv-intro">${esc(l.intro)}</div>` : ""}<ul class="fv-units">${l.units.sort((a, b) => a.localeCompare(b)).map(n => `<li>${unitName(n)}</li>`).join("")}</ul>`)),
-    kws || fkws ? panelHTML("Keywords", (ds.modelKeywords?.length ? `<div class="fv-kh">Keywords</div>${ds.modelKeywords.map(m => `<div class="fv-kv"><span class="fv-kmodel">${esc(m.model)}:</span> ${esc(niceKeywords(m.keywords))}</div>`).join("")}` : kws ? `<div class="fv-kh">Keywords</div><div class="fv-kv">${esc(kws)}</div>` : "") + (fkws ? `<div class="fv-kh">Faction Keywords</div><div class="fv-kv">${esc(fkws)}</div>` : "")) : "",
+    keywordsPanelHTML(ds, kws, fkws),
     // Text the reader couldn't place, folded away at the bottom so it can be moved to the right place in Excel.
     ds.unsorted?.length && !opts.battle ? panelHTML("", `<details class="fv-unsorted"><summary>Unsorted Text <span class="fv-ab-count">${ds.unsorted.length} line${ds.unsorted.length === 1 ? "" : "s"} the reader couldn't place</span></summary>
       <p class="lb-subtle">This is also in the "Unsorted text" sheet of the faction's Excel download. Copy it into the right sheet, then add the file back in Library.</p>
@@ -397,6 +397,40 @@ function modStat(v, delta, stat) {
   return m ? `${m[1]}+${(+m[2] || 0) + delta}` : s;
 }
 
+/** The datasheet's base size, as the workbook writes it (free text: "40mm", "Use model", "60mm flying base"). One line when every model
+ *  has the same size; otherwise each model with its own size, so "Use model" or a different base is never pinned on the wrong model.
+ *  Empty for a workbook made before base sizes were read (the name still carries "(40mm)" there and stripBaseSize drops it). */
+function baseSizeText(ds) {
+  const list = ds.baseSizes || [];
+  if (!list.length) return "";
+  const sizes = [...new Set(list.map(b => b.size))];
+  if (sizes.length === 1) return sizes[0];
+  return [...new Set(list.map(b => `${b.model ? b.model + ": " : ""}${b.size}`))].join("; ");
+}
+
+/** Why a conditional keyword isn't counted: the text for its hover popup. condition is the workbook's code (AE:DY, CH:DA) and
+ *  condition_name what it stands for ("Devoted of Ynnead", "DARK ANGELS"); the name is blank on some pages, and then the code is all there is. */
+const conditionTip = k => k.conditionName
+  ? `Not active by default. It applies only when ${titleCase(k.conditionName)} is selected.`
+  : `Not active by default. It applies only when the army or detachment for condition ${k.condition} is selected.`;
+/** A conditional keyword, marked with a dagger and explained on hover or keyboard focus (data-tip is drawn by CSS, so it works without a mouse). */
+const conditionalTag = k => `<span class="fv-kcond" tabindex="0" role="note" data-tip="${esc(conditionTip(k))}" aria-label="${esc(`${titleCase(k.keyword)}, conditional. ${conditionTip(k)}`)}">${esc(titleCase(k.keyword))}<sup aria-hidden="true">†</sup></span>`;
+
+/** The Keywords panel: the unit's own keywords first, then a line for each model that has keywords of its own (a group after the first in the
+ *  workbook), then Faction Keywords. Conditional keywords sit at the end of their line with a marker and are never merged into the unit's
+ *  keywords (see structuredFromWorkbook), so they show without changing what the unit counts as. */
+function keywordsPanelHTML(ds, kws, fkws) {
+  const cond = faction => [...new Map((ds.conditionalKeywords || []).filter(k => k.faction === faction).map(k => [`${k.keyword}|${k.condition}`, k])).values()];
+  const line = (plain, conds) => {
+    const parts = [...(plain ? niceKeywords(plain).split(/,\s*/).map(esc) : []), ...conds.map(conditionalTag)];
+    return parts.length ? `<div class="fv-kv">${parts.join(", ")}</div>` : "";
+  };
+  const unitLine = line(ds.keywords, cond(false)), factionLine = line(ds.factionKeywords, cond(true));
+  const models = (ds.modelKeywords || []).map(m => `<div class="fv-kv"><span class="fv-kmodel">${esc(m.model)}:</span> ${esc(niceKeywords(m.keywords))}</div>`).join("");
+  if (!unitLine && !factionLine && !models) return "";
+  return panelHTML("Keywords", (unitLine || models ? `<div class="fv-kh">Keywords</div>${unitLine}${models}` : "") + (factionLine ? `<div class="fv-kh">Faction Keywords</div>${factionLine}` : ""));
+}
+
 function panelHTML(title, inner, cls = "") {
   return `<section class="fv-panel${cls ? " " + cls : ""}">${title ? `<div class="fv-panel-head">${title}</div>` : ""}${inner}</section>`;
 }
@@ -411,7 +445,7 @@ function statsHTML(ds) {
   return `<section class="fv-panel"><div class="fv-statrow${inv ? " has-inv" : ""}"><div class="fv-stats${named ? " named" : ""}">
       ${named ? "<span></span>" : ""}${cells(["M", "T", "Sv", "W", "Ld", "Oc"], "lab")}<span class="fv-ssep" aria-hidden="true"></span>
       ${profiles.map(p => (named ? `<span class="model">${esc(p.name)}</span>` : "") + cells([p.M, p.T, p.SV, p.W, p.LD, p.OC], "val")).join("")}
-    </div>${shield}</div>${ds.invuln && !inv ? `<div class="fv-inv"><span>Invulnerable Save</span><span class="val">${esc(ds.invuln)}</span></div>` : ""}</section>`;
+    </div>${shield}</div>${ds.invuln && !inv ? `<div class="fv-inv"><span>Invulnerable Save</span><span class="val">${esc(ds.invuln)}</span></div>` : ""}${baseSizeText(ds) ? `<div class="fv-inv"><span>Base Size</span><span class="val">${esc(baseSizeText(ds))}</span></div>` : ""}</section>`;
 }
 /** One extra datasheet section (Lord of the Death Guard, Damaged, Transport...). When every paragraph starts with an ability name
  *  ("Diseased Influence: ..."), it is laid out like Datasheet Abilities, name beside text, so the two read as one family; any

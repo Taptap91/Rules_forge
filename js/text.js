@@ -1,7 +1,7 @@
 /* RulesForge · text.js
  * Text clean-up and formatting: titles, keywords, rich text (**bold**) and simple Markdown.
  */
-import { esc } from "./core.js?v=10.06";
+import { esc } from "./core.js?v=10.07";
 
 const letterCount = s => (s.match(/[A-Za-z]/g) || []).length;
 /** Rejoins apostrophes a PDF split off ("NURGLE ’ S GIFT" → "NURGLE’S GIFT", "Nurgle ’ S" → "Nurgle’s"). */
@@ -99,6 +99,29 @@ function richHTML(text, opts = {}) {
   }
   return html + (list ? "</ul>" : "");
 }
+/** Splits a workbook text cell into paragraphs and tables. The converter writes a table as one line per row with the cells
+ *  joined by " | " (the Teams scoring tables in a Mission Sequence step, the terrain footprint tables in a Chapters row), the
+ *  first line being the header. A table is a run of at least two such lines with the same number of cells; two tables with a
+ *  different number of cells that sit straight after one another (Teams step 17 has two) are therefore two tables, not one.
+ *  A lone line with a pipe in it stays text, and a cell with no pipes comes back as a single text part, so old workbooks read as before.
+ *  Returns [{ text } | { table: [[cell, ...], ...] }] in page order. */
+function splitPipeTables(text) {
+  const out = [], lines = String(text || "").split("\n"), cells = l => l.split(" | ").map(c => c.trim());
+  let para = [], run = [];
+  const flushPara = () => { if (para.length) out.push({ text: para.join("\n") }); para = []; };
+  const flushRun = () => {
+    if (run.length >= 2) { flushPara(); out.push({ table: run.map(cells) }); } else para.push(...run);
+    run = [];
+  };
+  for (const line of lines) {
+    const isRow = line.includes(" | ");
+    if (isRow && run.length && cells(line).length !== cells(run[0]).length) flushRun();
+    if (isRow) run.push(line);
+    else { flushRun(); para.push(line); }
+  }
+  flushRun(); flushPara();
+  return out;
+}
 const keywordList = s => String(s || "").split(/\s*,\s*/).filter(Boolean);
 const niceKeywords = s => keywordList(s).map(k => titleCase(k.toUpperCase())).sort((a, b) => a.localeCompare(b)).join(", ");
 function normName(s) {
@@ -106,4 +129,4 @@ function normName(s) {
     .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
-export { blockPlain, cardOf, sheetOf, tableOf, capWords, fixApostrophes, itemize, joinParagraphs, keywordList, letterCount, niceKeywords, normName, richHTML, richInline, seqRowOf, softenCaps, stripRich, titleCase };
+export { blockPlain, cardOf, sheetOf, tableOf, capWords, fixApostrophes, itemize, joinParagraphs, keywordList, letterCount, niceKeywords, normName, richHTML, richInline, seqRowOf, softenCaps, splitPipeTables, stripRich, titleCase };
