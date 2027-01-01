@@ -399,14 +399,18 @@ function modStat(v, delta, stat) {
 
 /** The datasheet's base size, as the workbook writes it (free text: "40mm", "Use model", "60mm flying base"). One line when every model
  *  has the same size; otherwise each model with its own size, so "Use model" or a different base is never pinned on the wrong model.
- *  Empty for a workbook made before base sizes were read (the name still carries "(40mm)" there and stripBaseSize drops it). */
+ *  Empty for a workbook made before base sizes were read (the name still carries "(40mm)" there and stripBaseSize drops it).
+ *  It is shown beside the unit's name in each header (Factions page, tablet banner, List Builder) rather than as a row under the
+ *  stats card, where it read as a loose line; baseSizeHTML gives the shared markup so the three headers can't drift apart. */
 function baseSizeText(ds) {
-  const list = ds.baseSizes || [];
+  const list = ds?.baseSizes || [];
   if (!list.length) return "";
   const sizes = [...new Set(list.map(b => b.size))];
   if (sizes.length === 1) return sizes[0];
   return [...new Set(list.map(b => `${b.model ? b.model + ": " : ""}${b.size}`))].join("; ");
 }
+
+const baseSizeHTML = (ds, cls = "fp-base") => { const t = baseSizeText(ds); return t ? `<span class="${cls}">Base Size <span class="val">${esc(t)}</span></span>` : ""; };
 
 /** Why a conditional keyword isn't counted: the text for its hover popup. condition is the workbook's code (AE:DY, CH:DA) and
  *  condition_name what it stands for ("Devoted of Ynnead", "DARK ANGELS"); the name is blank on some pages, and then the code is all there is. */
@@ -445,7 +449,7 @@ function statsHTML(ds) {
   return `<section class="fv-panel"><div class="fv-statrow${inv ? " has-inv" : ""}"><div class="fv-stats${named ? " named" : ""}">
       ${named ? "<span></span>" : ""}${cells(["M", "T", "Sv", "W", "Ld", "Oc"], "lab")}<span class="fv-ssep" aria-hidden="true"></span>
       ${profiles.map(p => (named ? `<span class="model">${esc(p.name)}</span>` : "") + cells([p.M, p.T, p.SV, p.W, p.LD, p.OC], "val")).join("")}
-    </div>${shield}</div>${ds.invuln && !inv ? `<div class="fv-inv"><span>Invulnerable Save</span><span class="val">${esc(ds.invuln)}</span></div>` : ""}${baseSizeText(ds) ? `<div class="fv-inv"><span>Base Size</span><span class="val">${esc(baseSizeText(ds))}</span></div>` : ""}</section>`;
+    </div>${shield}</div>${ds.invuln && !inv ? `<div class="fv-inv"><span>Invulnerable Save</span><span class="val">${esc(ds.invuln)}</span></div>` : ""}</section>`;
 }
 /** One extra datasheet section (Lord of the Death Guard, Damaged, Transport...). When every paragraph starts with an ability name
  *  ("Diseased Influence: ..."), it is laid out like Datasheet Abilities, name beside text, so the two read as one family; any
@@ -528,4 +532,4 @@ function weaponGridHTML(ws, type, buffs, withHead = true, baseName = "") {
   </div>`;
 }
 
-export { weaponPanelsHTML, armyRuleParts, pluralKind, DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, factionArmyRules, keywordGrants, modStat, panelHTML, statsHTML, structuredToLibrary, tidyDatasheet, viewerDatasheet, wargearOptionsHTML, weaponGridHTML };
+export { baseSizeHTML, weaponPanelsHTML, armyRuleParts, pluralKind, DATASHEET_GROUPS, datasheetDetailsHTML, detUnique, factionArmyRules, keywordGrants, modStat, panelHTML, statsHTML, structuredToLibrary, tidyDatasheet, viewerDatasheet, wargearOptionsHTML, weaponGridHTML };

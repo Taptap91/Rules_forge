@@ -3,7 +3,7 @@
  */
 import { armyData, attachedGroup, canAttach, canTakeEnhancement, charSlot, detachmentsBudgetOK, enhLimit, evaluateList, listToText, pointSizes, saveList, sizeRules, unitMax } from "./army.js?v=10.07";
 import { $, $$, askText, closePopMenu, confirmSheet, DB, esc, gameFilterHTML, isPhone, kebabIcon, openPopMenu, openSheet, state, store, toast, uid } from "./core.js?v=10.07";
-import { DATASHEET_GROUPS, datasheetDetailsHTML, factionArmyRules, panelHTML, statsHTML, wargearOptionsHTML, weaponGridHTML } from "./datasheets.js?v=10.07";
+import { DATASHEET_GROUPS, baseSizeHTML, datasheetDetailsHTML, factionArmyRules, panelHTML, statsHTML, wargearOptionsHTML, weaponGridHTML } from "./datasheets.js?v=10.07";
 import { buffsFor, reconcileModels, setWeapon, weaponBase } from "./loadout.js?v=10.07";
 import { applyAccent, factionStyle, onSwipeRight } from "./factions.js?v=10.07";
 import { capWords, keywordList, normName, richHTML, richInline } from "./text.js?v=10.07";
@@ -293,7 +293,7 @@ function lbInspector(list, r, data) {
   const enhHTML = lbEnhChecklist(x, r, false) + lbEnhChecklist(x, r, true);
   return `
     <div class="lb-insp-head">
-      <div class="lb-insp-title"><h2>${esc(unitLabel(list, x) || u.name)}<button class="lb-pencil" type="button" data-lb-unitname="${x.id}" title="Rename unit" aria-label="Rename unit">${PENCIL_SVG}</button></h2><div class="lb-insp-cost">${x.total}<span> ${esc(unitWord(list))}</span></div></div>${unitLabel(list, x) ? `<div class="lb-insp-orig">${esc(u.name)}</div>` : ""}
+      <div class="lb-insp-title"><h2>${esc(unitLabel(list, x) || u.name)}<button class="lb-pencil" type="button" data-lb-unitname="${x.id}" title="Rename unit" aria-label="Rename unit">${PENCIL_SVG}</button>${baseSizeHTML(ds, "fp-base lb-base")}</h2><div class="lb-insp-cost">${x.total}<span> ${esc(unitWord(list))}</span></div></div>${unitLabel(list, x) ? `<div class="lb-insp-orig">${esc(u.name)}</div>` : ""}
       <div class="lb-insp-bar">${size}
         ${u.character && profileOfList(list).listRules === "wh40k" ? `<button class="btn${x.warlord ? " lb-on" : ""}" type="button" data-lb-warlord="${x.id}">${x.warlord ? "★ Warlord" : "☆ Make Warlord"}</button>` : ""}
         ${profileOfList(list).listRules === "wh40k" ? reserveButtons(x) : ""}

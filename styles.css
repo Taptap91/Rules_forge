@@ -661,6 +661,16 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fp-head { display: flex; flex-direction: column-reverse; gap: 4px; padding-bottom: 6px; }
 .fp-head h2 { margin: 0; font-size: 22px; }
 .fp-sub { font-size: 18px; font-weight: 600; letter-spacing: .02em; color: var(--accent); }
+/* Base Size, beside the unit's name in the datasheet header. It takes the points line's size and weight (.fp-sub) so it reads as one of the
+   header's details, not a separate row; the quieter colour keeps it from being mistaken for the cost. */
+.fp-head h2:has(.fp-base) { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
+.fp-base { font-size: 18px; font-weight: 600; letter-spacing: .02em; color: var(--text-2); white-space: nowrap; }
+.fp-base .val { color: var(--text); }
+/* In the tablet banner it joins the model/points line, so it takes that line's size and colours. */
+.fp-banner-counts .fp-base { font-size: inherit; font-weight: inherit; letter-spacing: 0; color: inherit; }
+.fp-banner-counts .fp-base .val { color: #fff; }
+/* In the List Builder's unit heading it is secondary text beside the name (the cost on the right is the figure there). */
+.lb-insp-title h2 .lb-base { font-size: 15px; font-weight: 400; margin-left: 8px; }
 /* A rule's number, in the left list and the right-hand heading: not bold, with the dash either
    side of it given a little extra breathing room. */
 .fp-rulenum { font-weight: 400; }
@@ -906,6 +916,9 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 .fv-weapons .fv-wgroup, .fv-weapons .fv-wprofiles { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; row-gap: 4px; }
 .fv-weapons .fv-wbase { grid-column: 1 / -1; }
 .fv-weapons .fv-wprofiles { margin-left: 4px; padding-left: 16px; border-left: 2px solid var(--border); }
+/* A weapon with several profiles ran into the next weapon's name (4px row gap + the name's 6px top padding); twice that reads as a break between
+   weapons. Not on the last group, so the panel's own bottom padding is unchanged. */
+.fv-weapons .fv-wgroup:not(:last-child) { margin-bottom: 10px; }
 .fv-wprofile .fv-warrow { flex: none; align-self: center; width: 24px; height: 8px; margin-right: 8px; background: var(--text); opacity: .85; clip-path: polygon(0 0, 85.7% 0, 100% 50%, 85.7% 100%, 0 100%); }
 
 /* ---------- Phones and tablets: boxed categories, bordered Back ---------- */
