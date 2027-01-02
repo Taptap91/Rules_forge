@@ -1049,7 +1049,9 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
 }
 
 /* ---------- 7.3 ---------- */
-/* Stat line: as much space on the right as the left; with an invulnerable save, a shield centred in the space beside it. */
+/* The shield used to be centred in the space the card leaves (margin auto), which on a wide window left a gap of 170px or more either side. It now
+   sits a fixed distance from the card: 36px margin + the shield's own 12px padding = 48px to the drawn shield, whatever the width. */
+/* Stat line: as much space on the right as the left; with an invulnerable save, a shield beside it, left-aligned 48px from the card. */
 .fv-statrow { display: flex; align-items: center; min-width: 0; width: 100%; align-self: stretch; }
 .fv-statrow .fv-stats, .fv-statrow .fv-stats.named { flex: 1 1 auto; width: auto; max-width: 600px; min-width: 0;
   grid-template-columns: repeat(6, auto); justify-content: space-between; column-gap: 14px; }
@@ -1062,11 +1064,13 @@ table.points input[type=checkbox] { accent-color: var(--accent); }
    stat grid's wider column gap would otherwise break it into dashes. The grid's 6px row gap gives the space above; the
    4px margin tops up the space below to the weapon table's 10px (6px margin + 4px row gap). */
 .fv-stats .fv-ssep { grid-column: 1 / -1; height: 0; border-top: 1px solid var(--border-strong); margin-bottom: 4px; }
-.fv-invshield { flex: 0 0 auto; position: relative; width: 52px; height: 60px; margin: 0 auto; padding: 0 12px; box-sizing: content-box; display: grid; place-items: center; }
+.fv-invshield { flex: 0 0 auto; position: relative; width: 52px; height: 60px; margin: 0 0 0 36px; padding: 0 12px; box-sizing: content-box; display: grid; place-items: center; }
 .fv-invshield svg { position: absolute; inset: 0; margin: auto; width: 52px; height: 60px; fill: color-mix(in srgb, var(--kw-b, var(--accent)) 18%, transparent); stroke: var(--kw-b, var(--border-strong)); stroke-width: 2.2; }
 .fv-invshield span { position: relative; font: 700 17px/1 var(--font); color: var(--text); font-variant-numeric: tabular-nums; }
 @media (max-width: 1279px), (pointer: coarse) and (max-width: 1400px) {
   .fv-statrow .fv-stats, .fv-statrow .fv-stats.named { grid-template-columns: repeat(6, auto); max-width: none; }
+  /* The card fills the row here, so the shield keeps only its own padding; the desktop's extra left margin would squeeze the stats. */
+  .fv-invshield { margin: 0; }
 }
 
 /* Unit header: no faction name; a clear gap under Back; shrunk, the points sit beside the name. */
